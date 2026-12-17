@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../mushaf/mushaf_screen.dart';
+import '../hadith/hadith_library_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -126,6 +127,49 @@ class _HomeScreenState extends State<HomeScreen> {
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.32),
           ),
         ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+            child: Row(
+              children: [
+                Text('كتب الحديث', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: const Color(0xFF183E32))),
+                const Spacer(),
+                const Text('كتابان مستقلان', style: TextStyle(color: Color(0xFF8A7654), fontSize: 11, fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverGrid(
+            delegate: SliverChildListDelegate([
+              _HadithBookCard(
+                title: 'صحيح البخاري',
+                author: 'الإمام البخاري',
+                icon: Icons.menu_book_rounded,
+                accent: const Color(0xFFB78A43),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const HadithLibraryScreen(collection: 'صحيح البخاري'),
+                )),
+              ),
+              _HadithBookCard(
+                title: 'صحيح مسلم',
+                author: 'الإمام مسلم',
+                icon: Icons.auto_stories_rounded,
+                accent: const Color(0xFF557D68),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const HadithLibraryScreen(collection: 'صحيح مسلم'),
+                )),
+              ),
+            ]),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.12,
+            ),
+          ),
+        ),
         SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12), child: TextField(decoration: InputDecoration(hintText: 'ابحث في القرآن', prefixIcon: const Icon(Icons.search_rounded), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none), contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18))))),
         SliverToBoxAdapter(
           child: Padding(
@@ -229,6 +273,61 @@ class _QuickCard extends StatelessWidget {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _HadithBookCard extends StatelessWidget {
+  const _HadithBookCard({
+    required this.title,
+    required this.author,
+    required this.icon,
+    required this.accent,
+    required this.onTap,
+  });
+
+  final String title;
+  final String author;
+  final IconData icon;
+  final Color accent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    elevation: 0,
+    color: Colors.white,
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(22),
+      side: const BorderSide(color: Color(0xFFE8E4DA)),
+    ),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 58,
+              height: 68,
+              decoration: BoxDecoration(
+                color: const Color(0xFF164B3D),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: accent, width: 2),
+              ),
+              child: Icon(icon, color: const Color(0xFFF0D69A), size: 31),
+            ),
+            const SizedBox(height: 10),
+            Text(title, textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFF183E32), fontWeight: FontWeight.w800, fontSize: 14)),
+            const SizedBox(height: 4),
+            Text(author, textAlign: TextAlign.center,
+              style: const TextStyle(color: Color(0xFF777D75), fontSize: 11)),
           ],
         ),
       ),
