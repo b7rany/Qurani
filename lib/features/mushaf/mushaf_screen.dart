@@ -303,7 +303,7 @@ class _RiwayahCard extends StatelessWidget {
       onTap: onTap, borderRadius: BorderRadius.circular(24),
       child: Container(
         constraints: const BoxConstraints(minHeight: 158),
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: selected ? const Color(0xFF72C84A) : const Color(0xFFE8B943), width: selected ? 3 : 2),
@@ -311,13 +311,13 @@ class _RiwayahCard extends StatelessWidget {
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Stack(alignment: Alignment.topRight, children: [
-            Icon(Icons.menu_book_rounded, size: 56, color: const Color(0xFF4D3519)),
+            Icon(Icons.menu_book_rounded, size: 50, color: const Color(0xFF4D3519)),
             if (selected) const CircleAvatar(radius: 11, backgroundColor: Color(0xFF176B35),
               child: Icon(Icons.check, size: 15, color: Colors.white)),
           ]),
-          const SizedBox(height: 9),
+          const SizedBox(height: 6),
           Text(title, textAlign: TextAlign.center, maxLines: 2,
-            style: const TextStyle(color: Color(0xFF14251C), fontSize: 17, height: 1.35, fontWeight: FontWeight.w900)),
+            style: const TextStyle(color: Color(0xFF14251C), fontSize: 16, height: 1.25, fontWeight: FontWeight.w900)),
         ]),
       ),
     ),
