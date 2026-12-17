@@ -24,10 +24,15 @@ void main() {
   });
 
   testWidgets('riwayah selection can be changed', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const QuraniApp());
+    await tester.scrollUntilVisible(find.text('ورش عن نافع'), 250, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('ورش عن نافع'));
     await tester.pumpAndSettle();
     expect(find.text('ورش عن نافع'), findsOneWidget);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 
   testWidgets('hadith library clearly waits for verified source data', (tester) async {
