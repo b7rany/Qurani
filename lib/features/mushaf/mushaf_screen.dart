@@ -57,22 +57,34 @@ class _MushafScreenState extends State<MushafScreen> {
             const SizedBox(height: 22),
             Text('الرواية', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 9),
-            ..._riwayat.map((value) => RadioListTile<String>(
-              value: value,
+            RadioGroup<String>(
               groupValue: _riwayah,
-              title: Text(value),
-              secondary: const Icon(Icons.record_voice_over_outlined),
-              onChanged: (next) => setState(() => _riwayah = next!),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-            )),
+              onChanged: (next) {
+                if (next != null) {
+                  setState(() => _riwayah = next);
+                }
+              },
+              child: Column(
+                children: _riwayat.map((value) => RadioListTile<String>(
+                  value: value,
+                  title: Text(value),
+                  secondary: const Icon(Icons.record_voice_over_outlined),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                )).toList(),
+              ),
+            ),
             const SizedBox(height: 14),
             Text('طبعة المصحف', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
             const SizedBox(height: 9),
             DropdownButtonFormField<String>(
-              value: _layout,
+              initialValue: _layout,
               decoration: const InputDecoration(border: OutlineInputBorder(), prefixIcon: Icon(Icons.collections_bookmark_outlined)),
               items: _layouts.map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
-              onChanged: (value) => setState(() => _layout = value!),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _layout = value);
+                }
+              },
             ),
             const SizedBox(height: 20),
             Text('طريقة العرض', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
