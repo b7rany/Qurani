@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qurani/app.dart';
+import 'package:qurani/features/hadith/hadith_library_screen.dart';
 
 void main() {
   testWidgets('home screen shows Qurani identity and creator credit', (tester) async {
@@ -20,5 +21,13 @@ void main() {
     expect(find.text('حفص عن عاصم'), findsOneWidget);
     expect(find.text('ورش عن نافع'), findsOneWidget);
     expect(find.text('صفحات المصحف'), findsOneWidget);
+  });
+  testWidgets('hadith library clearly waits for verified source data', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: HadithLibraryScreen(collection: 'صحيح البخاري'),
+    ));
+    expect(find.text('صحيح البخاري'), findsOneWidget);
+    expect(find.text('المحتوى قيد الربط بالمصدر المعتمد'), findsOneWidget);
+    expect(find.textContaining('لن نعرض أحاديث أو أرقاماً تجريبية'), findsOneWidget);
   });
 }
