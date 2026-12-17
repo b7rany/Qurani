@@ -302,22 +302,25 @@ class _RiwayahCard extends StatelessWidget {
     child: InkWell(
       onTap: onTap, borderRadius: BorderRadius.circular(24),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 158),
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
+        constraints: const BoxConstraints(minHeight: 148),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: selected ? const Color(0xFF72C84A) : const Color(0xFFE8B943), width: selected ? 3 : 2),
           boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 7, offset: Offset(0, 4))],
         ),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
           Stack(alignment: Alignment.topRight, children: [
-            Icon(Icons.menu_book_rounded, size: 50, color: const Color(0xFF4D3519)),
+            Icon(Icons.menu_book_rounded, size: 44, color: const Color(0xFF4D3519)),
             if (selected) const CircleAvatar(radius: 11, backgroundColor: Color(0xFF176B35),
               child: Icon(Icons.check, size: 15, color: Colors.white)),
           ]),
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           Text(title, textAlign: TextAlign.center, maxLines: 2,
-            style: const TextStyle(color: Color(0xFF14251C), fontSize: 16, height: 1.25, fontWeight: FontWeight.w900)),
+            style: const TextStyle(color: Color(0xFF14251C), fontSize: 14, height: 1.15, fontWeight: FontWeight.w900)),
         ]),
       ),
     ),
