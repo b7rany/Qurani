@@ -123,7 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _QuickCard(icon: Icons.auto_awesome_rounded, title: 'الختمة الحالية', value: 'الجزء الرابع', detail: '١٨١ من ٦٠٤ صفحة', color: const Color(0xFFF4EDE2), onTap: () => setState(() => _selectedIndex = 2)),
               _QuickCard(icon: Icons.headphones_rounded, title: 'التلاوات المحفوظة', value: '٣٥ تلاوة', detail: 'محفوظة في وردك', color: const Color(0xFFE8F0EF), onTap: () => setState(() => _selectedIndex = 3)),
             ]),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: .72),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.32),
           ),
         ),
         SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12), child: TextField(decoration: InputDecoration(hintText: 'ابحث في القرآن', prefixIcon: const Icon(Icons.search_rounded), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none), contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18))))),
@@ -195,7 +195,45 @@ class _QuickCard extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Card(elevation: 0, color: color, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), child: InkWell(borderRadius: BorderRadius.circular(20), onTap: onTap, child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: const Color(0xFF244D3D), size: 26), const Spacer(), Text(title, style: const TextStyle(color: Color(0xFF687169), fontSize: 11)), const SizedBox(height: 5), Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF183E32), fontWeight: FontWeight.w800, fontSize: 13)), const SizedBox(height: 4), Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF7A817B), fontSize: 10))]))));
+  Widget build(BuildContext context) => Card(
+    elevation: 0,
+    color: color,
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 24,
+              backgroundColor: Colors.white,
+              child: Icon(icon, color: const Color(0xFF244D3D), size: 25),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFF687169), fontSize: 11, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 6),
+                  Text(value, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFF183E32), fontWeight: FontWeight.w800, fontSize: 14)),
+                  const SizedBox(height: 4),
+                  Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Color(0xFF7A817B), fontSize: 10)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _NavItem {
