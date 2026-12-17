@@ -131,6 +131,49 @@ class _MushafScreenState extends State<MushafScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 20),
+                Center(
+                  child: Container(
+                    width: 166,
+                    height: 224,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF0B6848), Color(0xFF013A2A), Color(0xFF00291F)],
+                      ),
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(color: _gold, width: 3),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black54, blurRadius: 15, offset: Offset(0, 7)),
+                      ],
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: const Color(0xFFFFD979), width: 1.4),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.auto_awesome, color: _gold, size: 19),
+                          const SizedBox(height: 10),
+                          const Icon(Icons.menu_book_rounded, color: Color(0xFFFFE7A0), size: 76),
+                          const SizedBox(height: 9),
+                          const Text('الْقُرْآنُ الْكَرِيمُ',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: _cream, fontSize: 17, fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 9),
+                          Container(width: 54, height: 2, color: _gold),
+                          const SizedBox(height: 7),
+                          const Text('مصحف شريف',
+                            style: TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 22),
                 _sectionTitle('روايات المصحف'),
                 const SizedBox(height: 12),
