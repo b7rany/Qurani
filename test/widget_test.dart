@@ -5,8 +5,8 @@ import 'package:qurani/features/hadith/hadith_library_screen.dart';
 
 void main() {
   testWidgets('Qurani opens the reference-inspired mushaf selection screen', (tester) async {
-    await tester.view.setPhysicalSize(const Size(430, 900));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const QuraniApp());
     expect(find.text('قرآني'), findsOneWidget);
     expect(find.text('اختر مصحفك'), findsOneWidget);
@@ -19,7 +19,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('إعداد وتصميم: طارق البحراني'), 300,
       scrollable: find.byType(Scrollable).first);
     expect(find.text('إعداد وتصميم: طارق البحراني'), findsOneWidget);
-    await tester.view.resetPhysicalSize();
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 
   testWidgets('riwayah selection can be changed', (tester) async {
