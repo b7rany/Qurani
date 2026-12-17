@@ -1,6 +1,4 @@
-// ignore_for_file: deprecated_member_use
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../mushaf/mushaf_screen.dart';
 import '../hadith/hadith_library_screen.dart';
