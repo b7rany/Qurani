@@ -58,14 +58,32 @@ class _HomeScreenState extends State<HomeScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
-            child: Row(children: [
-              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('السلام عليكم', style: TextStyle(color: Color(0xFF6F766F), fontSize: 14)),
-                SizedBox(height: 5),
-                Text('قرآني', style: TextStyle(color: Color(0xFF123D30), fontSize: 30, fontWeight: FontWeight.w800)),
-              ])),
-              Material(color: Colors.white, shape: const CircleBorder(), child: InkWell(onTap: () {}, customBorder: const CircleBorder(), child: const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.notifications_none_rounded, color: Color(0xFF183E32)))),
-            ]),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('السلام عليكم', style: TextStyle(color: Color(0xFF6F766F), fontSize: 14)),
+                      SizedBox(height: 5),
+                      Text('قرآني', style: TextStyle(color: Color(0xFF123D30), fontSize: 30, fontWeight: FontWeight.w800)),
+                    ],
+                  ),
+                ),
+                Material(
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    onTap: () {},
+                    customBorder: const CircleBorder(),
+                    child: const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Icon(Icons.notifications_none_rounded, color: Color(0xFF183E32)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         SliverToBoxAdapter(
@@ -80,7 +98,19 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 14),
               ClipRRect(borderRadius: BorderRadius.circular(20), child: const LinearProgressIndicator(value: .6, minHeight: 9, backgroundColor: Color(0xFFC7D2C3), color: Color(0xFF789B79))),
               const SizedBox(height: 17),
-              SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => setState(() => _selectedIndex = 1), icon: const Icon(Icons.arrow_back_rounded), label: const Text('ابدأ الورد', style: TextStyle(fontWeight: FontWeight.w800)), style: FilledButton.styleFrom(backgroundColor: colors.primary, padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)))),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () => setState(() => _selectedIndex = 1),
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: const Text('ابدأ الورد', style: TextStyle(fontWeight: FontWeight.w800)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  ),
+                ),
+              ),
             ]),
           ),
         ),
@@ -97,7 +127,36 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 12), child: TextField(decoration: InputDecoration(hintText: 'ابحث في القرآن', prefixIcon: const Icon(Icons.search_rounded), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none), contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18))))),
-        SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 22), child: Card(elevation: 0, color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)), child: Padding(padding: const EdgeInsets.all(18), child: Row(children: [const CircleAvatar(radius: 25, backgroundColor: Color(0xFFEAF1E9), child: Icon(Icons.spa_outlined, color: Color(0xFF315D46))), const SizedBox(width: 14), const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('اقرأ بترتيل', style: TextStyle(color: Color(0xFF183E32), fontWeight: FontWeight.w800, fontSize: 16)), SizedBox(height: 5), Text('اجعل وردك اليومي مساحة للتدبر والسكينة', style: TextStyle(color: Color(0xFF737B74), height: 1.4, fontSize: 12))])), TextButton(onPressed: () => setState(() => _selectedIndex = 1), child: const Text('ابدأ الآن'))])))),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
+            child: Card(
+              elevation: 0,
+              color: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    const CircleAvatar(radius: 25, backgroundColor: Color(0xFFEAF1E9), child: Icon(Icons.spa_outlined, color: Color(0xFF315D46))),
+                    const SizedBox(width: 14),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('اقرأ بترتيل', style: TextStyle(color: Color(0xFF183E32), fontWeight: FontWeight.w800, fontSize: 16)),
+                          SizedBox(height: 5),
+                          Text('اجعل وردك اليومي مساحة للتدبر والسكينة', style: TextStyle(color: Color(0xFF737B74), height: 1.4, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                    TextButton(onPressed: () => setState(() => _selectedIndex = 1), child: const Text('ابدأ الآن')),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
