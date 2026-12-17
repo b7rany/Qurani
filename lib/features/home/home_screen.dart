@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../mushaf/mushaf_screen.dart';
+import '../hadith/hadith_library_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -117,6 +118,8 @@ class HomeScreen extends StatelessWidget {
                         onTap: () {
                           if (index == 0) {
                             Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MushafScreen()));
+                          } else if (index == 5 || index == 6) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => HadithLibraryScreen(collection: item.title)));
                           } else {
                             _showComingSoon(context, item.title);
                           }
