@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qurani/app.dart';
 import 'package:qurani/features/hadith/hadith_library_screen.dart';
