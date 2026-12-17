@@ -54,11 +54,6 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(16)),
-                          child: const Icon(Icons.auto_stories_rounded, color: Color(0xFFE7C98A), size: 28),
-                        ),
                         const Spacer(),
                         const Text('قُرْآنِي', style: TextStyle(color: Color(0xFFE7C98A), fontSize: 16, fontWeight: FontWeight.bold)),
                       ],
