@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../mushaf/mushaf_screen.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -69,7 +71,7 @@ class HomeScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
-                        onPressed: () => _showComingSoon(context, 'المصحف الشريف'),
+                        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MushafScreen())),
                         style: FilledButton.styleFrom(
                           backgroundColor: const Color(0xFFE7C98A),
                           foregroundColor: const Color(0xFF173E34),
@@ -110,7 +112,13 @@ class HomeScreen extends StatelessWidget {
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        onTap: () => _showComingSoon(context, item.title),
+                        onTap: () {
+                          if (index == 0) {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MushafScreen()));
+                          } else {
+                            _showComingSoon(context, item.title);
+                          }
+                        },
                         child: Padding(
                           padding: const EdgeInsets.all(14),
                           child: Column(
