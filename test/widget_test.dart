@@ -32,6 +32,31 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+  testWidgets('Bukhari and Muslim are separate home destinations', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const QuraniApp());
+
+    final bukhari = find.text('صحيح البخاري');
+    await tester.ensureVisible(bukhari);
+    await tester.tap(bukhari);
+    await tester.pumpAndSettle();
+    expect(find.text('صحيح البخاري'), findsNWidgets(2));
+    expect(find.text('الإمام محمد بن إسماعيل البخاري'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final muslim = find.text('صحيح مسلم');
+    await tester.ensureVisible(muslim);
+    await tester.tap(muslim);
+    await tester.pumpAndSettle();
+    expect(find.text('صحيح مسلم'), findsNWidgets(2));
+    expect(find.text('الإمام مسلم بن الحجاج'), findsOneWidget);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
   testWidgets('hadith library clearly waits for verified source data', (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: HadithLibraryScreen(collection: 'صحيح البخاري'),
