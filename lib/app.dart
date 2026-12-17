@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'features/mushaf/mushaf_screen.dart';
+import 'features/home/home_screen.dart';
 
 class QuraniApp extends StatelessWidget {
   const QuraniApp({super.key});
@@ -23,7 +23,7 @@ class QuraniApp extends StatelessWidget {
         useMaterial3: true,
       ),
       themeMode: ThemeMode.light,
-      home: const MushafScreen(),
+      home: const HomeScreen(),
     );
   }
 }
