@@ -20,11 +20,11 @@ class HadithContentInstaller {
 
   static Future<void> install({HadithInstallProgress? onProgress}) async {
     final docs = await getApplicationDocumentsDirectory();
-    final root = Directory('\${docs.path}/qurani_library');
+    final root = Directory('${docs.path}/qurani_library');
     if (!await root.exists()) await root.create(recursive: true);
-    final zipFile = File('\${root.path}/hadith-source.zip');
-    final tempDb = File('\${root.path}/hadiths.new.db');
-    final finalDb = File('\${root.path}/hadiths.db');
+    final zipFile = File('${root.path}/hadith-source.zip');
+    final tempDb = File('${root.path}/hadiths.new.db');
+    final finalDb = File('${root.path}/hadiths.db');
 
     await _download(zipFile, onProgress);
     final extracted = <String, File>{};
@@ -39,7 +39,7 @@ class HadithContentInstaller {
                 ? 'muslim'
                 : null;
         if (key == null) continue;
-        final target = File('\${root.path}/$key.jsonl.gz');
+        final target = File('${root.path}/$key.jsonl.gz');
         final output = OutputFileStream(target.path);
         entry.writeContent(output);
         output.closeSync();
@@ -73,7 +73,7 @@ class HadithContentInstaller {
 
     try {
       for (final collection in const ['bukhari', 'muslim']) {
-        final plain = File('\${root.path}/$collection.jsonl');
+        final plain = File('${root.path}/$collection.jsonl');
         final input = InputFileStream(extracted[collection]!.path);
         final output = OutputFileStream(plain.path);
         final valid = GZipDecoder().decodeStream(input, output, verify: true);
@@ -143,14 +143,14 @@ class HadithContentInstaller {
   }
 
   static Future<void> _download(File target, HadithInstallProgress? onProgress) async {
-    final part = File('\${target.path}.part');
+    final part = File('${target.path}.part');
     if (await part.exists()) await part.delete();
     final client = http.Client();
     try {
       final request = http.Request('GET', Uri.parse(_url));
       final response = await client.send(request);
       if (response.statusCode != 200) {
-        throw HttpException('تعذر تنزيل بيانات الصحيحين (HTTP \${response.statusCode})');
+        throw HttpException('تعذر تنزيل بيانات الصحيحين (HTTP ${response.statusCode})');
       }
       final sink = part.openWrite();
       var received = 0;
