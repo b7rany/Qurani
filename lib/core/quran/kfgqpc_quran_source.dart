@@ -32,7 +32,7 @@ class KfgqpcQuranSource extends QuranSource {
       final surah = int.tryParse(value['sora']?.toString() ?? '');
       final ayah = int.tryParse(value['aya_no']?.toString() ?? '');
       var text = value['aya_text']?.toString() ?? '';
-      text = text.replaceAll(RegExp(r'[\u0660-\u0669\u06F0-\u06F9]+\s*$'), '').trim();
+      text = text.trim();
       if (surah == null || ayah == null || text.isEmpty) continue;
       result.add(AyahRecord(sura: surah, aya: ayah, text: text));
     }
