@@ -69,7 +69,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   Future<void> _downloadAllRiwayat() => _run('تنزيل الروايات', () async {
     var completed = 0;
     for (final item in riwayatOptions) {
-      setState(() => _status = 'تنزيل \${item.$1} (\${completed + 1}/\${riwayatOptions.length})');
+      setState(() => _status = 'تنزيل ${item.$1} (${completed + 1}/${riwayatOptions.length})');
       await OfflineContent.downloadRiwayah(item.$1, onProgress: _onProgress);
       completed++;
     }
@@ -124,7 +124,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               title: 'الروايات القرآنية الثماني',
               description: 'حفص، ورش، قالون، شعبة، الدوري، السوسي، البزي، قنبل. ملفات مستقلة من بيانات مجمع الملك فهد. الحجم التقريبي 22 MB.',
               ready: _riwayatReady == riwayatOptions.length,
-              status: '$_riwayatReady من \${riwayatOptions.length} روايات',
+              status: '$_riwayatReady من ${riwayatOptions.length} روايات',
               onPressed: _downloadAllRiwayat,
             ),
             const SizedBox(height: 12),
