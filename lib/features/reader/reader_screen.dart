@@ -166,7 +166,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       if (ayat.indexOf(ayah) < ayat.length - 1) {
         final next = ayat[ayat.indexOf(ayah) + 1];
         final missingLines = next.lineStart - ayah.lineEnd;
-        if (missingLines > 0) spans.add(TextSpan(text: '\\n' * missingLines));
+        if (missingLines > 0) spans.add(TextSpan(text: '\n' * missingLines));
       }
     }
 
