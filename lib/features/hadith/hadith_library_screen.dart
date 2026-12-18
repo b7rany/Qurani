@@ -55,10 +55,12 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
         _offset = _items.length;
       });
     } catch (_) {
-      if (mounted) setState(() {
-        _available = false;
-        _error = 'مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.';
-      });
+      if (mounted) {
+        setState(() {
+          _available = false;
+          _error = 'مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.';
+        });
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -134,7 +136,7 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
                               child: Padding(
                                 padding: const EdgeInsets.all(15),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('ترتيب ' + number,
+                                  Text('ترتيب $number',
                                     style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w900)),
                                   if (reference.isNotEmpty) ...[
                                     const SizedBox(height: 4),
