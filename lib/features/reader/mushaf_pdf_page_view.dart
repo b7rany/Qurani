@@ -41,7 +41,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
       _error = null;
       _checkLocalFile();
     } else if (oldWidget.page != widget.page && _controller != null) {
-      if (_controller!.page != widget.page) _controller!.jumpTo(widget.page);
+      if (_controller!.page != widget.page) _controller!.jumpToPage(widget.page);
     }
   }
 
@@ -122,7 +122,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
           controller: _controller!,
           scrollDirection: Axis.horizontal,
           onPageChanged: widget.onPageChanged,
-          padding: const EdgeInsets.all(8),
+          padding: 8,
         ),
       );
     }

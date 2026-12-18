@@ -7,30 +7,31 @@ class MushafPdfStore {
   MushafPdfStore._();
 
   static const _files = <String, String>{
-    'حفص عن عاصم': 'hafs_madinah_middle.pdf',
+    'حفص عن عاصم': 'hafs_madinah_1440.pdf',
     'ورش عن نافع': 'warsh_madinah.pdf',
-    'قالون عن نافع': 'qaloon.pdf',
-    'شعبة عن عاصم': 'shouba.pdf',
-    'السوسي عن أبي عمرو': 'soosi.pdf',
-    'الدوري عن أبي عمرو': 'doori.pdf',
+    'قالون عن نافع': 'qaloon_madinah.pdf',
+    'شعبة عن عاصم': 'shouba_madinah.pdf',
+    'السوسي عن أبي عمرو': 'soosi_madinah.pdf',
+    'الدوري عن أبي عمرو': 'doori_madinah.pdf',
   };
 
+  // Verified PDF links listed by Zadna's Mushaf library (Archive.org).
+  // Bazzi and Qumbul are intentionally not listed: no matching page-scan PDF
+  // was verified for those two riwayat.
   static const _urls = <String, String>{
     'حفص عن عاصم':
-        'https://archive.org/download/download-quran-pdf/%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20-%20%D8%A7%D9%84%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%88%D8%B3%D8%B7.pdf',
+        'https://archive.org/download/quran-pdf-mushaf-madinah-hafs-1440/مصحف%20المدينة%20النبوية%201440-%20الحجم%20الوسط-%20جودة%20عالية.pdf',
     'ورش عن نافع':
-        'https://archive.org/download/quran-warsh-pdf/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9-%D9%88%D8%B1%D8%B4.pdf',
+        'https://archive.org/download/quran-pdf-warsh/مصحف%20المدينة-ورش.pdf',
     'قالون عن نافع':
-        'https://archive.org/download/quran-qalon/%D9%85%D8%B5%D8%AD%D9%81%20%D9%82%D8%A7%D9%84%D9%88%D9%86.pdf',
+        'https://archive.org/download/holy-quran-pdf/مصحف%20المدينة-قالون.pdf',
     'شعبة عن عاصم':
-        'https://archive.org/download/quran-shuba/%D9%85%D8%B5%D8%AD%D9%81%20%D8%B4%D8%B9%D8%A8%D8%A9.pdf',
+        'https://archive.org/download/holy-quran-pdf/مصحف%20المدينة%20-%20شعبة.pdf',
     'السوسي عن أبي عمرو':
-        'https://archive.org/download/quran-mushaf-alsusy/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%B3%D9%88%D8%B3%D9%8A.pdf',
+        'https://archive.org/download/holy-quran-pdf/مصحف%20المدينة-السوسي.pdf',
     'الدوري عن أبي عمرو':
-        'https://archive.org/download/quran-dury/%D9%85%D8%B5%D8%AD%D9%81%20%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%8A.pdf',
+        'https://archive.org/download/holy-quran-pdf/مصحف%20المدينة-الدوري.pdf',
   };
-
-  static bool supports(String riwayah) => _urls.containsKey(riwayah);
 
   static Future<Directory> _directory() async {
     final root = await getApplicationDocumentsDirectory();
