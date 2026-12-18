@@ -29,7 +29,7 @@ class KfgqpcQuranSource extends QuranSource {
       final start = int.tryParse(pageParts.first.trim());
       final end = pageParts.length > 1 ? int.tryParse(pageParts.last.trim()) : start;
       if (start == null || page < start || page > (end ?? start)) continue;
-      final surah = int.tryParse(value['sora']?.toString() ?? '');
+      final surah = int.tryParse((value['sora'] ?? value['sura_no'])?.toString() ?? '');
       final ayah = int.tryParse(value['aya_no']?.toString() ?? '');
       var text = value['aya_text']?.toString() ?? '';
       text = text.trim();
