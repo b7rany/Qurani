@@ -46,9 +46,10 @@ void main() {
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
 
-    final bukhari = find.text('صحيح البخاري').last;
-    await tester.scrollUntilVisible(bukhari, 250);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1100));
     await tester.pumpAndSettle();
+    final bukhari = find.text('صحيح البخاري').last;
+    expect(bukhari, findsOneWidget);
     await tester.tap(bukhari);
     await tester.pumpAndSettle();
     expect(find.text('صحيح البخاري'), findsNWidgets(2));
@@ -57,8 +58,7 @@ void main() {
     Navigator.of(tester.element(find.text('صحيح البخاري').last)).pop();
     await tester.pumpAndSettle();
     final muslim = find.text('صحيح مسلم').last;
-    await tester.scrollUntilVisible(muslim, 250);
-    await tester.pumpAndSettle();
+    expect(muslim, findsOneWidget);
     await tester.tap(muslim);
     await tester.pumpAndSettle();
     expect(find.text('صحيح مسلم'), findsNWidgets(2));
