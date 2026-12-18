@@ -1,0 +1,299 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/settings/settings_controller.dart';
+import '../reader/reader_screen.dart';
+
+/// شاشة اختيار المصحف. الاختيارات (الرواية والطبعة ونمط العرض) محفوظة في الإعدادات
+/// وتُستخدم لاحقاً عند ربط صفحات المصحف الموثقة.
+class MushafScreen extends StatelessWidget {
+  const MushafScreen({super.key, required this.onOpenMenu, required this.onOpenSettings});
+
+  final VoidCallback onOpenMenu;
+  final VoidCallback onOpenSettings;
+
+  static const _green = Color(0xFF064B35);
+  static const _deepGreen = Color(0xFF023A2A);
+  static const _gold = Color(0xFFE8B943);
+  static const _cream = Color(0xFFFFEFC9);
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SettingsScope.of(context);
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: _deepGreen,
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0xFF075638), Color(0xFF013A2A), Color(0xFF002C21)],
+            ),
+          ),
+          child: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 18),
+              children: [
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'الإعدادات',
+                      onPressed: onOpenSettings,
+                      icon: const Icon(Icons.settings, color: _gold, size: 31),
+                    ),
+                    const Spacer(),
+                    const Column(
+                      children: [
+                        Text('قرآني', style: TextStyle(color: _gold, fontSize: 39, fontWeight: FontWeight.w900, shadows: [Shadow(color: Colors.black54, blurRadius: 8)])),
+                        Text('Qurani', style: TextStyle(color: _cream, fontSize: 17, fontWeight: FontWeight.w600, letterSpacing: 2)),
+                      ],
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      tooltip: 'القائمة',
+                      onPressed: onOpenMenu,
+                      icon: const Icon(Icons.menu, color: _gold, size: 34),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 15),
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: _green,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: _gold, width: 3),
+                    boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 12, offset: Offset(0, 5))],
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.auto_awesome, color: _gold, size: 25),
+                      SizedBox(width: 13),
+                      Flexible(
+                        child: Text('اختر مصحفك', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 31, fontWeight: FontWeight.w900)),
+                      ),
+                      SizedBox(width: 13),
+                      Icon(Icons.auto_awesome, color: _gold, size: 25),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Center(
+                  child: Container(
+                    width: 166,
+                    height: 224,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF0B6848), Color(0xFF013A2A), Color(0xFF00291F)],
+                      ),
+                      borderRadius: BorderRadius.circular(13),
+                      border: Border.all(color: _gold, width: 3),
+                      boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 15, offset: Offset(0, 7))],
+                    ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: const Color(0xFFFFD979), width: 1.4),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.auto_awesome, color: _gold, size: 18),
+                          SizedBox(height: 8),
+                          Icon(Icons.menu_book_rounded, color: Color(0xFFFFE7A0), size: 72),
+                          SizedBox(height: 7),
+                          Text('الْقُرْآنُ الْكَرِيمُ', textAlign: TextAlign.center, style: TextStyle(color: _cream, fontSize: 17, fontWeight: FontWeight.w900)),
+                          SizedBox(height: 7),
+                          SizedBox(width: 54, height: 2, child: ColoredBox(color: _gold)),
+                          SizedBox(height: 5),
+                          Text('مصحف شريف', style: TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w700)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                _sectionTitle('روايات المصحف'),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    for (final item in riwayatOptions)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: _RiwayahCard(
+                            title: item.$1,
+                            selected: s.riwayah == item.$1,
+                            onTap: () => s.setRiwayah(item.$1),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 23),
+                _sectionTitle('طبعة المصحف'),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  decoration: BoxDecoration(
+                    color: _cream,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _gold, width: 2.5),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: editionOptions.contains(s.edition) ? s.edition : editionOptions.first,
+                      isExpanded: true,
+                      dropdownColor: _cream,
+                      icon: const Icon(Icons.keyboard_arrow_down, color: _green, size: 30),
+                      style: const TextStyle(color: Colors.black87, fontSize: 19, fontWeight: FontWeight.w800),
+                      items: [for (final e in editionOptions) DropdownMenuItem(value: e, child: Text(e))],
+                      onChanged: (value) {
+                        if (value != null) s.setEdition(value);
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Container(
+                  decoration: BoxDecoration(
+                    color: _cream,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: _gold, width: 2),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(child: _modeButton('نص الآيات', Icons.format_list_bulleted, !s.pageMode, () => s.setPageMode(false))),
+                      Expanded(child: _modeButton('صفحات المصحف', Icons.menu_book, s.pageMode, () => s.setPageMode(true))),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [Color(0xFFFFD96A), Color(0xFFE9A91E), Color(0xFFFFD66A)]),
+                    borderRadius: BorderRadius.circular(42),
+                    border: Border.all(color: const Color(0xFFFFE9A2), width: 3),
+                    boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 10, offset: Offset(0, 5))],
+                  ),
+                  child: ElevatedButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReaderScreen())),
+                    icon: const Icon(Icons.menu_book, size: 34, color: _green),
+                    label: const Text('فتح المصحف', style: TextStyle(color: _deepGreen, fontSize: 23, fontWeight: FontWeight.w900)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      minimumSize: const Size.fromHeight(66),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 27),
+                Container(height: 2, color: _gold),
+                const SizedBox(height: 12),
+                const Text('إعداد وتصميم: طارق البحراني', textAlign: TextAlign.center, style: TextStyle(color: _gold, fontSize: 17, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 7),
+                const Text('نسأل الله أن يجعله عملاً نافعاً', textAlign: TextAlign.center, style: TextStyle(color: _cream, fontSize: 12)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title) => Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 7),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFFFFEFC9), Color(0xFFFFD979)]),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: _gold, width: 2),
+          ),
+          child: Text(title, style: const TextStyle(color: _deepGreen, fontSize: 20, fontWeight: FontWeight.w900)),
+        ),
+      );
+
+  Widget _modeButton(String title, IconData icon, bool selected, VoidCallback onTap) => Material(
+        color: selected ? _green : Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 7),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: selected ? _cream : _green, size: 25),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: selected ? Colors.white : _deepGreen, fontWeight: FontWeight.w900, fontSize: 15),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+class _RiwayahCard extends StatelessWidget {
+  const _RiwayahCard({required this.title, required this.selected, required this.onTap});
+
+  final String title;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: selected ? const Color(0xFFE9F5C9) : const Color(0xFFFFF0CE),
+        borderRadius: BorderRadius.circular(24),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 148),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: selected ? const Color(0xFF72C84A) : const Color(0xFFE8B943), width: selected ? 3 : 2),
+              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 7, offset: Offset(0, 4))],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Stack(
+                  alignment: Alignment.topRight,
+                  children: [
+                    const Icon(Icons.menu_book_rounded, size: 44, color: Color(0xFF4D3519)),
+                    if (selected)
+                      const CircleAvatar(
+                        radius: 11,
+                        backgroundColor: Color(0xFF176B35),
+                        child: Icon(Icons.check, size: 15, color: Colors.white),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: const TextStyle(color: Color(0xFF14251C), fontSize: 14, height: 1.15, fontWeight: FontWeight.w900),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
