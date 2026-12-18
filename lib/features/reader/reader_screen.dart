@@ -195,7 +195,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               textAlign: TextAlign.justify,
               style: TextStyle(
                 color: q.textStrong,
-                fontSize: 24,
+                fontSize: 24 * settings.fontScale,
                 height: settings.lineHeight,
                 fontWeight: FontWeight.w500,
               ),
