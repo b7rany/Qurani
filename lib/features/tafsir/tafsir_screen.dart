@@ -7,18 +7,27 @@ const _surahNames = <String>[
 ];
 
 class TafsirScreen extends StatefulWidget {
-  const TafsirScreen({super.key});
+  const TafsirScreen({super.key, this.initialSurah = 1, this.initialAyah = 1});
+  final int initialSurah;
+  final int initialAyah;
   @override
   State<TafsirScreen> createState() => _TafsirScreenState();
 }
 
 class _TafsirScreenState extends State<TafsirScreen> {
-  int _surah = 1;
-  final _ayahController = TextEditingController(text: '1');
+  late int _surah;
+  late final TextEditingController _ayahController;
   bool _loading = false;
   String? _error;
   String _source = 'الميسر';
   List<String> _blocks = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _surah = widget.initialSurah.clamp(1, 114);
+    _ayahController = TextEditingController(text: widget.initialAyah.toString());
+  }
 
   @override
   void dispose() { _ayahController.dispose(); super.dispose(); }
