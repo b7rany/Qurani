@@ -32,9 +32,16 @@ class KfgqpcQuranSource extends QuranSource {
       final surah = int.tryParse((value['sora'] ?? value['sura_no'])?.toString() ?? '');
       final ayah = int.tryParse(value['aya_no']?.toString() ?? '');
       var text = value['aya_text']?.toString() ?? '';
-      text = text.trim();
+      text = text.trim().replaceFirst(RegExp(r'[\\s\\u00A0]*[٠-٩]+
+    }
+    return result;
+  }
+}
+), '');
+      final lineStart = int.tryParse(value['line_start']?.toString() ?? '') ?? 1;
+      final lineEnd = int.tryParse(value['line_end']?.toString() ?? '') ?? lineStart;
       if (surah == null || ayah == null || text.isEmpty) continue;
-      result.add(AyahRecord(sura: surah, aya: ayah, text: text));
+      result.add(AyahRecord(sura: surah, aya: ayah, text: text, lineStart: lineStart, lineEnd: lineEnd));
     }
     return result;
   }
