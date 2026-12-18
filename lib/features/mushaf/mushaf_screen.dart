@@ -15,7 +15,6 @@ class MushafScreen extends StatelessWidget {
     final s = SettingsScope.of(context);
     final q = context.q;
     final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: q.background,
       body: SafeArea(
@@ -77,7 +76,7 @@ class MushafScreen extends StatelessWidget {
               final selected = s.edition == edition;
               const icons = [Icons.auto_stories_rounded, Icons.menu_book_rounded, Icons.text_fields_rounded, Icons.palette_outlined];
               return Padding(padding: const EdgeInsets.only(bottom: 9), child: Material(
-                color: isDark ? const Color(0xFFEAF1EC) : q.surface, borderRadius: BorderRadius.circular(17),
+                color: q.surface, borderRadius: BorderRadius.circular(17),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(17), onTap: () => s.setEdition(edition),
                   child: Container(
@@ -86,9 +85,9 @@ class MushafScreen extends StatelessWidget {
                       border: Border.all(color: selected ? scheme.primary : q.border, width: selected ? 1.8 : 1)),
                     child: Row(children: [
                       CircleAvatar(backgroundColor: selected ? (isDark ? const Color(0xFFD5E8DA) : q.tintA) : (isDark ? const Color(0xFFDCE7DF) : q.surfaceAlt),
-                        child: Icon(icons[index], color: isDark ? const Color(0xFF174B36) : (selected ? scheme.primary : q.textMuted))),
+                        child: Icon(icons[index], color: selected ? scheme.primary : q.textMuted)),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(edition, style: TextStyle(color: isDark ? const Color(0xFF173F2F) : q.textStrong, fontWeight: FontWeight.w800))),
+                      Expanded(child: Text(edition, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800))),
                       if (selected) Icon(Icons.check_circle_rounded, color: scheme.primary),
                     ]),
                   ),
@@ -163,14 +162,14 @@ class _ChoiceTile extends StatelessWidget {
             border: Border.all(color: selected ? scheme.primary : q.border)),
           child: Row(children: [
             Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-              color: isDark ? const Color(0xFF174B36) : (selected ? scheme.primary : q.textMuted), size: 19),
+              color: selected ? scheme.primary : q.textMuted, size: 19),
             const SizedBox(width: 7),
             Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: isDark ? const Color(0xFF173F2F) : q.textStrong, fontSize: 11, fontWeight: FontWeight.w800)),
+                  style: TextStyle(color: q.textStrong, fontSize: 11, fontWeight: FontWeight.w800)),
                 Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: isDark ? const Color(0xFF456354) : q.textMuted, fontSize: 9)),
+                  style: TextStyle(color: q.textMuted, fontSize: 9)),
               ])),
           ]),
         ),
