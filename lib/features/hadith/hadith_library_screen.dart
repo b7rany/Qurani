@@ -97,7 +97,7 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
                     textInputAction: TextInputAction.search,
                     onSubmitted: (_) => _load(reset: true),
                     decoration: InputDecoration(
-                      hintText: 'ابحث في ' + widget.collection,
+                      hintText: 'ابحث في نص الحديث أو الكتاب أو الرقم',
                       prefixIcon: const Icon(Icons.search_rounded),
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.clear_rounded),
