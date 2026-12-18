@@ -51,18 +51,16 @@ void main() {
     final bukhari = find.text('صحيح البخاري').last;
     expect(bukhari, findsOneWidget);
     await tester.tap(bukhari);
-    await tester.pumpAndSettle();
-    expect(find.text('صحيح البخاري'), findsOneWidget);
-    expect(find.text('مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('صحيح البخاري'), findsNWidgets(2));
 
     Navigator.of(tester.element(find.text('صحيح البخاري').last)).pop();
     await tester.pumpAndSettle();
     final muslim = find.text('صحيح مسلم').last;
     expect(muslim, findsOneWidget);
     await tester.tap(muslim);
-    await tester.pumpAndSettle();
-    expect(find.text('صحيح مسلم'), findsOneWidget);
-    expect(find.text('مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('صحيح مسلم'), findsNWidgets(2));
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
@@ -72,9 +70,8 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
       home: HadithLibraryScreen(collection: 'صحيح البخاري'),
     ));
-    expect(find.text('صحيح البخاري'), findsOneWidget);
-    expect(find.text('مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.'), findsOneWidget);
-    expect(find.text('فتح تنزيل المكتبة'), findsOneWidget);
+    expect(find.text('صحيح البخاري'), findsNWidgets(2));
+    expect(find.text('ابحث في نص الحديث أو الكتاب أو الرقم'), findsOneWidget);
   });
 
   test('settings controller updates values, clamps and resets', () {
@@ -144,6 +141,8 @@ void main() {
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
+    await tester.ensureVisible(find.text('فتح المصحف'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
     expect(find.text('نزّل ملف الرواية أولاً'), findsOneWidget);
