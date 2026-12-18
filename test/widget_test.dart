@@ -164,7 +164,7 @@ void main() {
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('۝١'));
+    await tester.tap(find.byKey(const ValueKey('ayah-marker-1-1')));
     await tester.pump(const Duration(milliseconds: 500));
     expect(reading.lastPosition?.aya, 1);
     tester.view.resetPhysicalSize();
@@ -183,7 +183,7 @@ void main() {
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
 
-    await tester.longPress(find.textContaining('۝٢'));
+    await tester.longPress(find.byKey(const ValueKey('ayah-marker-1-2')));
     await tester.pump();
     expect(reading.isBookmarked(1, 2), isTrue);
     tester.view.resetPhysicalSize();
