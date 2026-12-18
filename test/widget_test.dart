@@ -72,7 +72,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
       home: HadithLibraryScreen(collection: 'صحيح البخاري'),
     ));
-    expect(find.text('صحيح البخاري'), findsNWidgets(2));
+    expect(find.text('صحيح البخاري'), findsOneWidget);
     expect(find.text('مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.'), findsOneWidget);
     expect(find.text('فتح تنزيل المكتبة'), findsOneWidget);
   });
@@ -166,6 +166,8 @@ void main() {
     await tester.tap(find.textContaining('اختبار أول'));
     await tester.pump();
     expect(reading.lastPosition?.aya, 1);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     await tester.tap(find.textContaining('۝٢'));
     await tester.pump();
