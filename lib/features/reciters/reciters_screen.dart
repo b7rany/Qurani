@@ -105,7 +105,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
       await _player.play();
     } catch (e) {
       if (!mounted) return;
-      setState(() { _error = 'تعذر تشغيل التلاوة: ' + e.toString(); });
+      setState(() { _error = 'تعذر تشغيل التلاوة: $e'; });
     }
   }
 
@@ -196,7 +196,15 @@ class _RecitersScreenState extends State<RecitersScreen> {
             value: r.code,
             child: Text('${r.riwayah.isEmpty ? 'رواية غير محددة' : r.riwayah} — ${r.style}'),
           )).toList(),
-          onChanged: (v) => setState(() => _selectedRecitation = v),
+          onChanged: (v) async {
+            await _player.stop();
+            if (!mounted) return;
+            setState(() {
+              _selectedRecitation = v;
+              _hasLoadedAudio = false;
+              _nowPlaying = null;
+            });
+          },
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<int>(

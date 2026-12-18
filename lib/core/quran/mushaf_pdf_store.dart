@@ -67,8 +67,8 @@ class MushafPdfStore {
       throw ArgumentError('لا يوجد ملف PDF لهذه الرواية.');
     }
     final directory = await _directory();
-    final target = File(directory.path + '/' + name);
-    final temp = File(target.path + '.part');
+    final target = File('${directory.path}/$name');
+    final temp = File('${target.path}.part');
     if (await temp.exists()) await temp.delete();
 
     final client = http.Client();
