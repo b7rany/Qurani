@@ -131,8 +131,10 @@ class HadithContentInstaller {
           }
         }
         await batch.commit(noResult: true);
-        if (inserted != _expectedCounts[collection]) {
-          throw FormatException('عدد أحاديث $collection غير مطابق للمصدر: $inserted');
+        final stored = Sqflite.firstIntValue(await db.rawQuery(
+          'SELECT COUNT(*) FROM hadiths WHERE collection_id = ?', [collection])) ?? 0;
+        if (inserted != _expectedCounts[collection] || stored != _expectedCounts[collection]) {
+          throw FormatException('عدد أحاديث $collection غير مطابق للمصدر: أُدخل $inserted وحُفظ $stored.');
         }
         await db.insert('collections', {
           'id': collection,
