@@ -238,12 +238,12 @@ class OfflineContent {
     try {
       final normalizedQuery = _normalizeArabic(query);
       if (normalizedQuery.isEmpty) {
-        return db.query('hadiths',
+        return await db.query('hadiths',
             columns: ['hadith_number', 'reference', 'text_ar', 'narrator'],
             where: 'collection_id = ?', whereArgs: [collectionId],
             orderBy: 'ord', limit: limit, offset: offset);
       }
-      return db.query('hadiths',
+      return await db.query('hadiths',
           columns: ['hadith_number', 'reference', 'text_ar', 'narrator'],
           where: 'collection_id = ? AND (text_plain LIKE ? OR reference LIKE ? OR hadith_number LIKE ?)',
           whereArgs: [collectionId, '%$normalizedQuery%', '%${query.trim()}%', '%${query.trim()}%'],
