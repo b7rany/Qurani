@@ -59,14 +59,17 @@ class HadithContentInstaller {
           CREATE TABLE hadiths (
             id TEXT PRIMARY KEY,
             collection_id TEXT NOT NULL,
-            hadith_number INTEGER NOT NULL,
+            ord INTEGER NOT NULL,
+            hadith_number TEXT NOT NULL,
             reference TEXT NOT NULL,
             text_ar TEXT NOT NULL,
+            text_plain TEXT NOT NULL,
+            isnad_ar TEXT,
             matn_ar TEXT,
             narrator TEXT
           )
         ''');
-        await database.execute('CREATE INDEX idx_hadith_collection_number ON hadiths(collection_id, hadith_number)');
+        await database.execute('CREATE INDEX idx_hadith_collection_number ON hadiths(collection_id, ord)');
         await database.execute('CREATE INDEX idx_hadith_collection_text ON hadiths(collection_id, text_ar)');
         await database.execute('CREATE TABLE collections (id TEXT PRIMARY KEY, total_hadiths INTEGER NOT NULL)');
       });
@@ -88,14 +91,19 @@ class HadithContentInstaller {
           if (line.trim().isEmpty) continue;
           final decoded = jsonDecode(line);
           if (decoded is! Map<String, dynamic>) continue;
-          if (decoded['type'] != 'hadith') continue;
-          final text = (decoded['text'] ?? '').toString().trim();
-          if (text.isEmpty) continue;
+          if ((decoded['collection'] ?? collection).toString() != collection) {
+            throw FormatException('سجل من مجموعة أخرى داخل ملف $collection.');
+          }
+          final text = (decoded['text'] ?? '').toString();
+          if (text.trim().isEmpty) throw FormatException('نص حديث فارغ في $collection.');
           sequence++;
           final numbers = decoded['numbers'];
           final printed = numbers is Map ? numbers['printed'] : null;
           final firstPrinted = printed is List && printed.isNotEmpty ? printed.first : null;
-          final number = int.tryParse((decoded['number'] ?? firstPrinted ?? sequence).toString()) ?? sequence;
+          final number = decoded['number'] ?? firstPrinted;
+          final id = (decoded['id'] ?? '$collection:$sequence').toString();
+          final idNumber = id.contains(':') ? id.split(':').last : id;
+          final displayNumber = idNumber.startsWith('u') ? 'غير مرقم' : idNumber;
           final kitab = decoded['kitab'];
           final bab = decoded['bab'];
           final kitabTitle = kitab is Map ? (kitab['title'] ?? '').toString() : '';
@@ -106,11 +114,14 @@ class HadithContentInstaller {
               ? (narrators.first['name'] ?? '').toString()
               : '';
           batch.insert('hadiths', {
-            'id': (decoded['id'] ?? '$collection:$sequence').toString(),
+            'id': id,
             'collection_id': collection,
-            'hadith_number': number,
+            'ord': sequence,
+            'hadith_number': displayNumber,
             'reference': reference,
             'text_ar': text,
+            'text_plain': (decoded['text_plain'] ?? text).toString(),
+            'isnad_ar': (decoded['isnad'] ?? '').toString(),
             'matn_ar': (decoded['matn'] ?? '').toString(),
             'narrator': narrator,
           }, conflictAlgorithm: ConflictAlgorithm.replace);
