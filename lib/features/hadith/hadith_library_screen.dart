@@ -1,80 +1,170 @@
 import 'package:material_ui/material_ui.dart';
 
-class HadithLibraryScreen extends StatelessWidget {
-  const HadithLibraryScreen({super.key, required this.collection});
+import '../../core/content/offline_content.dart';
+import '../content/content_library_screen.dart';
 
+class HadithLibraryScreen extends StatefulWidget {
+  const HadithLibraryScreen({super.key, required this.collection});
   final String collection;
 
-  bool get _isBukhari => collection == 'صحيح البخاري';
+  @override
+  State<HadithLibraryScreen> createState() => _HadithLibraryScreenState();
+}
+
+class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
+  final _search = TextEditingController();
+  List<Map<String, Object?>> _items = [];
+  bool _loading = false;
+  bool _available = true;
+  String? _error;
+  int _offset = 0;
+  static const _pageSize = 100;
+
+  String get _collectionId => widget.collection == 'صحيح البخاري' ? 'bukhari' : 'muslim';
+
+  @override
+  void initState() {
+    super.initState();
+    _load(reset: true);
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool reset = false}) async {
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+      if (reset) { _offset = 0; _items = []; }
+    });
+    try {
+      final result = await OfflineContent.searchHadith(
+        collectionId: _collectionId,
+        query: _search.text,
+        limit: _pageSize,
+        offset: reset ? 0 : _offset,
+      );
+      if (!mounted) return;
+      setState(() {
+        _available = true;
+        _items = [..._items, ...result];
+        _offset = _items.length;
+      });
+    } catch (_) {
+      if (mounted) setState(() {
+        _available = false;
+        _error = 'مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.';
+      });
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final subtitle = _isBukhari
-        ? 'الإمام محمد بن إسماعيل البخاري'
-        : 'الإمام مسلم بن الحجاج';
+    final isBukhari = _collectionId == 'bukhari';
+    final subtitle = isBukhari ? 'الإمام محمد بن إسماعيل البخاري' : 'الإمام مسلم بن الحجاج';
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: Text(collection), centerTitle: true),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: const Color(0xFF124B3D),
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.menu_book_rounded, color: Color(0xFFE7C98A), size: 34),
-                  const SizedBox(height: 14),
-                  Text(collection, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 6),
-                  Text(subtitle, style: const TextStyle(color: Colors.white70)),
-                  const SizedBox(height: 12),
-                  const Text('تصفح الأبواب وابحث في الأحاديث بعد ربط مصدر موثق للمتن والترقيم.',
-                    style: TextStyle(color: Colors.white, height: 1.7)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              decoration: InputDecoration(
-                hintText: 'ابحث في $collection',
-                prefixIcon: const Icon(Icons.search_rounded),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-              ),
-              onSubmitted: (_) => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('سيُفعّل البحث بعد إضافة قاعدة الأحاديث الموثقة.')),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Card(
-              elevation: 0,
-              color: colors.surfaceContainerLow,
-              child: const Padding(
-                padding: EdgeInsets.all(18),
-                child: Column(
-                  children: [
-                    Icon(Icons.verified_outlined, size: 34),
-                    SizedBox(height: 10),
-                    Text('المحتوى قيد الربط بالمصدر المعتمد',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
-                    SizedBox(height: 7),
-                    Text(
-                      'لن نعرض أحاديث أو أرقاماً تجريبية. ستظهر الأحاديث والأبواب هنا بعد اعتماد ملف موثوق يحدد الطبعة والترقيم وحقوق الاستخدام.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(height: 1.7),
+        appBar: AppBar(title: Text(widget.collection), centerTitle: true),
+        body: _available
+            ? Column(children: [
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(color: const Color(0xFF124B3D), borderRadius: BorderRadius.circular(20)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Icon(Icons.menu_book_rounded, color: Color(0xFFE7C98A), size: 32),
+                    const SizedBox(height: 9),
+                    Text(widget.collection, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 5),
+                    Text(subtitle, style: const TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 8),
+                    const Text('النص العربي مع البحث والتصفح. راجع بيانات المصدر والطبعة من صفحة المصادر.',
+                      style: TextStyle(color: Colors.white, height: 1.6, fontSize: 12)),
+                  ]),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  child: TextField(
+                    controller: _search,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _load(reset: true),
+                    decoration: InputDecoration(
+                      hintText: 'ابحث في ' + widget.collection,
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: IconButton(
+                        icon: const Icon(Icons.clear_rounded),
+                        onPressed: () { _search.clear(); _load(reset: true); },
+                      ),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
                     ),
-                  ],
+                  ),
+                ),
+                Expanded(
+                  child: _loading && _items.isEmpty
+                      ? const Center(child: CircularProgressIndicator())
+                      : ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                          itemCount: _items.length + 1,
+                          itemBuilder: (context, index) {
+                            if (index == _items.length) {
+                              if (_items.isEmpty) return const Center(child: Text('لا توجد نتائج.'));
+                              return Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: OutlinedButton(
+                                  onPressed: _loading ? null : () => _load(),
+                                  child: Text(_loading ? 'جارٍ التحميل...' : 'تحميل المزيد'),
+                                ),
+                              );
+                            }
+                            final item = _items[index];
+                            final number = item['hadith_number']?.toString() ?? '';
+                            final reference = item['reference']?.toString() ?? '';
+                            final text = item['text_ar']?.toString() ?? '';
+                            return Card(
+                              elevation: 0,
+                              margin: const EdgeInsets.only(bottom: 10),
+                              child: Padding(
+                                padding: const EdgeInsets.all(15),
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Text('حديث ' + number,
+                                    style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w900)),
+                                  if (reference.isNotEmpty) ...[
+                                    const SizedBox(height: 4),
+                                    Text(reference, style: Theme.of(context).textTheme.bodySmall),
+                                  ],
+                                  const SizedBox(height: 10),
+                                  SelectableText(text, style: const TextStyle(fontSize: 17, height: 1.9)),
+                                ]),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ])
+            : Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.cloud_download_outlined, size: 42),
+                    const SizedBox(height: 12),
+                    Text(_error ?? 'المحتوى غير متاح', textAlign: TextAlign.center),
+                    const SizedBox(height: 14),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const ContentLibraryScreen())),
+                      child: const Text('فتح تنزيل المكتبة'),
+                    ),
+                  ]),
                 ),
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
