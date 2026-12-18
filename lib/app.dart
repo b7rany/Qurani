@@ -18,34 +18,32 @@ class QuraniApp extends StatelessWidget {
       child: ReadingScope(
         controller: reading,
         child: ListenableBuilder(
-        listenable: settings,
-        builder: (context, _) {
-          final choice = settings.themeChoice;
-          final mode = switch (choice) {
-            QuraniThemeChoice.system => ThemeMode.system,
-            QuraniThemeChoice.dark => ThemeMode.dark,
-            QuraniThemeChoice.light || QuraniThemeChoice.paper => ThemeMode.light,
-          };
-          return MaterialApp(
-            title: 'قرآني',
-            debugShowCheckedModeBanner: false,
-            locale: const Locale('ar'),
-            supportedLocales: const [Locale('ar'), Locale('en')],
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            theme: choice == QuraniThemeChoice.paper ? AppTheme.paper() : AppTheme.light(),
-            darkTheme: AppTheme.dark(),
-            themeMode: mode,
-            builder: (context, child) {
-              final media = MediaQuery.of(context);
-              final systemScale = media.textScaler.scale(1.0);
-              return MediaQuery(
-                data: media.copyWith(textScaler: TextScaler.linear(systemScale * settings.fontScale)),
-                child: child ?? const SizedBox.shrink(),
-              );
-            },
-            home: const HomeScreen(),
-          );
-        },
+          listenable: settings,
+          builder: (context, _) {
+            final choice = settings.themeChoice;
+            return MaterialApp(
+              title: 'قرآني',
+              debugShowCheckedModeBanner: false,
+              locale: const Locale('ar'),
+              supportedLocales: const [Locale('ar'), Locale('en')],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              theme: AppTheme.light(),
+              darkTheme: AppTheme.dark(),
+              themeMode: choice == QuraniThemeChoice.dark ? ThemeMode.dark : ThemeMode.light,
+              builder: (context, child) {
+                final media = MediaQuery.of(context);
+                final systemScale = media.textScaler.scale(1.0);
+                return Theme(
+                  data: choice == QuraniThemeChoice.coffee ? AppTheme.coffee() : Theme.of(context),
+                  child: MediaQuery(
+                    data: media.copyWith(textScaler: TextScaler.linear(systemScale * settings.fontScale)),
+                    child: child ?? const SizedBox.shrink(),
+                  ),
+                );
+              },
+              home: const HomeScreen(),
+            );
+          },
         ),
       ),
     );

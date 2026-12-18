@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum QuraniThemeChoice { system, light, dark, paper }
+enum QuraniThemeChoice { light, dark, coffee }
 
-/// روايات موثقة بملفات نصية مستقلة من بيانات مجمع الملك فهد.
 const riwayatOptions = <(String, String)>[
   ('حفص عن عاصم', 'hafs'),
   ('ورش عن نافع', 'warsh'),
@@ -24,7 +23,7 @@ const editionOptions = <String>[
 
 class SettingsController extends ChangeNotifier {
   SettingsController({
-    QuraniThemeChoice themeChoice = QuraniThemeChoice.system,
+    QuraniThemeChoice themeChoice = QuraniThemeChoice.light,
     double fontScale = 1.0,
     double lineHeight = 1.8,
     String riwayah = 'حفص عن عاصم',
@@ -58,8 +57,15 @@ class SettingsController extends ChangeNotifier {
 
   static Future<SettingsController> load() async {
     final p = await SharedPreferences.getInstance();
+    // ترحيل اختيارات الإصدارات السابقة إلى التصاميم الثلاثة الجديدة.
+    final storedTheme = p.getInt('settings.theme') ?? 1;
+    final theme = switch (storedTheme) {
+      2 => QuraniThemeChoice.dark,
+      3 => QuraniThemeChoice.coffee,
+      _ => QuraniThemeChoice.light,
+    };
     return SettingsController(
-      themeChoice: QuraniThemeChoice.values[p.getInt('settings.theme') ?? 0],
+      themeChoice: theme,
       fontScale: p.getDouble('settings.font') ?? 1,
       lineHeight: p.getDouble('settings.line') ?? 1.8,
       riwayah: p.getString('settings.riwayah') ?? riwayatOptions.first.$1,
@@ -76,7 +82,7 @@ class SettingsController extends ChangeNotifier {
   void setPageMode(bool value) { _pageMode = value; _changed('settings.pageMode', value); }
 
   void reset() {
-    _themeChoice = QuraniThemeChoice.system;
+    _themeChoice = QuraniThemeChoice.light;
     _fontScale = 1;
     _lineHeight = 1.8;
     _riwayah = riwayatOptions.first.$1;
