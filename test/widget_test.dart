@@ -52,8 +52,8 @@ void main() {
     expect(bukhari, findsOneWidget);
     await tester.tap(bukhari);
     await tester.pumpAndSettle();
-    expect(find.text('صحيح البخاري'), findsNWidgets(2));
-    expect(find.text('الإمام محمد بن إسماعيل البخاري'), findsOneWidget);
+    expect(find.text('صحيح البخاري'), findsOneWidget);
+    expect(find.text('مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.'), findsOneWidget);
 
     Navigator.of(tester.element(find.text('صحيح البخاري').last)).pop();
     await tester.pumpAndSettle();
@@ -61,8 +61,8 @@ void main() {
     expect(muslim, findsOneWidget);
     await tester.tap(muslim);
     await tester.pumpAndSettle();
-    expect(find.text('صحيح مسلم'), findsNWidgets(2));
-    expect(find.text('الإمام مسلم بن الحجاج'), findsOneWidget);
+    expect(find.text('صحيح مسلم'), findsOneWidget);
+    expect(find.text('مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.'), findsOneWidget);
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
