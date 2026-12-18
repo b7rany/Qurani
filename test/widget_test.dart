@@ -53,7 +53,7 @@ void main() {
     expect(find.text('صحيح البخاري'), findsNWidgets(2));
     expect(find.text('الإمام محمد بن إسماعيل البخاري'), findsOneWidget);
 
-    await tester.pageBack();
+    Navigator.of(tester.element(find.text('صحيح البخاري').last)).pop();
     await tester.pumpAndSettle();
     final muslim = find.text('صحيح مسلم');
     await tester.ensureVisible(muslim);
