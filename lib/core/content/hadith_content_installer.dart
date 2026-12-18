@@ -97,16 +97,20 @@ class HadithContentInstaller {
           final text = (decoded['text'] ?? '').toString();
           if (text.trim().isEmpty) throw FormatException('نص حديث فارغ في $collection.');
           sequence++;
-          final id = '$collection:$sequence';
-          final displayNumber = sequence.toString();
+          final id = (decoded['id'] ?? '$collection:$sequence').toString();
+          final printedNumber = decoded['number'] ??
+              ((decoded['numbers'] is Map && (decoded['numbers']['printed'] is List) && decoded['numbers']['printed'].isNotEmpty)
+                  ? decoded['numbers']['printed'].first
+                  : null);
+          final displayNumber = printedNumber?.toString() ?? 'غير مرقم';
           final kitab = decoded['kitab'];
           final bab = decoded['bab'];
           final kitabTitle = kitab is Map ? (kitab['title'] ?? '').toString() : '';
           final babTitle = bab is Map ? (bab['title'] ?? '').toString() : '';
           final reference = [kitabTitle, babTitle].where((value) => value.trim().isNotEmpty).join(' — ');
           final narrators = decoded['narrators'];
-          final narrator = narrators is List && narrators.isNotEmpty && narrators.first is Map
-              ? (narrators.first['name'] ?? '').toString()
+          final narrator = narrators is List
+              ? narrators.whereType<Map>().map((item) => (item['name'] ?? '').toString()).where((name) => name.trim().isNotEmpty).join('، ')
               : '';
           batch.insert('hadiths', {
             'id': id,
