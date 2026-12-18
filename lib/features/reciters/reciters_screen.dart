@@ -36,6 +36,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
   bool _loading = true;
   bool _loadingRecitations = false;
   bool _playing = false;
+  bool _hasLoadedAudio = false;
   String? _error;
   String? _nowPlaying;
 
@@ -65,6 +66,8 @@ class _RecitersScreenState extends State<RecitersScreen> {
       _selectedReciter = reciter;
       _recitations = [];
       _selectedRecitation = null;
+      _hasLoadedAudio = false;
+      _nowPlaying = null;
       _loadingRecitations = true;
       _error = null;
     });
@@ -86,10 +89,19 @@ class _RecitersScreenState extends State<RecitersScreen> {
   Future<void> _play() async {
     final code = _selectedRecitation;
     if (code == null) return;
+    if (_playing) {
+      await _player.pause();
+      return;
+    }
+    if (_hasLoadedAudio) {
+      await _player.play();
+      return;
+    }
     setState(() { _error = null; _nowPlaying = _surahNames[_surah - 1]; });
     try {
       final url = await Mp3QuranApi.surahAudioUrl(code, _surah);
       await _player.setUrl(url);
+      _hasLoadedAudio = true;
       await _player.play();
     } catch (e) {
       if (!mounted) return;
@@ -133,7 +145,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child: Text('القراء المتاحون: ' + _reciters.length.toString(),
+                  child: Text('القراء المتاحون: ${_reciters.length}',
                     style: TextStyle(color: q.textMuted, fontWeight: FontWeight.w700)),
                 ),
               ),
@@ -149,7 +161,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
                         child: Icon(Icons.person_rounded, color: q.accent),
                       ),
                       title: Text(reciter.name, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
-                      subtitle: Text(reciter.nameLatin + ' • ' + reciter.recitationCount.toString() + ' تلاوات',
+                      subtitle: Text('${reciter.nameLatin} • ${reciter.recitationCount} تلاوات',
                         style: TextStyle(color: q.textMuted)),
                       trailing: Icon(selected ? Icons.check_circle : Icons.play_circle_outline, color: q.accent),
                       selected: selected,
@@ -176,34 +188,40 @@ class _RecitersScreenState extends State<RecitersScreen> {
         Text('لا توجد تلاوات متاحة لهذا القارئ.', style: TextStyle(color: q.textMuted))
       else ...[
         DropdownButtonFormField<String>(
-          value: _selectedRecitation,
+          key: ValueKey(_selectedRecitation),
+          initialValue: _selectedRecitation,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'الرواية / نمط التلاوة'),
           items: _recitations.map((r) => DropdownMenuItem(
             value: r.code,
-            child: Text((r.riwayah.isEmpty ? 'رواية غير محددة' : r.riwayah) + ' — ' + r.style),
+            child: Text('${r.riwayah.isEmpty ? 'رواية غير محددة' : r.riwayah} — ${r.style}'),
           )).toList(),
           onChanged: (v) => setState(() => _selectedRecitation = v),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<int>(
-          value: _surah,
+          key: ValueKey(_surah),
+          initialValue: _surah,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'السورة'),
           items: _surahNames.asMap().entries.map((e) => DropdownMenuItem(
             value: e.key + 1,
-            child: Text((e.key + 1).toString() + ' - ' + e.value),
+            child: Text('${e.key + 1} - ${e.value}'),
           )).toList(),
-          onChanged: (v) => setState(() => _surah = v ?? 1),
+          onChanged: (v) => setState(() {
+            _surah = v ?? 1;
+            _hasLoadedAudio = false;
+            _nowPlaying = null;
+          }),
         ),
         const SizedBox(height: 10),
         FilledButton.icon(
           onPressed: _play,
           icon: Icon(_playing ? Icons.pause_circle : Icons.play_circle),
-          label: Text(_playing ? 'إعادة تشغيل السورة' : 'تشغيل التلاوة'),
+          label: Text(_playing ? 'إيقاف مؤقت' : (_hasLoadedAudio ? 'متابعة التلاوة' : 'تشغيل التلاوة')),
         ),
         if (_nowPlaying != null)
-          Text('التلاوة: ' + _nowPlaying!, textAlign: TextAlign.center,
+          Text('التلاوة: $_nowPlaying', textAlign: TextAlign.center,
             style: TextStyle(color: q.textMuted)),
       ],
       if (_error != null)

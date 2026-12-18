@@ -72,7 +72,7 @@ class Mp3QuranApi {
   }
 
   static Future<String> surahAudioUrl(String recitationCode, int surah) async {
-    final uri = Uri.https(_host, '/v4/recitations/' + recitationCode + '/surahs/' + surah.toString());
+    final uri = Uri.https(_host, '/v4/recitations/$recitationCode/surahs/$surah');
     final json = await _get(uri);
     final data = json['data'] is Map ? json['data'] as Map : const {};
     final files = data['files'] is Map ? data['files'] as Map : const {};
@@ -88,11 +88,11 @@ class Mp3QuranApi {
   static Future<Map<String, dynamic>> _get(Uri uri) async {
     final response = await http.get(uri, headers: const {'Accept': 'application/json', 'Accept-Language': 'ar'});
     if (response.statusCode != 200) {
-      throw Exception('تعذر الاتصال بمكتبة التلاوات (HTTP ' + response.statusCode.toString() + ').');
+      throw Exception('تعذر الاتصال بمكتبة التلاوات (HTTP ${response.statusCode}).');
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map<String, dynamic>) throw const FormatException('استجابة مكتبة التلاوات غير صالحة.');
-    if (decoded['error'] != null) throw Exception('مصدر التلاوة: ' + decoded['error'].toString());
+    if (decoded['error'] != null) throw Exception('مصدر التلاوة: ${decoded['error']}');
     return decoded;
   }
 }

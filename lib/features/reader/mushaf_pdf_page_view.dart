@@ -88,7 +88,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'تعذر تنزيل المصحف: ' + error.toString();
+        _error = 'تعذر تنزيل المصحف: $error';
       });
     }
   }
@@ -159,7 +159,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
               Text(
                 _progress == null
                     ? 'جارٍ تنزيل المصحف...'
-                    : 'تم تنزيل ' + (_progress! * 100).round().toString() + '٪',
+                    : 'تم تنزيل ${(_progress! * 100).round()}٪',
                 style: TextStyle(color: q.textMuted),
               ),
             ] else

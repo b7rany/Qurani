@@ -37,7 +37,7 @@ class MushafPdfStore {
 
   static Future<Directory> _directory() async {
     final root = await getApplicationDocumentsDirectory();
-    final directory = Directory(root.path + '/qurani_library/mushaf_pages');
+    final directory = Directory('${root.path}/qurani_library/mushaf_pages');
     if (!await directory.exists()) {
       await directory.create(recursive: true);
     }
@@ -47,7 +47,7 @@ class MushafPdfStore {
   static Future<File?> existingFile(String riwayah) async {
     final name = _files[riwayah];
     if (name == null) return null;
-    final file = File((await _directory()).path + '/' + name);
+    final file = File('${(await _directory()).path}/$name');
     if (!await file.exists() || await file.length() < 1024) return null;
     final header = await file.openRead(0, 5).fold<List<int>>(
       <int>[],
@@ -75,7 +75,7 @@ class MushafPdfStore {
     try {
       final response = await client.send(http.Request('GET', Uri.parse(url)));
       if (response.statusCode != 200) {
-        throw HttpException('فشل المصدر (HTTP ' + response.statusCode.toString() + ')');
+        throw HttpException('فشل المصدر (HTTP ${response.statusCode})');
       }
       final total = response.contentLength;
       var received = 0;
