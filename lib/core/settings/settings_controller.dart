@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum QuraniThemeChoice { system, light, dark, paper }
@@ -59,8 +60,8 @@ class SettingsController extends ChangeNotifier {
   }
 
   void setThemeChoice(QuraniThemeChoice value) { _themeChoice = value; _changed('settings.theme', value.index); }
-  void setFontScale(double value) { _fontScale = value.clamp(minFontScale, maxFontScale); _changed('settings.font', _fontScale); }
-  void setLineHeight(double value) { _lineHeight = value.clamp(minLineHeight, maxLineHeight); _changed('settings.line', _lineHeight); }
+  void setFontScale(double value) { _fontScale = value.clamp(minFontScale, maxFontScale).toDouble(); _changed('settings.font', _fontScale); }
+  void setLineHeight(double value) { _lineHeight = value.clamp(minLineHeight, maxLineHeight).toDouble(); _changed('settings.line', _lineHeight); }
   void setRiwayah(String value) { _riwayah = riwayatOptions.any((e) => e.$1 == value) ? value : riwayatOptions.first.$1; _changed('settings.riwayah', _riwayah); }
   void setEdition(String value) { _edition = editionOptions.contains(value) ? value : editionOptions.first; _changed('settings.edition', _edition); }
   void setPageMode(bool value) { _pageMode = value; _changed('settings.pageMode', value); }
