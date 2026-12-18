@@ -10,6 +10,7 @@ import '../hadith/hadith_library_screen.dart';
 import '../mushaf/mushaf_screen.dart';
 import '../reader/reader_screen.dart';
 import '../settings/settings_screen.dart';
+import '../tafsir/tafsir_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -57,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case DrawerDestination.sources:
         showSourcesDialog(context);
       case DrawerDestination.tafsir:
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TafsirScreen()));
       case DrawerDestination.tajweed:
       case DrawerDestination.reciters:
       case DrawerDestination.memorize:
