@@ -245,8 +245,8 @@ class OfflineContent {
       }
       return db.query('hadiths',
           columns: ['hadith_number', 'reference', 'text_ar', 'narrator'],
-          where: 'collection_id = ? AND text_plain LIKE ?',
-          whereArgs: [collectionId, '%$normalizedQuery%'],
+          where: 'collection_id = ? AND (text_plain LIKE ? OR reference LIKE ? OR hadith_number LIKE ?)',
+          whereArgs: [collectionId, '%$normalizedQuery%', '%${query.trim()}%', '%${query.trim()}%'],
           orderBy: 'ord', limit: limit, offset: offset);
     } finally {
       await db.close();
