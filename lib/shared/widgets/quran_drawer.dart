@@ -26,7 +26,6 @@ class QuraniDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final q = context.q;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Drawer(
       backgroundColor: q.background,
       child: SafeArea(child: Column(children: [
@@ -61,16 +60,16 @@ class QuraniDrawer extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 5),
                 child: Material(
-                  color: isDark ? const Color(0xFFEAF1EC) : q.surface,
+                  color: q.surface,
                   borderRadius: BorderRadius.circular(14),
                   child: ListTile(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 1),
                     leading: Container(width: 38, height: 38,
-                      decoration: BoxDecoration(color: isDark ? const Color(0xFFDCE7DF) : q.surfaceAlt, borderRadius: BorderRadius.circular(12)),
-                      child: Icon(item.icon, color: isDark ? const Color(0xFF174B36) : q.accent, size: 21)),
-                    title: Text(item.title, style: TextStyle(color: isDark ? const Color(0xFF173F2F) : q.textStrong, fontWeight: FontWeight.w700, fontSize: 14)),
-                    trailing: Icon(Icons.chevron_left_rounded, color: isDark ? const Color(0xFF456354) : q.textMuted, size: 20),
+                      decoration: BoxDecoration(color: q.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+                      child: Icon(item.icon, color: q.accent, size: 21)),
+                    title: Text(item.title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700, fontSize: 14)),
+                    trailing: Icon(Icons.chevron_left_rounded, color: q.textMuted, size: 20),
                     onTap: () { Navigator.pop(context); onSelected(item); },
                   ),
                 ),
