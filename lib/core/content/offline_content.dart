@@ -105,11 +105,38 @@ class OfflineContent {
     if (relative == null) throw ArgumentError('رواية غير مدعومة');
     final name = relative.split('/').last.replaceAll('.json', '');
     final target = await _file('quran_$name.json');
-    await _download('$_quranBase$relative', target, onProgress: onProgress);
-    final decoded = jsonDecode(await target.readAsString());
-    if (decoded is! List || decoded.length < 6000) {
-      await target.delete();
-      throw const FormatException('ملف الرواية لا يحتوي على المصحف كاملاً.');
+    final temp = await _file('quran_$name.json.new');
+    if (await temp.exists()) await temp.delete();
+    await _download('$_quranBase$relative', temp, onProgress: onProgress);
+    try {
+      final decoded = jsonDecode(await temp.readAsString());
+      if (decoded is! List || decoded.length != 6236) {
+        throw FormatException('ملف الرواية لا يحتوي على 6236 آية كاملة.');
+      }
+      final seen = <String>{};
+      for (final item in decoded) {
+        if (item is! Map) throw const FormatException('سجل آية غير صالح.');
+        final surah = int.tryParse((item['sora'] ?? item['sura_no'])?.toString() ?? '');
+        final ayah = int.tryParse(item['aya_no']?.toString() ?? '');
+        final page = int.tryParse(item['page']?.toString() ?? '');
+        final text = item['aya_text']?.toString().trim() ?? '';
+        if (surah == null || surah < 1 || surah > 114 ||
+            ayah == null || ayah < 1 || page == null || page < 1 || page > 604 ||
+            text.isEmpty) {
+          throw const FormatException('ملف الرواية يحتوي بيانات آية ناقصة أو غير صالحة.');
+        }
+        if (!seen.add('$surah:$ayah')) {
+          throw FormatException('آية مكررة في ملف الرواية: $surah:$ayah');
+        }
+      }
+      if (seen.length != 6236) {
+        throw const FormatException('لم يجتز ملف الرواية فحص اكتمال الآيات.');
+      }
+      if (await target.exists()) await target.delete();
+      await temp.rename(target.path);
+    } catch (_) {
+      if (await temp.exists()) await temp.delete();
+      rethrow;
     }
   }
 
