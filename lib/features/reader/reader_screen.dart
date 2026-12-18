@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'mushaf_pdf_page_view.dart';
+
 import '../../core/format/arabic_numbers.dart';
 import '../../core/quran/quran_source.dart';
 import '../../core/reading/reading_controller.dart';
@@ -81,7 +83,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget build(BuildContext context) {
     final settings = SettingsScope.of(context);
     final reading = ReadingScope.of(context);
-    _ensureLoaded(settings, reading);
+    if (!settings.pageMode) _ensureLoaded(settings, reading);
     return Scaffold(
       appBar: AppBar(
         title: Text('${settings.edition} — ${settings.riwayah}', style: const TextStyle(fontSize: 15)),
@@ -90,10 +92,19 @@ class _ReaderScreenState extends State<ReaderScreen> {
       body: Column(
         children: [
           Expanded(
-            child: FutureBuilder<List<AyahRecord>>(
-              future: _future,
-              builder: (context, snapshot) => _buildBody(context, snapshot, settings, reading),
-            ),
+            child: settings.pageMode
+                ? MushafPdfPageView(
+                    riwayah: settings.riwayah,
+                    page: _page,
+                    onPageChanged: (page) {
+                      if (mounted && page != _page) setState(() => _page = page);
+                    },
+                  )
+                : FutureBuilder<List<AyahRecord>>(
+                    future: _future,
+                    builder: (context, snapshot) =>
+                        _buildBody(context, snapshot, settings, reading),
+                  ),
           ),
           _PageBar(
             page: _page,
@@ -183,9 +194,25 @@ class _ReaderScreenState extends State<ReaderScreen> {
               const SnackBar(content: Text('تم تحديث المحفوظات')),
             );
           },
-          child: Text(
-            '۝${toArabicDigits(ayah.aya)} ',
-            style: TextStyle(color: q.gold, fontSize: 18, fontWeight: FontWeight.w800),
+          child: Container(
+            width: 29,
+            height: 29,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: q.gold, width: 1.2),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                toArabicDigits(ayah.aya),
+                style: TextStyle(
+                  color: q.gold,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
           ),
         ),
       ));
@@ -197,65 +224,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
 
     final quranFont = _fontFamily(settings.riwayah);
-    if (settings.pageMode) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
-            child: AspectRatio(
-              aspectRatio: 0.72,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(17, 18, 17, 16),
-                decoration: BoxDecoration(
-                  color: q.surface,
-                  border: Border.all(color: q.gold, width: 2),
-                  boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 12, offset: const Offset(0, 4)),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    Row(children: [
-                      Expanded(child: Divider(color: q.gold.withValues(alpha: 0.7))),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text('المصحف الشريف',
-                          style: TextStyle(color: q.gold, fontWeight: FontWeight.w900, fontSize: 12)),
-                      ),
-                      Expanded(child: Divider(color: q.gold.withValues(alpha: 0.7))),
-                    ]),
-                    const SizedBox(height: 10),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Text.rich(
-                          TextSpan(children: spans),
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.justify,
-                          style: TextStyle(
-                            fontFamily: quranFont,
-                            color: q.textStrong,
-                            fontSize: 18 * settings.fontScale,
-                            height: 1.55,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 7),
-                    Divider(color: q.gold.withValues(alpha: 0.7)),
-                    Text('صفحة ${toArabicDigits(_page)}',
-                      style: TextStyle(color: q.textMuted, fontSize: 11, fontWeight: FontWeight.w700)),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(13, 14, 13, 18),
       child: Container(
@@ -334,8 +302,30 @@ class _PageBar extends StatelessWidget {
                 icon: const Icon(Icons.arrow_forward_rounded),
                 label: const Text('السابقة'),
               ),
-              Text('صفحة ${toArabicDigits(page)}',
-                  style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: q.surface,
+                  border: Border.all(color: q.gold, width: 1.4),
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Text(
+                      toArabicDigits(page),
+                      style: TextStyle(
+                        color: q.textStrong,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               TextButton.icon(
                 onPressed: onNext,
                 icon: const Icon(Icons.arrow_back_rounded),

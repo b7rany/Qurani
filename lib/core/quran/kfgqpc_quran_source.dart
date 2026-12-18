@@ -21,7 +21,8 @@ class KfgqpcQuranSource extends QuranSource {
     final decoded = await _cache.putIfAbsent(assetPath, () async {
       final content = await rootBundle.loadString(assetPath);
       final value = jsonDecode(content);
-      if (value is! List || value.length != 6236) {
+      final expectedCount = OfflineContent.riwayahRecordCounts[riwayah];
+      if (value is! List || expectedCount == null || value.length != expectedCount) {
         throw const FormatException('ملف المصحف غير مكتمل أو غير صالح.');
       }
       return value;
@@ -30,14 +31,16 @@ class KfgqpcQuranSource extends QuranSource {
     final result = <AyahRecord>[];
     for (final value in decoded) {
       if (value is! Map) continue;
-      final sourcePage = int.tryParse(value['page']?.toString() ?? '');
+      final pageText = value['page']?.toString().trim() ?? '';
+      final sourcePage = int.tryParse(pageText.split('-').first.trim());
       if (sourcePage != page) continue;
       final surah = int.tryParse((value['sora'] ?? value['sura_no'])?.toString() ?? '');
       final ayah = int.tryParse(value['aya_no']?.toString() ?? '');
       var text = value['aya_text']?.toString() ?? '';
       text = text.trim().replaceFirst(RegExp(r'[\s\u00A0]*[٠-٩]+$'), '');
       final lineStart = int.tryParse(value['line_start']?.toString() ?? '') ?? 1;
-      final lineEnd = int.tryParse(value['line_end']?.toString() ?? '') ?? lineStart;
+      final rawLineEnd = int.tryParse(value['line_end']?.toString() ?? '') ?? lineStart;
+      final lineEnd = rawLineEnd < lineStart ? 15 : rawLineEnd;
       if (surah == null || ayah == null || text.isEmpty) continue;
       result.add(AyahRecord(sura: surah, aya: ayah, text: text,
           lineStart: lineStart, lineEnd: lineEnd));

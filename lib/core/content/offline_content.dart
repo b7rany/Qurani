@@ -17,6 +17,17 @@ class OfflineContent {
   static const quranDbUrl =
       'https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db';
 
+  static const riwayahRecordCounts = <String, int>{
+    'حفص عن عاصم': 6236,
+    'ورش عن نافع': 6214,
+    'قالون عن نافع': 6214,
+    'شعبة عن عاصم': 6236,
+    'الدوري عن أبي عمرو': 6217,
+    'السوسي عن أبي عمرو': 6217,
+    'البزي عن ابن كثير': 6220,
+    'قنبل عن ابن كثير': 6220,
+  };
+
   static const riwayatFiles = <String, String>{
     'حفص عن عاصم': 'hafs/data/hafsData_v18.json',
     'ورش عن نافع': 'warsh/data/warshData_v10.json',
@@ -116,18 +127,30 @@ class OfflineContent {
     await _download('$_quranBase$relative', temp, onProgress: onProgress);
     try {
       final decoded = jsonDecode(await temp.readAsString());
-      if (decoded is! List || decoded.length != 6236) {
-        throw FormatException('ملف الرواية لا يحتوي على 6236 آية كاملة.');
+      final expectedCount = riwayahRecordCounts[riwayah]!;
+      if (decoded is! List || decoded.length != expectedCount) {
+        throw FormatException('ملف الرواية غير مكتمل: المتوقع $expectedCount سجلاً.');
       }
       final seen = <String>{};
       for (final item in decoded) {
         if (item is! Map) throw const FormatException('سجل آية غير صالح.');
         final surah = int.tryParse((item['sora'] ?? item['sura_no'])?.toString() ?? '');
         final ayah = int.tryParse(item['aya_no']?.toString() ?? '');
-        final page = int.tryParse(item['page']?.toString() ?? '');
+        final pageText = item['page']?.toString().trim() ?? '';
+        final pageParts = pageText.split('-');
+        final pageStart = int.tryParse(pageParts.first.trim());
+        final pageEnd = pageParts.length == 2
+            ? int.tryParse(pageParts.last.trim())
+            : pageStart;
+        final lineStart = int.tryParse(item['line_start']?.toString() ?? '');
+        final lineEnd = int.tryParse(item['line_end']?.toString() ?? '');
         final text = item['aya_text']?.toString().trim() ?? '';
         if (surah == null || surah < 1 || surah > 114 ||
-            ayah == null || ayah < 1 || page == null || page < 1 || page > 604 ||
+            ayah == null || ayah < 1 ||
+            pageStart == null || pageEnd == null ||
+            pageStart < 1 || pageEnd > 604 || pageEnd < pageStart ||
+            lineStart == null || lineStart < 1 || lineStart > 15 ||
+            lineEnd == null || lineEnd < 1 || lineEnd > 15 ||
             text.isEmpty) {
           throw const FormatException('ملف الرواية يحتوي بيانات آية ناقصة أو غير صالحة.');
         }
@@ -135,8 +158,8 @@ class OfflineContent {
           throw FormatException('آية مكررة في ملف الرواية: $surah:$ayah');
         }
       }
-      if (seen.length != 6236) {
-        throw const FormatException('لم يجتز ملف الرواية فحص اكتمال الآيات.');
+      if (seen.length != expectedCount) {
+        throw const FormatException('لم يجتز ملف الرواية فحص اكتمال السجلات.');
       }
       if (await target.exists()) await target.delete();
       await temp.rename(target.path);
