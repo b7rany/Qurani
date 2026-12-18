@@ -33,9 +33,9 @@ class HadithContentInstaller {
       final archive = ZipDecoder().decodeStream(zipInput, verify: true, throwOnError: true);
       for (final entry in archive.files) {
         if (!entry.isFile) continue;
-        final key = entry.name == 'jsonl/bukhari.jsonl.gz'
+        final key = entry.name.endsWith('/jsonl/bukhari.jsonl.gz') || entry.name == 'jsonl/bukhari.jsonl.gz'
             ? 'bukhari'
-            : entry.name == 'jsonl/muslim.jsonl.gz'
+            : entry.name.endsWith('/jsonl/muslim.jsonl.gz') || entry.name == 'jsonl/muslim.jsonl.gz'
                 ? 'muslim'
                 : null;
         if (key == null) continue;
@@ -70,7 +70,7 @@ class HadithContentInstaller {
           )
         ''');
         await database.execute('CREATE INDEX idx_hadith_collection_number ON hadiths(collection_id, ord)');
-        await database.execute('CREATE INDEX idx_hadith_collection_text ON hadiths(collection_id, text_ar)');
+        await database.execute('CREATE INDEX idx_hadith_collection_text ON hadiths(collection_id, text_plain)');
         await database.execute('CREATE TABLE collections (id TEXT PRIMARY KEY, total_hadiths INTEGER NOT NULL)');
       });
 
@@ -99,7 +99,10 @@ class HadithContentInstaller {
           sequence++;
           final id = (decoded['id'] ?? '$collection:$sequence').toString();
           final idNumber = id.contains(':') ? id.split(':').last : id;
-          final displayNumber = idNumber.startsWith('u') ? 'غير مرقم' : idNumber;
+          final printedNumber = decoded['number'];
+          final displayNumber = idNumber.startsWith('u')
+              ? 'غير مرقم'
+              : (idNumber.contains('.') ? idNumber : (printedNumber?.toString() ?? idNumber));
           final kitab = decoded['kitab'];
           final bab = decoded['bab'];
           final kitabTitle = kitab is Map ? (kitab['title'] ?? '').toString() : '';
