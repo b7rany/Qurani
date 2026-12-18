@@ -27,6 +27,7 @@ class _TafsirScreenState extends State<TafsirScreen> {
     super.initState();
     _surah = widget.initialSurah.clamp(1, 114);
     _ayahController = TextEditingController(text: widget.initialAyah.toString());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadTafsir());
   }
 
   @override
