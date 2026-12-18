@@ -117,32 +117,55 @@ class OfflineContent {
     DownloadProgress? onProgress,
   }) async {
     final target = await _file('quran.db');
-    await _download(quranDbUrl, target, onProgress: onProgress);
-    final db = await openDatabase(target.path, readOnly: true);
+    final temp = await _file('quran.db.new');
+    if (await temp.exists()) await temp.delete();
+    await _download(quranDbUrl, temp, onProgress: onProgress);
+    Database? db;
     try {
+      db = await openDatabase(temp.path, readOnly: true);
       final tables = await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type='table'",
       );
       final names = tables.map((e) => e['name']).toSet();
+      final requiredTables = const [
+        'tafsir_moyassar', 'tafsir_saadi', 'tafsir_tabary',
+        'tafsir_katheer', 'tafsir_baghawy', 'QuranTafseer',
+        'ayah_content_nozool',
+      ];
+      for (final table in requiredTables) {
+        if (!names.contains(table)) {
+          throw FormatException('قاعدة القرآن تفتقد جدول $table.');
+        }
+      }
       final integrity = await db.rawQuery('PRAGMA integrity_check');
       if (integrity.isEmpty || integrity.first.values.first != 'ok') {
         throw const FormatException('قاعدة بيانات التفسير تالفة.');
       }
-      if (!names.contains('tafsir_moyassar') ||
-          !names.contains('tafsir_saadi') ||
-          !names.contains('tafsir_tabary') ||
-          !names.contains('tafsir_katheer') ||
-          !names.contains('tafsir_baghawy') ||
-          !names.contains('QuranTafseer') ||
-          !names.contains('ayah_content_nozool')) {
-        throw const FormatException('قاعدة التفسير لا تحتوي الجداول المطلوبة.');
+      for (final table in const [
+        'tafsir_moyassar', 'tafsir_saadi', 'tafsir_tabary',
+        'tafsir_katheer', 'tafsir_baghawy', 'QuranTafseer',
+      ]) {
+        final count = Sqflite.firstIntValue(
+          await db.rawQuery('SELECT COUNT(*) FROM "$table"'),
+        ) ?? 0;
+        if (count < 6236) {
+          throw FormatException('بيانات $table غير مكتملة: $count من 6236.');
+        }
+      }
+      final asbabCount = Sqflite.firstIntValue(
+        await db.rawQuery('SELECT COUNT(*) FROM ayah_content_nozool'),
+      ) ?? 0;
+      if (asbabCount < 201) {
+        throw FormatException('بيانات أسباب النزول غير مكتملة: $asbabCount من 201.');
       }
     } catch (_) {
-      await db.close();
-      await target.delete();
+      if (db != null) await db.close();
+      if (await temp.exists()) await temp.delete();
       rethrow;
     }
     await db.close();
+    if (await target.exists()) await target.delete();
+    await temp.rename(target.path);
   }
 
   static Future<void> downloadHadithLibrary({
