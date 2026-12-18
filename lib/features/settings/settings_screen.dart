@@ -1,0 +1,338 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/settings/settings_controller.dart';
+import '../../core/theme/app_colors.dart';
+
+/// شاشة الإعدادات. تُستخدم كتبويب (بدون شريط علوي) أو كصفحة مستقلة ([showAppBar]).
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key, this.showAppBar = false});
+
+  final bool showAppBar;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = _SettingsBody(showTitle: !showAppBar);
+    if (!showAppBar) return body;
+    return Scaffold(
+      appBar: AppBar(title: const Text('الإعدادات'), centerTitle: true),
+      body: body,
+    );
+  }
+}
+
+class _SettingsBody extends StatelessWidget {
+  const _SettingsBody({required this.showTitle});
+
+  final bool showTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = SettingsScope.of(context);
+    final q = context.q;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      children: [
+        if (showTitle)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 6, 4, 14),
+            child: Text(
+              'الإعدادات',
+              style: TextStyle(color: q.textStrong, fontSize: 28, fontWeight: FontWeight.w800),
+            ),
+          ),
+        _Section(
+          title: 'المظهر',
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('السمة', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<QuraniThemeChoice>(
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: QuraniThemeChoice.system, label: Text('تلقائي')),
+                        ButtonSegment(value: QuraniThemeChoice.light, label: Text('فاتح')),
+                        ButtonSegment(value: QuraniThemeChoice.dark, label: Text('ليلي')),
+                        ButtonSegment(value: QuraniThemeChoice.paper, label: Text('ورقي')),
+                      ],
+                      selected: {s.themeChoice},
+                      onSelectionChanged: (value) => s.setThemeChoice(value.first),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _SliderTile(
+              title: 'حجم الخط',
+              valueLabel: '${(s.fontScale * 100).round()}٪',
+              value: s.fontScale,
+              min: SettingsController.minFontScale,
+              max: SettingsController.maxFontScale,
+              divisions: 13,
+              onChanged: s.setFontScale,
+            ),
+            _SliderTile(
+              title: 'تباعد الأسطر',
+              valueLabel: s.lineHeight.toStringAsFixed(1),
+              value: s.lineHeight,
+              min: SettingsController.minLineHeight,
+              max: SettingsController.maxLineHeight,
+              divisions: 10,
+              onChanged: s.setLineHeight,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: q.background,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: q.border),
+                ),
+                child: Text(
+                  'نص تجريبي لمعاينة حجم الخط وتباعد الأسطر أثناء القراءة.',
+                  style: TextStyle(color: q.textStrong, height: s.lineHeight),
+                ),
+              ),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'القراءة',
+          children: [
+            _DropdownTile(
+              title: 'الرواية',
+              value: s.riwayah,
+              options: [for (final r in riwayatOptions) r.$1],
+              onChanged: s.setRiwayah,
+            ),
+            _DropdownTile(
+              title: 'طبعة المصحف',
+              value: s.edition,
+              options: editionOptions,
+              onChanged: s.setEdition,
+            ),
+            SwitchListTile(
+              title: Text('العرض بصفحات المصحف', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              subtitle: Text(
+                s.pageMode ? 'صفحات المصحف' : 'نص الآيات',
+                style: TextStyle(color: q.textMuted),
+              ),
+              value: s.pageMode,
+              onChanged: s.setPageMode,
+            ),
+          ],
+        ),
+        _Section(
+          title: 'الصوت والتنزيلات',
+          children: [
+            const _SoonTile(icon: Icons.headphones_rounded, title: 'القارئ والتلاوة', note: 'تتوفر بعد ربط مصدر التلاوات الموثق'),
+            const _SoonTile(icon: Icons.download_rounded, title: 'التنزيلات والعمل دون اتصال', note: 'تتوفر بعد اعتماد ترخيص التنزيل لكل نوع محتوى'),
+            const _SoonTile(icon: Icons.backup_rounded, title: 'النسخ الاحتياطي والاستعادة', note: 'تتوفر مع حفظ العلامات والختمات'),
+          ],
+        ),
+        _Section(
+          title: 'حول التطبيق',
+          children: [
+            ListTile(
+              leading: Icon(Icons.info_outline_rounded, color: q.accent),
+              title: Text('عن قرآني', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              onTap: () => showAboutDialog(
+                context: context,
+                applicationName: 'قرآني',
+                applicationLegalese: 'إعداد وتصميم: طارق البحراني',
+              ),
+            ),
+            ListTile(
+              leading: Icon(Icons.fact_check_outlined, color: q.accent),
+              title: Text('المصادر والتراخيص', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              onTap: () => showSourcesDialog(context),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Center(
+          child: TextButton.icon(
+            onPressed: () => _confirmReset(context, s),
+            icon: const Icon(Icons.restart_alt_rounded),
+            label: const Text('إعادة ضبط الإعدادات'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirmReset(BuildContext context, SettingsController s) {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إعادة ضبط الإعدادات'),
+        content: const Text('ستعود كل الإعدادات إلى قيمها الأصلية.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+          FilledButton(
+            onPressed: () {
+              s.reset();
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('إعادة الضبط'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// نافذة سياسة المصادر المختصرة، تُستخدم من الإعدادات ومن القائمة الجانبية.
+Future<void> showSourcesDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('المصادر والتراخيص'),
+      content: const Text(
+        'لا تُعرض نصوص قرآنية أو حديثية أو تفسيرية إلا من مصادر موثقة ومرخصة، '
+        'ولا يُنشأ أي نص ديني بالتوليد الآلي. تُسجَّل الطبعة والرواية والترخيص لكل مصدر قبل اعتماده.',
+        style: TextStyle(height: 1.7),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('حسناً')),
+      ],
+    ),
+  );
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final q = context.q;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+            child: Text(title, style: TextStyle(color: q.accent, fontWeight: FontWeight.w800, fontSize: 14)),
+          ),
+          Card(
+            elevation: 0,
+            margin: EdgeInsets.zero,
+            color: q.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+              side: BorderSide(color: q.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(children: children),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SliderTile extends StatelessWidget {
+  const _SliderTile({
+    required this.title,
+    required this.valueLabel,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.divisions,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String valueLabel;
+  final double value;
+  final double min;
+  final double max;
+  final int divisions;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final q = context.q;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Text(title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              const Spacer(),
+              Text(valueLabel, style: TextStyle(color: q.textMuted)),
+            ],
+          ),
+          Slider(value: value, min: min, max: max, divisions: divisions, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
+class _DropdownTile extends StatelessWidget {
+  const _DropdownTile({
+    required this.title,
+    required this.value,
+    required this.options,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String value;
+  final List<String> options;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final q = context.q;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+          DropdownButton<String>(
+            value: options.contains(value) ? value : options.first,
+            isExpanded: true,
+            items: [for (final o in options) DropdownMenuItem(value: o, child: Text(o))],
+            onChanged: (v) {
+              if (v != null) onChanged(v);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SoonTile extends StatelessWidget {
+  const _SoonTile({required this.icon, required this.title, required this.note});
+
+  final IconData icon;
+  final String title;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final q = context.q;
+    return ListTile(
+      enabled: false,
+      leading: Icon(icon, color: q.textMuted),
+      title: Text(title, style: TextStyle(color: q.textMuted, fontWeight: FontWeight.w700)),
+      subtitle: Text(note, style: TextStyle(color: q.textMuted, fontSize: 12)),
+    );
+  }
+}
