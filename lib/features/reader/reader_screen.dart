@@ -158,9 +158,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
         recognizer: recognizer,
         style: TextStyle(color: q.textStrong),
       ));
+      final bookmarkRecognizer = TapGestureRecognizer()
+        ..onTap = () {
+          reading.toggleBookmark(ayah.sura, ayah.aya, page: _page);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث المحفوظات')));
+        };
+      _recognizers.add(bookmarkRecognizer);
       spans.add(TextSpan(
         text: '۝${toArabicDigits(ayah.aya)} ',
-        recognizer: recognizer,
+        recognizer: bookmarkRecognizer,
         style: TextStyle(color: q.gold, fontSize: 18, fontWeight: FontWeight.w800),
       ));
       if (ayat.indexOf(ayah) < ayat.length - 1) {
@@ -213,7 +219,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
             const SizedBox(height: 5),
             Text(
-              'اضغط على الآية لفتح تفسيرها وأسباب نزولها',
+              'اضغط نص الآية للتفسير، ورقمها لإضافتها إلى المحفوظات',
               style: TextStyle(color: q.textMuted, fontSize: 10),
             ),
           ],
