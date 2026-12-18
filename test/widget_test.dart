@@ -167,7 +167,7 @@ void main() {
     await tester.tap(find.textContaining('۝١'));
     await tester.pump();
     expect(reading.lastPosition?.aya, 1);
-    await tester.pageBack();
+    Navigator.of(tester.element(find.text('التفاسير وأسباب النزول'))).pop();
     await tester.pumpAndSettle();
 
     await tester.longPress(find.textContaining('۝٢'));
