@@ -73,8 +73,8 @@ void main() {
       home: HadithLibraryScreen(collection: 'صحيح البخاري'),
     ));
     expect(find.text('صحيح البخاري'), findsNWidgets(2));
-    expect(find.text('المحتوى قيد الربط بالمصدر المعتمد'), findsOneWidget);
-    expect(find.textContaining('لن نعرض أحاديث أو أرقاماً تجريبية'), findsOneWidget);
+    expect(find.text('مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.'), findsOneWidget);
+    expect(find.text('فتح تنزيل المكتبة'), findsOneWidget);
   });
 
   test('settings controller updates values, clamps and resets', () {
@@ -146,7 +146,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
-    expect(find.text('نص المصحف قيد الربط بمصدر موثق'), findsOneWidget);
+    expect(find.text('نزّل ملف الرواية أولاً'), findsOneWidget);
+    expect(find.text('فتح مكتبة التنزيل'), findsOneWidget);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
@@ -166,7 +167,7 @@ void main() {
     await tester.pump();
     expect(reading.lastPosition?.aya, 1);
 
-    await tester.longPress(find.textContaining('اختبار ثان'));
+    await tester.tap(find.textContaining('۝٢'));
     await tester.pump();
     expect(reading.isBookmarked(1, 2), isTrue);
     tester.view.resetPhysicalSize();
