@@ -157,7 +157,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
     );
   }
 
-  Widget _statusCard(AppColors q) => Container(
+  Widget _statusCard(QuraniColors q) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: q.surface, borderRadius: BorderRadius.circular(16),
       border: Border.all(color: q.border)),
@@ -175,7 +175,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   );
 
   Widget _contentCard(
-    AppColors q, {
+    QuraniColors q, {
     required IconData icon,
     required String title,
     required String description,
