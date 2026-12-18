@@ -29,7 +29,11 @@ jobs:
         shell: bash
         run: |
           sed -i 's/android:label="[^"]*"/android:label="قرآني"/' android/app/src/main/AndroidManifest.xml
-          cp -r android_overrides/res/. android/app/src/main/res/
+          if [[ -d android_overrides/res ]]; then
+            cp -r android_overrides/res/. android/app/src/main/res/
+          else
+            echo "::warning::android_overrides/res is absent; keeping Flutter-generated Android resources."
+          fi
       - name: Configure release signing (optional)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
