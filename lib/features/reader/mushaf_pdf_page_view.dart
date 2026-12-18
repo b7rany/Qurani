@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfx/pdfx.dart';
 
 import '../../core/theme/app_colors.dart';
-import 'mushaf_pdf_store.dart';
+import '../../core/quran/mushaf_pdf_store.dart';
 
 class MushafPdfPageView extends StatefulWidget {
   const MushafPdfPageView({
