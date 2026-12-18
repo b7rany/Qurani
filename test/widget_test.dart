@@ -79,8 +79,8 @@ void main() {
     var notified = 0;
     settings.addListener(() => notified++);
 
-    settings.setThemeChoice(QuraniThemeChoice.dark);
-    expect(settings.themeChoice, QuraniThemeChoice.dark);
+    settings.setThemeChoice(QuraniThemeChoice.coffee);
+    expect(settings.themeChoice, QuraniThemeChoice.coffee);
 
     settings.setFontScale(5);
     expect(settings.fontScale, SettingsController.maxFontScale);
@@ -90,12 +90,12 @@ void main() {
 
     final changes = notified;
     settings.reset();
-    expect(settings.themeChoice, QuraniThemeChoice.system);
+    expect(settings.themeChoice, QuraniThemeChoice.green);
     expect(settings.fontScale, 1.0);
     expect(notified, changes + 1);
   });
 
-  testWidgets('settings tab switches the app to the dark theme', (tester) async {
+  testWidgets('settings tab switches the app to the coffee night theme', (tester) async {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
     final settings = SettingsController();
@@ -104,9 +104,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('المظهر'), findsOneWidget);
 
-    await tester.tap(find.text('ليلي'));
+    await tester.tap(find.text('بني القهوة'));
     await tester.pumpAndSettle();
-    expect(settings.themeChoice, QuraniThemeChoice.dark);
+    expect(settings.themeChoice, QuraniThemeChoice.coffee);
     final context = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(context).brightness, Brightness.dark);
 
