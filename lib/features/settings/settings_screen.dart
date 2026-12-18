@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../content/content_library_screen.dart';
+import '../reciters/reciters_screen.dart';
 
 /// شاشة الإعدادات. تُستخدم كتبويب (بدون شريط علوي) أو كصفحة مستقلة ([showAppBar]).
 class SettingsScreen extends StatelessWidget {
@@ -128,11 +130,22 @@ class _SettingsBody extends StatelessWidget {
           ],
         ),
         _Section(
-          title: 'الصوت والتنزيلات',
+          title: 'الصوت والمكتبة',
           children: [
-            const _SoonTile(icon: Icons.headphones_rounded, title: 'القارئ والتلاوة', note: 'تتوفر بعد ربط مصدر التلاوات الموثق'),
-            const _SoonTile(icon: Icons.download_rounded, title: 'التنزيلات والعمل دون اتصال', note: 'تتوفر بعد اعتماد ترخيص التنزيل لكل نوع محتوى'),
-            const _SoonTile(icon: Icons.backup_rounded, title: 'النسخ الاحتياطي والاستعادة', note: 'تتوفر مع حفظ العلامات والختمات'),
+            ListTile(
+              leading: Icon(Icons.headphones_rounded, color: q.accent),
+              title: Text('القراء والتلاوات', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              subtitle: Text('استعرض القراء واختر الرواية والسورة للاستماع', style: TextStyle(color: q.textMuted, fontSize: 12)),
+              trailing: Icon(Icons.chevron_left_rounded, color: q.textMuted),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecitersScreen())),
+            ),
+            ListTile(
+              leading: Icon(Icons.cloud_download_rounded, color: q.accent),
+              title: Text('المكتبة دون إنترنت', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              subtitle: Text('تنزيل الروايات والتفاسير وأسباب النزول والصحيحين', style: TextStyle(color: q.textMuted, fontSize: 12)),
+              trailing: Icon(Icons.chevron_left_rounded, color: q.textMuted),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen())),
+            ),
           ],
         ),
         _Section(
@@ -318,21 +331,3 @@ class _DropdownTile extends StatelessWidget {
   }
 }
 
-class _SoonTile extends StatelessWidget {
-  const _SoonTile({required this.icon, required this.title, required this.note});
-
-  final IconData icon;
-  final String title;
-  final String note;
-
-  @override
-  Widget build(BuildContext context) {
-    final q = context.q;
-    return ListTile(
-      enabled: false,
-      leading: Icon(icon, color: q.textMuted),
-      title: Text(title, style: TextStyle(color: q.textMuted, fontWeight: FontWeight.w700)),
-      subtitle: Text(note, style: TextStyle(color: q.textMuted, fontSize: 12)),
-    );
-  }
-}
