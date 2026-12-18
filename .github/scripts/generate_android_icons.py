@@ -30,8 +30,8 @@ def make_fallback_logo():
     image.save(OUTPUT, format="PNG", optimize=True)
 
 try:
-    image = Image.open(SOURCE).convert("RGB")
-    image.verify()
+    with Image.open(SOURCE) as check:
+        check.verify()
     image = Image.open(SOURCE).convert("RGB")
 except Exception:
     make_fallback_logo()
