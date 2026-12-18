@@ -1,7 +1,7 @@
 name: qurani
 description: تطبيق قرآني للقراءة والتدبر والاستماع
 publish_to: 'none'
-version: 1.2.0+4
+version: 1.2.1+5
 environment:
   sdk: '>=3.5.0 <4.0.0'
 dependencies:
@@ -23,3 +23,12 @@ dev_dependencies:
   flutter_lints: ^5.0.0
 flutter:
   uses-material-design: true
+  assets:
+    - assets/quran/hafsData_v18.json
+    - assets/quran/warshData_v10.json
+    - assets/quran/QaloonData_v10.json
+    - assets/quran/ShoubaData08.json
+    - assets/quran/DooriData_v09.json
+    - assets/quran/SoosiData09.json
+    - assets/quran/BazziData_v07.json
+    - assets/quran/QumbulData_v07.json

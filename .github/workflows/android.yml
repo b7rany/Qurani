@@ -20,6 +20,30 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download and verify all eight Quran riwayat for APK assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/quran
+          base="https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473"
+          while read -r path expected; do
+            target="assets/quran/${path##*/}"
+            curl --fail --location --retry 3 --silent --show-error "$base/$path" -o "$target"
+            actual="$(git hash-object "$target")"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "Checksum mismatch: $target"
+              exit 1
+            fi
+          done <<'FILES'
+          hafs/data/hafsData_v18.json d95815b192b33b88cbc37c801dcd811aba740030
+          warsh/data/warshData_v10.json a907429f218fbaa5df8f6b54caffcfadce34e971
+          qaloon/data/QaloonData_v10.json b5822fe5c1089a4cb34c8ea55e5e2d5117a707b3
+          shouba/data/ShoubaData08.json 23253d0bb486233e203465daae8dbaef432e296d
+          doori/data/DooriData_v09.json 4647e0e1229beb680771c63f75d0e9be1360311a
+          soosi/data/SoosiData09.json 07c3fb8357a60f05fbf64b295cd8fe19fb1afefc
+          bazzi/data/BazziData_v07.json 01bbf8e19fd127e97924fa11e3e139f06dfc3f70
+          qumbul/data/QumbulData_v07.json 9ed0ca94eca5c9f20fba9fed7d2f596cd34a31a4
+          FILES
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
