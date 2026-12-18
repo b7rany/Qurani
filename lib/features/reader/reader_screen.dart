@@ -143,7 +143,7 @@ class _AyahTile extends StatelessWidget {
                 ],
                 Expanded(
                   child: Text(
-                    '${ayah.text} (${toArabicDigits(ayah.aya)})',
+                    ayah.text,
                     textAlign: TextAlign.justify,
                     style: TextStyle(color: q.textStrong, fontSize: 24, height: settings.lineHeight),
                   ),
