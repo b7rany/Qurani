@@ -77,11 +77,11 @@ class _TafsirScreenState extends State<TafsirScreen> {
         Text('السورة', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800)),
         const SizedBox(height: 7),
         DropdownButtonFormField<int>(
-          value: _surah, isExpanded: true,
+          initialValue: _surah, isExpanded: true,
           decoration: InputDecoration(filled: true, fillColor: q.surface,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: q.border))),
           items: [for (var i = 0; i < _surahNames.length; i++)
-            DropdownMenuItem(value: i + 1, child: Text((i + 1).toString() + '. ' + _surahNames[i]))],
+            DropdownMenuItem(value: i + 1, child: Text('${i + 1}. ${_surahNames[i]}'))],
           onChanged: (value) => setState(() { _surah = value ?? 1; _blocks = []; _error = null; }),
         ),
         const SizedBox(height: 14),
