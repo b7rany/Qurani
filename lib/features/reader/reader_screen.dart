@@ -186,6 +186,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         alignment: PlaceholderAlignment.baseline,
         baseline: TextBaseline.alphabetic,
         child: GestureDetector(
+          key: ValueKey('ayah-marker-${ayah.sura}-${ayah.aya}'),
           behavior: HitTestBehavior.opaque,
           onTap: () => _openTafsir(context, ayah, reading),
           onLongPress: () {
