@@ -167,7 +167,20 @@ void main() {
     await tester.tap(find.textContaining('۝١'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(reading.lastPosition?.aya, 1);
-    Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+  testWidgets('reader bookmarks a verse by long-pressing its marker', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    final reading = ReadingController(source: _FakeSource());
+    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: reading));
+    await tester.tap(find.text('القرآن'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
+    await tester.ensureVisible(find.text('فتح المصحف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
 
     await tester.longPress(find.textContaining('۝٢'));
@@ -176,6 +189,7 @@ void main() {
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+
 }
 
 class _FakeSource extends QuranSource {
