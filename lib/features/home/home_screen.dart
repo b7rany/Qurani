@@ -59,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
         showSourcesDialog(context);
       case DrawerDestination.tafsir:
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TafsirScreen()));
+        break;
       case DrawerDestination.tajweed:
       case DrawerDestination.reciters:
       case DrawerDestination.memorize:
