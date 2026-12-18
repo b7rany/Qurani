@@ -39,7 +39,7 @@ class QuraniDrawer extends StatelessWidget {
           ),
           child: Column(children: [
             ClipRRect(borderRadius: BorderRadius.circular(12),
-              child: Image.asset('assets/images/qurani_icon.jpg', width: 68, height: 68, fit: BoxFit.cover)),
+              child: Image.asset('assets/images/qurani_icon.png', width: 68, height: 68, fit: BoxFit.cover)),
             SizedBox(height: 8),
             Text('قرآني', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900)),
             SizedBox(height: 3),
