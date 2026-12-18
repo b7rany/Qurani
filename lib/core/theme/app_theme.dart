@@ -9,8 +9,8 @@ class AppTheme {
   // التصميم الأخضر القرآني: الاختيار الافتراضي والنهاري.
   static ThemeData green() => _build(
     Brightness.light,
-    const Color(0xFFF4F7F1),
-    const Color(0xFFFFFFFF),
+    const Color(0xFFE5F0E8),
+    const Color(0xFFF2F7F2),
     const Color(0xFF173D2E),
     coffee: false,
   );
@@ -45,7 +45,7 @@ class AppTheme {
       surface: surface,
       surfaceAlt: coffee
           ? const Color(0xFF38291F)
-          : (dark ? const Color(0xFF20372D) : const Color(0xFFEEF2EC)),
+          : (dark ? const Color(0xFF20372D) : const Color(0xFFDCEADF)),
       textStrong: text,
       textMuted: muted,
       accent: accent,
