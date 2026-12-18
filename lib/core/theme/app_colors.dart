@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class QuraniColors {
   const QuraniColors({
     required this.background, required this.surface, required this.surfaceAlt,
     required this.textStrong, required this.textMuted, required this.accent,
     required this.gold, required this.border, required this.tintA,
-    required this.tintB, required this.tintC,
+    required this.tintB, required this.tintC, required this.heroGreen,
   });
-  final Color background, surface, surfaceAlt, textStrong, textMuted, accent, gold, border, tintA, tintB, tintC;
+  final Color background, surface, surfaceAlt, textStrong, textMuted, accent, gold, border, tintA, tintB, tintC, heroGreen;
 }
 
 class QuraniColorsExtension extends ThemeExtension<QuraniColorsExtension> {
