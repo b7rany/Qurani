@@ -128,6 +128,11 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.fromLTRB(12, 18, 20, 8),
             child: Row(
               children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset('assets/images/qurani_icon.jpg', width: 46, height: 46, fit: BoxFit.cover),
+                ),
+                const SizedBox(width: 8),
                 IconButton(
                   tooltip: 'القائمة',
                   onPressed: _openMenu,
