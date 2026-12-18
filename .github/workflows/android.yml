@@ -27,7 +27,7 @@ jobs:
         run: flutter create . --platforms=android --org com.bahrani.qurani
       - name: Generate Qurani launcher icons from the approved logo
         run: |
-          python3 -m pip install --quiet pillow
+          python3 -m pip install --user --quiet pillow
           python3 .github/scripts/generate_android_icons.py
           if [[ -d android_overrides/res ]]; then cp -r android_overrides/res/. android/app/src/main/res/; fi
       - name: Configure release signing (optional)
