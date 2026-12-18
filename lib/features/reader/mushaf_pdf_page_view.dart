@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfx/pdfx.dart';
 
@@ -23,7 +21,6 @@ class MushafPdfPageView extends StatefulWidget {
 }
 
 class _MushafPdfPageViewState extends State<MushafPdfPageView> {
-  File? _file;
   PdfControllerPinch? _controller;
   bool _busy = false;
   double? _progress;
@@ -41,7 +38,6 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
     if (oldWidget.riwayah != widget.riwayah) {
       _controller?.dispose();
       _controller = null;
-      _file = null;
       _error = null;
       _checkLocalFile();
     } else if (oldWidget.page != widget.page && _controller != null) {
@@ -53,7 +49,6 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
     final file = await MushafPdfStore.existingFile(widget.riwayah);
     if (!mounted || file == null) return;
     setState(() {
-      _file = file;
       _controller = PdfControllerPinch(
         document: PdfDocument.openFile(file.path),
         initialPage: widget.page.clamp(1, 604).toInt(),
@@ -82,7 +77,6 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
       );
       if (!mounted) return;
       setState(() {
-        _file = file;
         _controller = PdfControllerPinch(
           document: PdfDocument.openFile(file.path),
           initialPage: widget.page.clamp(1, 604).toInt(),
