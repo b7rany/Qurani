@@ -84,7 +84,7 @@ class MushafScreen extends StatelessWidget {
                     decoration: BoxDecoration(borderRadius: BorderRadius.circular(17),
                       border: Border.all(color: selected ? scheme.primary : q.border, width: selected ? 1.8 : 1)),
                     child: Row(children: [
-                      CircleAvatar(backgroundColor: selected ? (isDark ? const Color(0xFFD5E8DA) : q.tintA) : (isDark ? const Color(0xFFDCE7DF) : q.surfaceAlt),
+                      CircleAvatar(backgroundColor: selected ? q.tintA : q.surfaceAlt,
                         child: Icon(icons[index], color: selected ? scheme.primary : q.textMuted)),
                       const SizedBox(width: 12),
                       Expanded(child: Text(edition, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800))),
@@ -154,8 +154,7 @@ class _ChoiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final q = context.q;
     final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(color: isDark ? (selected ? const Color(0xFFD5E8DA) : const Color(0xFFEAF1EC)) : (selected ? q.tintA : q.surface), borderRadius: BorderRadius.circular(14),
+    return Material(color: selected ? q.tintA : q.surface, borderRadius: BorderRadius.circular(14),
       child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14),
         child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(14),
