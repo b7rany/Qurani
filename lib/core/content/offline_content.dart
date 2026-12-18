@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'hadith_content_installer.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -142,28 +143,8 @@ class OfflineContent {
 
   static Future<void> downloadHadithLibrary({
     DownloadProgress? onProgress,
-  }) async {
-    final target = await _file('hadiths.db');
-    await _download(hadithDbUrl, target,
-        expectedSha256: hadithDbSha256, onProgress: onProgress);
-    final db = await openDatabase(target.path, readOnly: true);
-    try {
-      final collections = await db.query(
-        'collections',
-        columns: ['id'],
-        where: 'id IN (?, ?)',
-        whereArgs: ['bukhari', 'muslim'],
-      );
-      if (collections.length != 2) {
-        throw const FormatException('قاعدة الحديث لا تحتوي الصحيحين كاملين.');
-      }
-    } catch (_) {
-      await db.close();
-      await target.delete();
-      rethrow;
-    }
-    await db.close();
-  }
+  }) => HadithContentInstaller.install(onProgress: onProgress);
+
 
   static Future<Database> openQuranDatabase() async {
     final file = await _file('quran.db');
