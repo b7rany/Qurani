@@ -3,6 +3,7 @@ import re
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
+# The source JPEG is the approved Qurani logo stored in assets/images.
 SOURCE = ROOT / "assets" / "images" / "qurani_icon.jpg"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 
