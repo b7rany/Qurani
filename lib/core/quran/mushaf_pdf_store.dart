@@ -33,6 +33,8 @@ class MushafPdfStore {
         'https://archive.org/download/holy-quran-pdf/مصحف%20المدينة-الدوري.pdf',
   };
 
+  static bool supports(String riwayah) => _urls.containsKey(riwayah) && _files.containsKey(riwayah);
+
   static Future<Directory> _directory() async {
     final root = await getApplicationDocumentsDirectory();
     final directory = Directory(root.path + '/qurani_library/mushaf_pages');
