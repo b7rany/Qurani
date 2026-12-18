@@ -132,7 +132,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               q,
               icon: Icons.auto_stories_rounded,
               title: 'القرآن والتفاسير وأسباب النزول',
-              description: 'قاعدة محلية تشمل التفسير الميسر، المختصر، تيسير الكريم الرحمن، وأسباب النزول المتاحة مع أسانيدها. الحجم التقريبي 214 MB.',
+              description: 'قاعدة محلية تشمل التفسير الميسر، المختصر، السعدي، ابن كثير، الطبري، البغوي، و201 موضعاً من أسباب النزول. الحجم التقريبي 234 MB.',
               ready: _quranReady,
               status: _quranReady ? 'تم التنزيل والتحقق' : 'لم يتم التنزيل',
               onPressed: _downloadQuran,
