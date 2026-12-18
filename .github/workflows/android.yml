@@ -44,6 +44,30 @@ jobs:
           bazzi/data/BazziData_v07.json 01bbf8e19fd127e97924fa11e3e139f06dfc3f70
           qumbul/data/QumbulData_v07.json 9ed0ca94eca5c9f20fba9fed7d2f596cd34a31a4
           FILES
+      - name: Download and verify all eight Uthmanic Quran fonts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/fonts
+          base="https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473"
+          while read -r path expected; do
+            target="assets/fonts/${path##*/}"
+            curl --fail --location --retry 3 --silent --show-error "$base/$path" -o "$target"
+            actual="$(git hash-object "$target")"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "Font checksum mismatch: $target"
+              exit 1
+            fi
+          done <<'FONTS'
+          hafs/font/hafs.18.ttf 1584d9248d22af73e336310d1017ffe0e801b38c
+          warsh/font/warsh.10.ttf 40fb4dcb40819ca2f95c8a7f8ed9fa085fb4d4b9
+          qaloon/font/qaloon.10.ttf 96bc8970fafa9be0ee2a47f453366a36a2f8c8df
+          shouba/font/shouba.8.ttf 11208c26095969b78cff0f336cc4ec7ddc10cdb2
+          doori/font/doori.9.ttf 8a38321d5e4dc02d819edbcecf188b8217b42f26
+          soosi/font/soosi.9.ttf 4d5a893394a4361995a05b15c265bbbba08030dd
+          bazzi/font/bazzi.7.ttf 818cc50d1970574d1379eb5556c5dcb40e479b84
+          qumbul/font/qumbul.7.ttf f187388404c9f6ece4b0ff1e27db4a497eafafd9
+          FONTS
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:

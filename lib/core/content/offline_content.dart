@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:flutter/services.dart';
 
 import 'hadith_content_installer.dart';
 
@@ -50,7 +51,12 @@ class OfflineContent {
     final slug = riwayatFiles[riwayah];
     if (slug == null) return false;
     final name = slug.split('/').last.replaceAll('.json', '');
-    return (await _file('quran_$name.json')).exists();
+    try {
+      await rootBundle.load('assets/quran/${slug.split('/').last}');
+      return true;
+    } catch (_) {
+      return (await _file('quran_$name.json')).exists();
+    }
   }
 
   static Future<void> _download(

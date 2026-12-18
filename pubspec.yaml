@@ -1,7 +1,7 @@
 name: qurani
 description: تطبيق قرآني للقراءة والتدبر والاستماع
 publish_to: 'none'
-version: 1.2.1+5
+version: 1.2.2+6
 environment:
   sdk: '>=3.5.0 <4.0.0'
 dependencies:
@@ -32,3 +32,29 @@ flutter:
     - assets/quran/SoosiData09.json
     - assets/quran/BazziData_v07.json
     - assets/quran/QumbulData_v07.json
+
+  fonts:
+    - family: QuranHafs
+      fonts:
+        - asset: assets/fonts/hafs.18.ttf
+    - family: QuranWarsh
+      fonts:
+        - asset: assets/fonts/warsh.10.ttf
+    - family: QuranQaloon
+      fonts:
+        - asset: assets/fonts/qaloon.10.ttf
+    - family: QuranShouba
+      fonts:
+        - asset: assets/fonts/shouba.8.ttf
+    - family: QuranDoori
+      fonts:
+        - asset: assets/fonts/doori.9.ttf
+    - family: QuranSoosi
+      fonts:
+        - asset: assets/fonts/soosi.9.ttf
+    - family: QuranBazzi
+      fonts:
+        - asset: assets/fonts/bazzi.7.ttf
+    - family: QuranQumbul
+      fonts:
+        - asset: assets/fonts/qumbul.7.ttf
