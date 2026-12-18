@@ -3,13 +3,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 enum QuraniThemeChoice { system, light, dark, paper }
 
+/// الروايات مستقلة عن طبعات المصحف، ويجب التحقق من توافق كل تركيبة من المصدر.
 const riwayatOptions = <(String, String)>[
   ('حفص عن عاصم', 'حفص'),
   ('ورش عن نافع', 'ورش'),
+  ('قالون عن نافع', 'قالون'),
+  ('شعبة عن عاصم', 'شعبة'),
+  ('الدوري عن أبي عمرو', 'الدوري'),
+  ('السوسي عن أبي عمرو', 'السوسي'),
 ];
+
 const editionOptions = <String>[
   'مصحف المدينة النبوية',
-  'مصحف برواية ورش',
+  'مصحف المدينة الكبير',
+  'المصحف بالرسم الهندي (نستعليق)',
+  'مصحف التجويد الملون',
 ];
 
 class SettingsController extends ChangeNotifier {
@@ -76,10 +84,7 @@ class SettingsController extends ChangeNotifier {
     _saveAll();
   }
 
-  void _changed(String key, Object value) {
-    notifyListeners();
-    _saveValue(key, value);
-  }
+  void _changed(String key, Object value) { notifyListeners(); _saveValue(key, value); }
   Future<void> _saveValue(String key, Object value) async {
     final p = await SharedPreferences.getInstance();
     if (value is int) await p.setInt(key, value);
