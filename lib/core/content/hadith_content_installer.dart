@@ -97,12 +97,8 @@ class HadithContentInstaller {
           final text = (decoded['text'] ?? '').toString();
           if (text.trim().isEmpty) throw FormatException('نص حديث فارغ في $collection.');
           sequence++;
-          final id = (decoded['id'] ?? '$collection:$sequence').toString();
-          final idNumber = id.contains(':') ? id.split(':').last : id;
-          final printedNumber = decoded['number'];
-          final displayNumber = idNumber.startsWith('u')
-              ? 'غير مرقم'
-              : (idNumber.contains('.') ? idNumber : (printedNumber?.toString() ?? idNumber));
+          final id = '$collection:$sequence';
+          final displayNumber = sequence.toString();
           final kitab = decoded['kitab'];
           final bab = decoded['bab'];
           final kitabTitle = kitab is Map ? (kitab['title'] ?? '').toString() : '';
