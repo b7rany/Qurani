@@ -91,6 +91,9 @@ class HadithContentInstaller {
           if (line.trim().isEmpty) continue;
           final decoded = jsonDecode(line);
           if (decoded is! Map<String, dynamic>) continue;
+          // The source JSONL also contains kitab and bab metadata records.
+          // Only hadith records belong in the searchable hadith table.
+          if (decoded['type'] != 'hadith') continue;
           if ((decoded['collection'] ?? collection).toString() != collection) {
             throw FormatException('سجل من مجموعة أخرى داخل ملف $collection.');
           }
@@ -119,7 +122,7 @@ class HadithContentInstaller {
             'hadith_number': displayNumber,
             'reference': reference,
             'text_ar': text,
-            'text_plain': (decoded['text_plain'] ?? text).toString(),
+            'text_plain': _normalizeArabic((decoded['text_plain'] ?? text).toString()),
             'isnad_ar': (decoded['isnad'] ?? '').toString(),
             'matn_ar': (decoded['matn'] ?? '').toString(),
             'narrator': narrator,
@@ -153,6 +156,14 @@ class HadithContentInstaller {
     await tempDb.rename(finalDb.path);
     if (await zipFile.exists()) await zipFile.delete();
   }
+
+  static String _normalizeArabic(String value) => value
+      .replaceAll(RegExp(r'[\\u064B-\\u065F\\u0670\\u0640]'), '')
+      .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
+      .replaceAll('ى', 'ي')
+      .replaceAll('ة', 'ه')
+      .replaceAll(RegExp(r'\\s+'), ' ')
+      .trim();
 
   static Future<void> _download(File target, HadithInstallProgress? onProgress) async {
     final part = File('${target.path}.part');
