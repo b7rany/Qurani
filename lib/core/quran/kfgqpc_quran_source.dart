@@ -17,7 +17,7 @@ class KfgqpcQuranSource extends QuranSource {
     if (relative == null) throw const QuranSourceUnavailable();
     final fileName = relative.split('/').last.replaceAll('.json', '');
     final root = await getApplicationDocumentsDirectory();
-    final file = File(root.path + '/qurani_library/quran_' + fileName + '.json');
+    final file = File('${root.path}/qurani_library/quran_$fileName.json');
     if (!await file.exists()) throw const QuranSourceUnavailable();
 
     final decoded = jsonDecode(await file.readAsString());
