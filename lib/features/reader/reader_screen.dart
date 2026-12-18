@@ -6,6 +6,7 @@ import '../../core/reading/reading_controller.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../tafsir/tafsir_screen.dart';
 
 /// قارئ المصحف. يقرأ من [QuranSource]؛ وطالما لا يوجد مصدر موثق مرتبط
 /// يعرض حالة فارغة صادقة ولا يعرض أي نص.
@@ -125,7 +126,11 @@ class _AyahTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () => reading.setLastPosition(ReadingPosition(sura: ayah.sura, aya: ayah.aya, page: page)),
+          onTap: () {
+            reading.setLastPosition(ReadingPosition(sura: ayah.sura, aya: ayah.aya, page: page));
+            Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) =>
+              TafsirScreen(initialSurah: ayah.sura, initialAyah: ayah.aya)));
+          },
           onLongPress: () => reading.toggleBookmark(ayah.sura, ayah.aya, page: page),
           child: Padding(
             padding: const EdgeInsets.all(12),
