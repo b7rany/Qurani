@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/quran_drawer.dart';
 import '../bookmarks/bookmarks_screen.dart';
+import '../content/content_library_screen.dart';
 import '../hadith/hadith_library_screen.dart';
 import '../mushaf/mushaf_screen.dart';
 import '../reader/reader_screen.dart';
@@ -57,6 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _openHadith('صحيح البخاري');
       case DrawerDestination.muslim:
         _openHadith('صحيح مسلم');
+      case DrawerDestination.content:
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen()));
       case DrawerDestination.settings:
         _goTo(4);
       case DrawerDestination.sources:
@@ -125,6 +128,17 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.fromLTRB(12, 18, 20, 8),
             child: Row(
               children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0A4735),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFD9B66C), width: 1.5),
+                  ),
+                  child: const Icon(Icons.menu_book_rounded, color: Color(0xFFE8D9B8), size: 29),
+                ),
+                const SizedBox(width: 8),
                 IconButton(
                   tooltip: 'القائمة',
                   onPressed: _openMenu,

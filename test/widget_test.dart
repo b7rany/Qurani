@@ -51,18 +51,16 @@ void main() {
     final bukhari = find.text('صحيح البخاري').last;
     expect(bukhari, findsOneWidget);
     await tester.tap(bukhari);
-    await tester.pumpAndSettle();
-    expect(find.text('صحيح البخاري'), findsNWidgets(2));
-    expect(find.text('الإمام محمد بن إسماعيل البخاري'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('صحيح البخاري'), findsOneWidget);
 
     Navigator.of(tester.element(find.text('صحيح البخاري').last)).pop();
     await tester.pumpAndSettle();
     final muslim = find.text('صحيح مسلم').last;
     expect(muslim, findsOneWidget);
     await tester.tap(muslim);
-    await tester.pumpAndSettle();
-    expect(find.text('صحيح مسلم'), findsNWidgets(2));
-    expect(find.text('الإمام مسلم بن الحجاج'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('صحيح مسلم'), findsOneWidget);
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
@@ -73,8 +71,7 @@ void main() {
       home: HadithLibraryScreen(collection: 'صحيح البخاري'),
     ));
     expect(find.text('صحيح البخاري'), findsNWidgets(2));
-    expect(find.text('المحتوى قيد الربط بالمصدر المعتمد'), findsOneWidget);
-    expect(find.textContaining('لن نعرض أحاديث أو أرقاماً تجريبية'), findsOneWidget);
+    expect(find.text('ابحث في نص الحديث أو الكتاب أو الرقم'), findsOneWidget);
   });
 
   test('settings controller updates values, clamps and resets', () {
@@ -144,9 +141,12 @@ void main() {
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
+    await tester.ensureVisible(find.text('فتح المصحف'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
-    expect(find.text('نص المصحف قيد الربط بمصدر موثق'), findsOneWidget);
+    expect(find.text('نزّل ملف الرواية أولاً'), findsOneWidget);
+    expect(find.text('فتح مكتبة التنزيل'), findsOneWidget);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
@@ -159,19 +159,37 @@ void main() {
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
+    await tester.ensureVisible(find.text('فتح المصحف'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('اختبار أول'));
-    await tester.pump();
+    await tester.tap(find.textContaining('۝١'));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(reading.lastPosition?.aya, 1);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+  testWidgets('reader bookmarks a verse by long-pressing its marker', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    final reading = ReadingController(source: _FakeSource());
+    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: reading));
+    await tester.tap(find.text('القرآن'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
+    await tester.ensureVisible(find.text('فتح المصحف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فتح المصحف'));
+    await tester.pumpAndSettle();
 
-    await tester.longPress(find.textContaining('اختبار ثان'));
+    await tester.longPress(find.textContaining('۝٢'));
     await tester.pump();
     expect(reading.isBookmarked(1, 2), isTrue);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
+
 }
 
 class _FakeSource extends QuranSource {

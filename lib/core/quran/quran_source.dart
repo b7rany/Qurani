@@ -1,9 +1,11 @@
 /// مصدر نص المصحف. لا يُعرض نص حتى يوفّر التطبيق مصدراً موثقاً.
 class AyahRecord {
-  const AyahRecord({required this.sura, required this.aya, required this.text});
+  const AyahRecord({required this.sura, required this.aya, required this.text, this.lineStart = 1, this.lineEnd = 1});
   final int sura;
   final int aya;
   final String text;
+  final int lineStart;
+  final int lineEnd;
 }
 
 abstract class QuranSource {

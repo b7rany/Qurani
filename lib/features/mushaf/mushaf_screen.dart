@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../reader/reader_screen.dart';
+import '../content/content_library_screen.dart';
 
 class MushafScreen extends StatelessWidget {
   const MushafScreen({super.key, required this.onOpenMenu, required this.onOpenSettings});
@@ -43,7 +44,7 @@ class MushafScreen extends StatelessWidget {
                 Container(width: 76, height: 96,
                   decoration: BoxDecoration(color: const Color(0xFF0A4735), borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFFD9B66C), width: 2)),
-                  child: const Center(child: Icon(Icons.menu_book_rounded, size: 46, color: Color(0xFFF0D99F)))),
+                  child: const Icon(Icons.menu_book_rounded, color: Color(0xFFE8D9B8), size: 58)),
                 const SizedBox(width: 15),
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('مصحفك بين يديك', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
@@ -63,7 +64,7 @@ class MushafScreen extends StatelessWidget {
               delegate: SliverChildBuilderDelegate((context, index) {
                 final item = riwayatOptions[index];
                 return _ChoiceTile(title: item.$1,
-                  subtitle: index == 0 ? 'الافتراضية' : 'بانتظار اعتماد مصدرها',
+                  subtitle: index == 0 ? 'الافتراضية' : 'متاحة ضمن المكتبة',
                   selected: s.riwayah == item.$1, onTap: () => s.setRiwayah(item.$1));
               }, childCount: riwayatOptions.length),
             )),
@@ -111,7 +112,14 @@ class MushafScreen extends StatelessWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
               )),
               const SizedBox(height: 9),
-              Text('لن تظهر الصفحات حتى يتوفر مصدر موثق ومتوافق مع اختيارك.',
+              SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const ContentLibraryScreen())),
+                icon: const Icon(Icons.cloud_download_outlined),
+                label: const Text('تنزيل الروايات والتفاسير والحديث'),
+              )),
+              const SizedBox(height: 7),
+              Text('نزّل المكتبة مرة واحدة، ثم اقرأ واستمع وابحث دون اتصال بالإنترنت.',
                 textAlign: TextAlign.center, style: TextStyle(color: q.textMuted, fontSize: 11)),
             ]))),
         ]),

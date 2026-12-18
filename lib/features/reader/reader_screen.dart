@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/arabic_numbers.dart';
@@ -5,10 +6,9 @@ import '../../core/quran/quran_source.dart';
 import '../../core/reading/reading_controller.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
-import '../../shared/widgets/empty_state.dart';
+import '../content/content_library_screen.dart';
+import '../tafsir/tafsir_screen.dart';
 
-/// قارئ المصحف. يقرأ من [QuranSource]؛ وطالما لا يوجد مصدر موثق مرتبط
-/// يعرض حالة فارغة صادقة ولا يعرض أي نص.
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({super.key});
 
@@ -21,6 +21,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   int _page = 1;
   String? _loadedKey;
   Future<List<AyahRecord>>? _future;
+  final List<TapGestureRecognizer> _recognizers = [];
 
   @override
   void didChangeDependencies() {
@@ -31,21 +32,46 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
-  void _ensureLoaded(SettingsController s, ReadingController r) {
-    final key = '${s.riwayah}|${s.edition}|$_page';
+  void _disposeRecognizers() {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+  }
+
+  @override
+  void dispose() {
+    _disposeRecognizers();
+    super.dispose();
+  }
+
+  void _ensureLoaded(SettingsController settings, ReadingController reading) {
+    final key = '${settings.riwayah}|${settings.edition}|$_page';
     if (key == _loadedKey) return;
+    _disposeRecognizers();
     _loadedKey = key;
-    _future = r.source.loadPage(riwayah: s.riwayah, edition: s.edition, page: _page);
+    _future = reading.source.loadPage(
+      riwayah: settings.riwayah,
+      edition: settings.edition,
+      page: _page,
+    );
+  }
+
+  void _openTafsir(BuildContext context, AyahRecord ayah, ReadingController reading) {
+    reading.setLastPosition(ReadingPosition(sura: ayah.sura, aya: ayah.aya, page: _page));
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => TafsirScreen(initialSurah: ayah.sura, initialAyah: ayah.aya),
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = SettingsScope.of(context);
-    final r = ReadingScope.of(context);
-    _ensureLoaded(s, r);
+    final settings = SettingsScope.of(context);
+    final reading = ReadingScope.of(context);
+    _ensureLoaded(settings, reading);
     return Scaffold(
       appBar: AppBar(
-        title: Text('${s.edition} — ${s.riwayah}', style: const TextStyle(fontSize: 16)),
+        title: Text('${settings.edition} — ${settings.riwayah}', style: const TextStyle(fontSize: 15)),
         centerTitle: true,
       ),
       body: Column(
@@ -53,99 +79,157 @@ class _ReaderScreenState extends State<ReaderScreen> {
           Expanded(
             child: FutureBuilder<List<AyahRecord>>(
               future: _future,
-              builder: (context, snapshot) => _buildBody(context, snapshot, s, r),
+              builder: (context, snapshot) => _buildBody(context, snapshot, settings, reading),
             ),
           ),
           _PageBar(
             page: _page,
             onPrevious: _page > 1 ? () => setState(() => _page--) : null,
-            onNext: () => setState(() => _page++),
+            onNext: _page < 604 ? () => setState(() => _page++) : null,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, AsyncSnapshot<List<AyahRecord>> snapshot, SettingsController s, ReadingController r) {
+  Widget _buildBody(
+    BuildContext context,
+    AsyncSnapshot<List<AyahRecord>> snapshot,
+    SettingsController settings,
+    ReadingController reading,
+  ) {
+    final q = context.q;
     if (snapshot.connectionState != ConnectionState.done) {
       return const Center(child: CircularProgressIndicator());
     }
     if (snapshot.hasError) {
       final unavailable = snapshot.error is QuranSourceUnavailable;
-      return EmptyState(
-        icon: unavailable ? Icons.verified_outlined : Icons.error_outline_rounded,
-        title: unavailable ? 'نص المصحف قيد الربط بمصدر موثق' : 'تعذر تحميل الصفحة',
-        message: unavailable
-            ? 'لن يُعرض أي نص قبل اعتماد ملف موثق يحدد الطبعة والرواية وحقوق الاستخدام.'
-            : 'حاول مرة أخرى بعد قليل.',
-      );
-    }
-    final ayat = snapshot.data ?? const <AyahRecord>[];
-    if (ayat.isEmpty) {
-      return const EmptyState(
-        icon: Icons.menu_book_rounded,
-        title: 'لا توجد آيات',
-        message: 'هذه الصفحة غير متوفرة في المصدر الحالي.',
-      );
-    }
-    final q = context.q;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Text(
-            'اضغط على الآية لحفظ موضعك، واضغط مطولاً لإضافة علامة.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: q.textMuted, fontSize: 12),
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(26),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(unavailable ? Icons.cloud_download_outlined : Icons.error_outline_rounded,
+                  size: 48, color: q.accent),
+              const SizedBox(height: 12),
+              Text(
+                unavailable ? 'نزّل ملف الرواية أولاً' : 'تعذر تحميل الصفحة',
+                style: TextStyle(color: q.textStrong, fontSize: 18, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                unavailable
+                    ? 'بعد تنزيل الرواية المختارة ستعمل صفحات المصحف دون اتصال بالإنترنت.'
+                    : 'تحقق من ملف الرواية ثم أعد المحاولة.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: q.textMuted, height: 1.7),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const ContentLibraryScreen(),
+                )),
+                icon: const Icon(Icons.download_rounded),
+                label: const Text('فتح مكتبة التنزيل'),
+              ),
+            ],
           ),
         ),
-        for (final ayah in ayat) _AyahTile(ayah: ayah, page: _page, settings: s, reading: r),
-      ],
-    );
-  }
-}
+      );
+    }
 
-class _AyahTile extends StatelessWidget {
-  const _AyahTile({required this.ayah, required this.page, required this.settings, required this.reading});
+    final ayat = snapshot.data ?? const <AyahRecord>[];
+    if (ayat.isEmpty) {
+      return Center(
+        child: Text('لا توجد آيات في الصفحة ${toArabicDigits(_page)}',
+            style: TextStyle(color: q.textMuted)),
+      );
+    }
 
-  final AyahRecord ayah;
-  final int page;
-  final SettingsController settings;
-  final ReadingController reading;
-
-  @override
-  Widget build(BuildContext context) {
-    final q = context.q;
-    final bookmarked = reading.isBookmarked(ayah.sura, ayah.aya);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
-        color: bookmarked ? q.tintB : Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => reading.setLastPosition(ReadingPosition(sura: ayah.sura, aya: ayah.aya, page: page)),
-          onLongPress: () => reading.toggleBookmark(ayah.sura, ayah.aya, page: page),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (bookmarked) ...[
-                  Icon(Icons.bookmark_rounded, color: q.accent, size: 20),
-                  const SizedBox(width: 6),
-                ],
-                Expanded(
-                  child: Text(
-                    '${ayah.text} (${toArabicDigits(ayah.aya)})',
-                    textAlign: TextAlign.justify,
-                    style: TextStyle(color: q.textStrong, fontSize: 24, height: settings.lineHeight),
-                  ),
-                ),
-              ],
-            ),
+    _disposeRecognizers();
+    final spans = <InlineSpan>[];
+    for (final ayah in ayat) {
+      final recognizer = TapGestureRecognizer()
+        ..onTap = () => _openTafsir(context, ayah, reading);
+      _recognizers.add(recognizer);
+      spans.add(TextSpan(
+        text: '${ayah.text} ',
+        recognizer: recognizer,
+        style: TextStyle(color: q.textStrong),
+      ));
+      spans.add(WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _openTafsir(context, ayah, reading),
+          onLongPress: () {
+            reading.toggleBookmark(ayah.sura, ayah.aya, page: _page);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('تم تحديث المحفوظات')),
+            );
+          },
+          child: Text(
+            '۝${toArabicDigits(ayah.aya)} ',
+            style: TextStyle(color: q.gold, fontSize: 18, fontWeight: FontWeight.w800),
           ),
+        ),
+      ));
+      if (ayat.indexOf(ayah) < ayat.length - 1) {
+        final next = ayat[ayat.indexOf(ayah) + 1];
+        final missingLines = next.lineStart - ayah.lineEnd;
+        if (missingLines > 0) spans.add(TextSpan(text: '\n' * missingLines));
+      }
+    }
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(13, 14, 13, 18),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(18, 22, 18, 24),
+        decoration: BoxDecoration(
+          color: q.surface,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: q.gold.withValues(alpha: 0.8), width: 2),
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.045), blurRadius: 12, offset: const Offset(0, 4)),
+          ],
+        ),
+        child: Column(
+          children: [
+            Row(children: [
+              Expanded(child: Divider(color: q.gold.withValues(alpha: 0.65))),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Text('المصحف الشريف', style: TextStyle(color: q.gold, fontWeight: FontWeight.w900)),
+              ),
+              Expanded(child: Divider(color: q.gold.withValues(alpha: 0.65))),
+            ]),
+            const SizedBox(height: 15),
+            Text.rich(
+              TextSpan(children: spans),
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: q.textStrong,
+                fontSize: 22 * settings.fontScale,
+                height: settings.lineHeight,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Divider(color: q.gold.withValues(alpha: 0.65)),
+            Text(
+              'صفحة ${toArabicDigits(_page)}',
+              style: TextStyle(color: q.textMuted, fontSize: 12, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              'اضغط نص الآية للتفسير، ورقمها لإضافتها إلى المحفوظات',
+              style: TextStyle(color: q.textMuted, fontSize: 10),
+            ),
+          ],
         ),
       ),
     );
@@ -157,7 +241,7 @@ class _PageBar extends StatelessWidget {
 
   final int page;
   final VoidCallback? onPrevious;
-  final VoidCallback onNext;
+  final VoidCallback? onNext;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +260,8 @@ class _PageBar extends StatelessWidget {
                 icon: const Icon(Icons.arrow_forward_rounded),
                 label: const Text('السابقة'),
               ),
-              Text('صفحة ${toArabicDigits(page)}', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              Text('صفحة ${toArabicDigits(page)}',
+                  style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
               TextButton.icon(
                 onPressed: onNext,
                 icon: const Icon(Icons.arrow_back_rounded),

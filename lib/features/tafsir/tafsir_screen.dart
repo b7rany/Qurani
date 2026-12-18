@@ -1,6 +1,5 @@
-import 'dart:convert';
-import 'dart:io';
 import 'package:material_ui/material_ui.dart';
+import '../../core/content/offline_content.dart';
 import '../../core/theme/app_colors.dart';
 
 const _surahNames = <String>[
@@ -8,17 +7,28 @@ const _surahNames = <String>[
 ];
 
 class TafsirScreen extends StatefulWidget {
-  const TafsirScreen({super.key});
+  const TafsirScreen({super.key, this.initialSurah = 1, this.initialAyah = 1});
+  final int initialSurah;
+  final int initialAyah;
   @override
   State<TafsirScreen> createState() => _TafsirScreenState();
 }
 
 class _TafsirScreenState extends State<TafsirScreen> {
-  int _surah = 1;
-  final _ayahController = TextEditingController(text: '1');
+  late int _surah;
+  late final TextEditingController _ayahController;
   bool _loading = false;
   String? _error;
+  String _source = 'الميسر';
   List<String> _blocks = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _surah = widget.initialSurah.clamp(1, 114);
+    _ayahController = TextEditingController(text: widget.initialAyah.toString());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadTafsir());
+  }
 
   @override
   void dispose() { _ayahController.dispose(); super.dispose(); }
@@ -30,27 +40,18 @@ class _TafsirScreenState extends State<TafsirScreen> {
       return;
     }
     setState(() { _loading = true; _error = null; _blocks = []; });
-    HttpClient? client;
     try {
-      client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
-      final uri = Uri.https('quranenc.com', '/api/v1/tafsir/aya/arabic_moyassar/$_surah/$ayah');
-      final request = await client.getUrl(uri);
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      final response = await request.close();
-      final body = await response.transform(utf8.decoder).join();
-      if (response.statusCode != 200) throw const HttpException('Tafsir unavailable');
-      final decoded = jsonDecode(body);
-      final raw = decoded is Map<String, dynamic> ? decoded['result'] : decoded;
-      final items = raw is List ? raw : (raw is Map ? [raw] : const []);
-      final texts = items.whereType<Map>()
-        .map((item) => (item['text'] ?? '').toString().trim())
-        .where((value) => value.isNotEmpty).toList();
+      final tafsir = await OfflineContent.tafsir(surah: _surah, ayah: ayah, source: _source);
+      final asbab = await OfflineContent.asbabAlNuzul(surah: _surah, ayah: ayah);
       if (!mounted) return;
-      setState(() { _blocks = texts; if (texts.isEmpty) _error = 'لا يتوفر تفسير لهذه الآية في المصدر.'; });
+      setState(() {
+        if (tafsir != null && tafsir.trim().isNotEmpty) _blocks.add('التفسير: $_source\n\n$tafsir');
+        _blocks.add('أسباب النزول\n\n${asbab ?? 'لا يوجد سبب نزول موثق لهذه الآية في قاعدة البيانات.'}');
+        if (tafsir == null) _error = 'تعذر العثور على نص التفسير. تأكد من تنزيل المكتبة.';
+      });
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر تحميل التفسير. تحقق من الاتصال ثم أعد المحاولة.');
+      if (mounted) setState(() => _error = 'مكتبة المحتوى غير متاحة. نزّل قاعدة القرآن من المكتبة دون إنترنت.');
     } finally {
-      client?.close(force: true);
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -60,7 +61,7 @@ class _TafsirScreenState extends State<TafsirScreen> {
     final q = context.q;
     return Scaffold(
       backgroundColor: q.background,
-      appBar: AppBar(title: const Text('التفسير الميسر'), centerTitle: true),
+      appBar: AppBar(title: const Text('التفاسير وأسباب النزول'), centerTitle: true),
       body: ListView(padding: const EdgeInsets.all(18), children: [
         Container(padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF155B43), Color(0xFF0A382C)]), borderRadius: BorderRadius.circular(22)),
@@ -90,6 +91,21 @@ class _TafsirScreenState extends State<TafsirScreen> {
         TextField(controller: _ayahController, keyboardType: TextInputType.number, textDirection: TextDirection.rtl,
           decoration: InputDecoration(hintText: 'مثال: 1', filled: true, fillColor: q.surface,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: q.border)))),
+        const SizedBox(height: 12),
+        DropdownButtonFormField<String>(
+          initialValue: _source,
+          decoration: InputDecoration(labelText: 'اختر التفسير', filled: true,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))),
+          items: const [
+            DropdownMenuItem(value: 'الميسر', child: Text('التفسير الميسر')),
+            DropdownMenuItem(value: 'المختصر', child: Text('المختصر في التفسير')),
+            DropdownMenuItem(value: 'السعدي', child: Text('تيسير الكريم الرحمن')),
+            DropdownMenuItem(value: 'ابن كثير', child: Text('تفسير ابن كثير')),
+            DropdownMenuItem(value: 'الطبري', child: Text('جامع البيان للطبري')),
+            DropdownMenuItem(value: 'البغوي', child: Text('معالم التنزيل للبغوي')),
+          ],
+          onChanged: (value) => setState(() { _source = value ?? 'الميسر'; _blocks = []; }),
+        ),
         const SizedBox(height: 14),
         SizedBox(width: double.infinity, child: FilledButton.icon(
           onPressed: _loading ? null : _loadTafsir,
@@ -110,7 +126,7 @@ class _TafsirScreenState extends State<TafsirScreen> {
               style: TextStyle(color: q.textStrong, fontSize: 16, height: 1.8))),
         ],
         const SizedBox(height: 20),
-        Text('المصدر: موسوعة القرآن الكريم QuranEnc.com — التفسير الميسر. يُعرض النص كما يورده المصدر.',
+        Text('المصادر: مركز تفسير للدراسات القرآنية ومجمع الملك فهد. أسباب النزول تظهر للآيات التي لها توثيق في قاعدة البيانات.',
           textAlign: TextAlign.center, style: TextStyle(color: q.textMuted, fontSize: 10, height: 1.5)),
       ]),
     );
