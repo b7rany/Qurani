@@ -44,8 +44,8 @@ class _TafsirScreenState extends State<TafsirScreen> {
       final asbab = await OfflineContent.asbabAlNuzul(surah: _surah, ayah: ayah);
       if (!mounted) return;
       setState(() {
-        if (tafsir != null && tafsir.trim().isNotEmpty) _blocks.add(tafsir);
-        _blocks.add(asbab ?? 'لا يوجد سبب نزول موثق لهذه الآية في قاعدة البيانات.');
+        if (tafsir != null && tafsir.trim().isNotEmpty) _blocks.add('التفسير: $_source\n\n$tafsir');
+        _blocks.add('أسباب النزول\n\n${asbab ?? 'لا يوجد سبب نزول موثق لهذه الآية في قاعدة البيانات.'}');
         if (tafsir == null) _error = 'تعذر العثور على نص التفسير. تأكد من تنزيل المكتبة.';
       });
     } catch (_) {
@@ -99,6 +99,9 @@ class _TafsirScreenState extends State<TafsirScreen> {
             DropdownMenuItem(value: 'الميسر', child: Text('التفسير الميسر')),
             DropdownMenuItem(value: 'المختصر', child: Text('المختصر في التفسير')),
             DropdownMenuItem(value: 'السعدي', child: Text('تيسير الكريم الرحمن')),
+            DropdownMenuItem(value: 'ابن كثير', child: Text('تفسير ابن كثير')),
+            DropdownMenuItem(value: 'الطبري', child: Text('جامع البيان للطبري')),
+            DropdownMenuItem(value: 'البغوي', child: Text('معالم التنزيل للبغوي')),
           ],
           onChanged: (value) => setState(() { _source = value ?? 'الميسر'; _blocks = []; }),
         ),
