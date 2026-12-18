@@ -2,10 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'hadith_content_installer.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+
+import 'hadith_content_installer.dart';
 
 typedef DownloadProgress = void Function(int received, int? total);
 
@@ -123,6 +124,10 @@ class OfflineContent {
         "SELECT name FROM sqlite_master WHERE type='table'",
       );
       final names = tables.map((e) => e['name']).toSet();
+      final integrity = await db.rawQuery('PRAGMA integrity_check');
+      if (integrity.isEmpty || integrity.first.values.first != 'ok') {
+        throw const FormatException('قاعدة بيانات التفسير تالفة.');
+      }
       if (!names.contains('tafsir_moyassar') ||
           !names.contains('tafsir_saadi') ||
           !names.contains('tafsir_tabary') ||
