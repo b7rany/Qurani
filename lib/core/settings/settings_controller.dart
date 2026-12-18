@@ -1,0 +1,109 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+enum QuraniThemeChoice { system, light, dark, paper }
+
+const riwayatOptions = <(String, String)>[
+  ('حفص عن عاصم', 'حفص'),
+  ('ورش عن نافع', 'ورش'),
+];
+const editionOptions = <String>[
+  'مصحف المدينة النبوية',
+  'مصحف برواية ورش',
+];
+
+class SettingsController extends ChangeNotifier {
+  SettingsController({
+    QuraniThemeChoice themeChoice = QuraniThemeChoice.system,
+    double fontScale = 1.0,
+    double lineHeight = 1.8,
+    String riwayah = 'حفص عن عاصم',
+    String edition = 'مصحف المدينة النبوية',
+    bool pageMode = false,
+  }) : _themeChoice = themeChoice,
+       _fontScale = fontScale,
+       _lineHeight = lineHeight,
+       _riwayah = riwayatOptions.any((e) => e.$1 == riwayah) ? riwayah : riwayatOptions.first.$1,
+       _edition = editionOptions.contains(edition) ? edition : editionOptions.first,
+       _pageMode = pageMode;
+
+  static const minFontScale = 0.8;
+  static const maxFontScale = 1.45;
+  static const minLineHeight = 1.4;
+  static const maxLineHeight = 2.4;
+
+  QuraniThemeChoice _themeChoice;
+  double _fontScale;
+  double _lineHeight;
+  String _riwayah;
+  String _edition;
+  bool _pageMode;
+
+  QuraniThemeChoice get themeChoice => _themeChoice;
+  double get fontScale => _fontScale;
+  double get lineHeight => _lineHeight;
+  String get riwayah => _riwayah;
+  String get edition => _edition;
+  bool get pageMode => _pageMode;
+
+  static Future<SettingsController> load() async {
+    final p = await SharedPreferences.getInstance();
+    return SettingsController(
+      themeChoice: QuraniThemeChoice.values[p.getInt('settings.theme') ?? 0],
+      fontScale: p.getDouble('settings.font') ?? 1,
+      lineHeight: p.getDouble('settings.line') ?? 1.8,
+      riwayah: p.getString('settings.riwayah') ?? riwayatOptions.first.$1,
+      edition: p.getString('settings.edition') ?? editionOptions.first,
+      pageMode: p.getBool('settings.pageMode') ?? false,
+    );
+  }
+
+  void setThemeChoice(QuraniThemeChoice value) { _themeChoice = value; _changed('settings.theme', value.index); }
+  void setFontScale(double value) { _fontScale = value.clamp(minFontScale, maxFontScale); _changed('settings.font', _fontScale); }
+  void setLineHeight(double value) { _lineHeight = value.clamp(minLineHeight, maxLineHeight); _changed('settings.line', _lineHeight); }
+  void setRiwayah(String value) { _riwayah = riwayatOptions.any((e) => e.$1 == value) ? value : riwayatOptions.first.$1; _changed('settings.riwayah', _riwayah); }
+  void setEdition(String value) { _edition = editionOptions.contains(value) ? value : editionOptions.first; _changed('settings.edition', _edition); }
+  void setPageMode(bool value) { _pageMode = value; _changed('settings.pageMode', value); }
+
+  void reset() {
+    _themeChoice = QuraniThemeChoice.system;
+    _fontScale = 1;
+    _lineHeight = 1.8;
+    _riwayah = riwayatOptions.first.$1;
+    _edition = editionOptions.first;
+    _pageMode = false;
+    notifyListeners();
+    _saveAll();
+  }
+
+  void _changed(String key, Object value) {
+    notifyListeners();
+    _saveValue(key, value);
+  }
+  Future<void> _saveValue(String key, Object value) async {
+    final p = await SharedPreferences.getInstance();
+    if (value is int) await p.setInt(key, value);
+    if (value is double) await p.setDouble(key, value);
+    if (value is String) await p.setString(key, value);
+    if (value is bool) await p.setBool(key, value);
+  }
+  Future<void> _saveAll() async {
+    final p = await SharedPreferences.getInstance();
+    await p.setInt('settings.theme', _themeChoice.index);
+    await p.setDouble('settings.font', _fontScale);
+    await p.setDouble('settings.line', _lineHeight);
+    await p.setString('settings.riwayah', _riwayah);
+    await p.setString('settings.edition', _edition);
+    await p.setBool('settings.pageMode', _pageMode);
+  }
+}
+
+class SettingsScope extends InheritedNotifier<SettingsController> {
+  const SettingsScope({super.key, required SettingsController controller, required super.child})
+      : super(notifier: controller);
+  static SettingsController of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<SettingsScope>();
+    assert(scope != null, 'SettingsScope not found');
+    return scope!.notifier!;
+  }
+}
