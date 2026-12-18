@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qurani/app.dart';
 import 'package:qurani/core/quran/quran_source.dart';
 import 'package:qurani/core/reading/reading_controller.dart';
@@ -7,6 +8,10 @@ import 'package:qurani/core/settings/settings_controller.dart';
 import 'package:qurani/features/hadith/hadith_library_screen.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('Qurani opens the Arabic home screen with RTL navigation', (tester) async {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
@@ -42,6 +47,7 @@ void main() {
 
     final bukhari = find.text('صحيح البخاري');
     await tester.ensureVisible(bukhari);
+    await tester.pumpAndSettle();
     await tester.tap(bukhari);
     await tester.pumpAndSettle();
     expect(find.text('صحيح البخاري'), findsNWidgets(2));
@@ -51,6 +57,7 @@ void main() {
     await tester.pumpAndSettle();
     final muslim = find.text('صحيح مسلم');
     await tester.ensureVisible(muslim);
+    await tester.pumpAndSettle();
     await tester.tap(muslim);
     await tester.pumpAndSettle();
     expect(find.text('صحيح مسلم'), findsNWidgets(2));
