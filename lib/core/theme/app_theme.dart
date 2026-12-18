@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 
@@ -19,6 +19,7 @@ class AppTheme {
       accent: dark ? const Color(0xFF8CC9A8) : _green, gold: _gold,
       border: dark ? const Color(0xFF355143) : const Color(0xFFDCE5DD),
       tintA: const Color(0xFFE5F0E8), tintB: const Color(0xFFF5EBD7), tintC: const Color(0xFFE8EDF7),
+      heroGreen: dark ? const Color(0xFF173D30) : _green,
     );
     final scheme = ColorScheme.fromSeed(seedColor: _green, brightness: brightness);
     return ThemeData(
