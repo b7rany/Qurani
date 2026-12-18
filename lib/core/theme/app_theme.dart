@@ -90,6 +90,22 @@ class AppTheme {
         bodyColor: text,
         displayColor: text,
       ),
+      dividerTheme: DividerThemeData(
+        color: border,
+        thickness: 1,
+        space: 1,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: coffee ? const Color(0xFF493326) : const Color(0xFF174B38),
+        contentTextStyle: TextStyle(color: coffee ? const Color(0xFFFFF4E6) : Colors.white),
+        actionTextColor: coffee ? const Color(0xFFE8C58F) : const Color(0xFFD8EBDD),
+        behavior: SnackBarBehavior.floating,
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: accent,
+        linearTrackColor: border,
+        circularTrackColor: border,
+      ),
       iconTheme: IconThemeData(color: accent),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
