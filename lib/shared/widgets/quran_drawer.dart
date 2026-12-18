@@ -37,8 +37,9 @@ class QuraniDrawer extends StatelessWidget {
               colors: [Color(0xFF155B43), Color(0xFF0A382C)]),
             borderRadius: BorderRadius.only(bottomLeft: Radius.circular(24), bottomRight: Radius.circular(24)),
           ),
-          child: const Column(children: [
-            Icon(Icons.menu_book_rounded, color: Color(0xFFE7CF97), size: 42),
+          child: Column(children: [
+            ClipRRect(borderRadius: BorderRadius.circular(12),
+              child: Image.asset('assets/images/qurani_icon.jpg', width: 68, height: 68, fit: BoxFit.cover)),
             SizedBox(height: 8),
             Text('قرآني', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900)),
             SizedBox(height: 3),
