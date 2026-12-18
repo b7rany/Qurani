@@ -52,7 +52,7 @@ void main() {
     expect(bukhari, findsOneWidget);
     await tester.tap(bukhari);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('صحيح البخاري'), findsNWidgets(2));
+    expect(find.text('صحيح البخاري'), findsOneWidget);
 
     Navigator.of(tester.element(find.text('صحيح البخاري').last)).pop();
     await tester.pumpAndSettle();
@@ -164,13 +164,13 @@ void main() {
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('اختبار أول'));
+    await tester.tap(find.textContaining('۝١'));
     await tester.pump();
     expect(reading.lastPosition?.aya, 1);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.textContaining('۝٢'));
+    await tester.longPress(find.textContaining('۝٢'));
     await tester.pump();
     expect(reading.isBookmarked(1, 2), isTrue);
     tester.view.resetPhysicalSize();
