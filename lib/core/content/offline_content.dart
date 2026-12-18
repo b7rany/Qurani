@@ -1,0 +1,255 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import 'package:sqflite/sqflite.dart';
+
+typedef DownloadProgress = void Function(int received, int? total);
+
+class OfflineContent {
+  OfflineContent._();
+
+  static const quranDbUrl =
+      'https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db';
+  static const hadithDbUrl =
+      'https://github.com/Jaguar16/open-hadith-data/releases/download/v1.1.0/hadiths.db';
+  static const hadithDbSha256 =
+      '5ef0c003319476898a1e090c7885984c28d6b4b715168c26a32d049ddab73caf';
+
+  static const riwayatFiles = <String, String>{
+    'حفص عن عاصم': 'hafs/data/hafsData_v18.json',
+    'ورش عن نافع': 'warsh/data/warshData_v10.json',
+    'قالون عن نافع': 'qaloon/data/QaloonData_v10.json',
+    'شعبة عن عاصم': 'shouba/data/ShoubaData08.json',
+    'الدوري عن أبي عمرو': 'doori/data/DooriData_v09.json',
+    'السوسي عن أبي عمرو': 'soosi/data/SoosiData09.json',
+    'البزي عن ابن كثير': 'bazzi/data/BazziData_v07.json',
+    'قنبل عن ابن كثير': 'qumbul/data/QumbulData_v07.json',
+  };
+
+  static const _quranBase =
+      'https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/';
+
+  static Future<Directory> _directory() async {
+    final root = await getApplicationDocumentsDirectory();
+    final dir = Directory('${root.path}/qurani_library');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
+  }
+
+  static Future<File> _file(String name) async =>
+      File('${(await _directory()).path}/$name');
+
+  static Future<bool> hasQuranDatabase() async =>
+      (await _file('quran.db')).exists();
+
+  static Future<bool> hasHadithDatabase() async =>
+      (await _file('hadiths.db')).exists();
+
+  static Future<bool> hasRiwayah(String riwayah) async {
+    final slug = riwayatFiles[riwayah];
+    if (slug == null) return false;
+    final name = slug.split('/').last.replaceAll('.json', '');
+    return (await _file('quran_$name.json')).exists();
+  }
+
+  static Future<void> _download(
+    String url,
+    File target, {
+    String? expectedSha256,
+    DownloadProgress? onProgress,
+  }) async {
+    final temp = File('${target.path}.part');
+    if (await temp.exists()) await temp.delete();
+    final client = http.Client();
+    try {
+      final request = http.Request('GET', Uri.parse(url));
+      final response = await client.send(request);
+      if (response.statusCode != 200) {
+        throw HttpException('تعذر تنزيل المحتوى (HTTP ${response.statusCode})');
+      }
+      final total = response.contentLength;
+      var received = 0;
+      final sink = temp.openWrite();
+      await for (final chunk in response.stream) {
+        sink.add(chunk);
+        received += chunk.length;
+        onProgress?.call(received, total);
+      }
+      await sink.flush();
+      await sink.close();
+      if (total != null && received != total) {
+        throw const FormatException('ملف المحتوى غير مكتمل.');
+      }
+      if (expectedSha256 != null) {
+        final digest = await sha256.bind(temp.openRead()).first;
+        if (digest.toString() != expectedSha256) {
+          throw const FormatException('فشل التحقق من سلامة ملف المحتوى.');
+        }
+      }
+      if (await target.exists()) await target.delete();
+      await temp.rename(target.path);
+    } catch (_) {
+      if (await temp.exists()) await temp.delete();
+      rethrow;
+    } finally {
+      client.close();
+    }
+  }
+
+  static Future<void> downloadRiwayah(
+    String riwayah, {
+    DownloadProgress? onProgress,
+  }) async {
+    final relative = riwayatFiles[riwayah];
+    if (relative == null) throw ArgumentError('رواية غير مدعومة');
+    final name = relative.split('/').last.replaceAll('.json', '');
+    final target = await _file('quran_$name.json');
+    await _download('$_quranBase$relative', target, onProgress: onProgress);
+    final decoded = jsonDecode(await target.readAsString());
+    if (decoded is! List || decoded.length < 6000) {
+      await target.delete();
+      throw const FormatException('ملف الرواية لا يحتوي على المصحف كاملاً.');
+    }
+  }
+
+  static Future<void> downloadQuranLibrary({
+    DownloadProgress? onProgress,
+  }) async {
+    final target = await _file('quran.db');
+    await _download(quranDbUrl, target, onProgress: onProgress);
+    final db = await openDatabase(target.path, readOnly: true);
+    try {
+      final tables = await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type='table'",
+      );
+      final names = tables.map((e) => e['name']).toSet();
+      if (!names.contains('tafsir_moyassar') ||
+          !names.contains('tafsir_saadi') ||
+          !names.contains('QuranTafseer') ||
+          !names.contains('ayah_content_nozool')) {
+        throw const FormatException('قاعدة التفسير لا تحتوي الجداول المطلوبة.');
+      }
+    } catch (_) {
+      await db.close();
+      await target.delete();
+      rethrow;
+    }
+    await db.close();
+  }
+
+  static Future<void> downloadHadithLibrary({
+    DownloadProgress? onProgress,
+  }) async {
+    final target = await _file('hadiths.db');
+    await _download(hadithDbUrl, target,
+        expectedSha256: hadithDbSha256, onProgress: onProgress);
+    final db = await openDatabase(target.path, readOnly: true);
+    try {
+      final collections = await db.query(
+        'collections',
+        columns: ['id'],
+        where: 'id IN (?, ?)',
+        whereArgs: ['bukhari', 'muslim'],
+      );
+      if (collections.length != 2) {
+        throw const FormatException('قاعدة الحديث لا تحتوي الصحيحين كاملين.');
+      }
+    } catch (_) {
+      await db.close();
+      await target.delete();
+      rethrow;
+    }
+    await db.close();
+  }
+
+  static Future<Database> openQuranDatabase() async {
+    final file = await _file('quran.db');
+    if (!await file.exists()) throw StateError('يجب تنزيل مكتبة القرآن أولاً.');
+    return openDatabase(file.path, readOnly: true);
+  }
+
+  static Future<Database> openHadithDatabase() async {
+    final file = await _file('hadiths.db');
+    if (!await file.exists()) throw StateError('يجب تنزيل مكتبة الحديث أولاً.');
+    return openDatabase(file.path, readOnly: true);
+  }
+
+  static Future<String?> tafsir({
+    required int surah,
+    required int ayah,
+    required String source,
+  }) async {
+    final db = await openQuranDatabase();
+    try {
+      final row = switch (source) {
+        'الميسر' => await db.query('tafsir_moyassar',
+            columns: ['tafsir'], where: 'sura = ? AND aya = ?',
+            whereArgs: [surah, ayah], limit: 1),
+        'السعدي' => await db.query('tafsir_saadi',
+            columns: ['tafsir'], where: 'sura = ? AND aya = ?',
+            whereArgs: [surah, ayah], limit: 1),
+        'المختصر' => await db.query('QuranTafseer',
+            columns: ['Mukhtasarar'], where: 'surahNo = ? AND ayahNo = ?',
+            whereArgs: [surah, ayah], limit: 1),
+        _ => const <Map<String, Object?>>[],
+      };
+      if (row.isEmpty) return null;
+      final key = source == 'المختصر' ? 'Mukhtasarar' : 'tafsir';
+      return row.first[key]?.toString();
+    } finally {
+      await db.close();
+    }
+  }
+
+  static Future<String?> asbabAlNuzul({
+    required int surah,
+    required int ayah,
+  }) async {
+    final db = await openQuranDatabase();
+    try {
+      final columns = await db.rawQuery('PRAGMA table_info(ayah_content_nozool)');
+      final names = columns.map((e) => e['name'].toString()).toSet();
+      final surahColumn = names.contains('surahNo') ? 'surahNo' : 'sura';
+      final ayahColumn = names.contains('ayahNo') ? 'ayahNo' : 'aya';
+      final row = await db.query('ayah_content_nozool',
+          where: '$surahColumn = ? AND $ayahColumn = ?',
+          whereArgs: [surah, ayah], limit: 1);
+      if (row.isEmpty) return null;
+      final ignored = {surahColumn, ayahColumn, 'id'};
+      return row.first.entries
+          .where((e) => !ignored.contains(e.key) && e.value != null)
+          .map((e) => e.value.toString())
+          .where((s) => s.trim().isNotEmpty)
+          .join('\n\n');
+    } finally {
+      await db.close();
+    }
+  }
+
+  static Future<List<Map<String, Object?>>> searchHadith({
+    required String collectionId,
+    String query = '',
+    int limit = 100,
+    int offset = 0,
+  }) async {
+    final db = await openHadithDatabase();
+    try {
+      if (query.trim().isEmpty) {
+        return db.query('hadiths',
+            columns: ['hadith_number', 'reference', 'text_ar', 'narrator'],
+            where: 'collection_id = ?', whereArgs: [collectionId],
+            orderBy: 'hadith_number', limit: limit, offset: offset);
+      }
+      return db.query('hadiths',
+          columns: ['hadith_number', 'reference', 'text_ar', 'narrator'],
+          where: 'collection_id = ? AND (text_ar LIKE ? OR matn_ar LIKE ?)',
+          whereArgs: [collectionId, '%${query.trim()}%', '%${query.trim()}%'],
+          orderBy: 'hadith_number', limit: limit, offset: offset);
+    } finally {
+      await db.close();
+    }
+  }
+}
