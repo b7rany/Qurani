@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/theme/app_colors.dart';
 
 enum DrawerDestination {
   mushaf('المصحف الشريف', Icons.menu_book_rounded),
-  tafsir('التفسير وأسباب النزول', Icons.auto_stories_rounded),
+  tafsir('التفسير الميسر', Icons.auto_stories_rounded),
   tajweed('أحكام التجويد', Icons.palette_rounded),
   reciters('الاستماع للقراء', Icons.headphones_rounded),
   memorize('الحفظ والختمات', Icons.flag_rounded),
@@ -17,54 +18,56 @@ enum DrawerDestination {
   final IconData icon;
 }
 
-/// القائمة الجانبية العامة للتطبيق. تُغلق نفسها ثم تستدعي [onSelected].
 class QuraniDrawer extends StatelessWidget {
   const QuraniDrawer({super.key, required this.onSelected});
-
   final ValueChanged<DrawerDestination> onSelected;
-
-  static const _green = Color(0xFF064B35);
-  static const _gold = Color(0xFFE8B943);
 
   @override
   Widget build(BuildContext context) {
+    final q = context.q;
     return Drawer(
-      backgroundColor: _green,
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(18),
+      backgroundColor: q.background,
+      child: SafeArea(child: Column(children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
+              colors: [Color(0xFF155B43), Color(0xFF0A382C)]),
+            borderRadius: BorderRadius.only(bottomLeft: Radius.circular(24), bottomRight: Radius.circular(24)),
+          ),
+          child: const Column(children: [
+            Icon(Icons.menu_book_rounded, color: Color(0xFFE7CF97), size: 42),
+            SizedBox(height: 8),
+            Text('قرآني', style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900)),
+            SizedBox(height: 3),
+            Text('رفيق التلاوة والتدبّر', style: TextStyle(color: Color(0xFFE8D9B8), fontSize: 12)),
+          ]),
+        ),
+        Expanded(child: ListView(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
           children: [
-            const Text(
-              'قرآني',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: _gold, fontSize: 30, fontWeight: FontWeight.w900),
-            ),
-            const Divider(color: _gold),
             for (final item in DrawerDestination.values)
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                leading: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0B6044),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: _gold.withValues(alpha: .55)),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 5),
+                child: Material(
+                  color: q.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  child: ListTile(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 1),
+                    leading: Container(width: 38, height: 38,
+                      decoration: BoxDecoration(color: q.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+                      child: Icon(item.icon, color: q.accent, size: 21)),
+                    title: Text(item.title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700, fontSize: 14)),
+                    trailing: Icon(Icons.chevron_left_rounded, color: q.textMuted, size: 20),
+                    onTap: () { Navigator.pop(context); onSelected(item); },
                   ),
-                  child: Icon(item.icon, color: _gold, size: 23),
                 ),
-                title: Text(
-                  item.title,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
-                ),
-                onTap: () {
-                  Navigator.pop(context);
-                  onSelected(item);
-                },
               ),
           ],
-        ),
-      ),
+        )),
+      ])),
     );
   }
 }
