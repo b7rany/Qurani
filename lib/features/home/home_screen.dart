@@ -130,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: Image.asset('assets/images/qurani_icon.jpg', width: 46, height: 46, fit: BoxFit.cover),
+                  child: Image.asset('assets/images/qurani_icon.png', width: 46, height: 46, fit: BoxFit.cover),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
