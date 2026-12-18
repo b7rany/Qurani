@@ -158,16 +158,23 @@ class _ReaderScreenState extends State<ReaderScreen> {
         recognizer: recognizer,
         style: TextStyle(color: q.textStrong),
       ));
-      final bookmarkRecognizer = TapGestureRecognizer()
-        ..onTap = () {
-          reading.toggleBookmark(ayah.sura, ayah.aya, page: _page);
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث المحفوظات')));
-        };
-      _recognizers.add(bookmarkRecognizer);
-      spans.add(TextSpan(
-        text: '۝${toArabicDigits(ayah.aya)} ',
-        recognizer: bookmarkRecognizer,
-        style: TextStyle(color: q.gold, fontSize: 18, fontWeight: FontWeight.w800),
+      spans.add(WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _openTafsir(context, ayah, reading),
+          onLongPress: () {
+            reading.toggleBookmark(ayah.sura, ayah.aya, page: _page);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('تم تحديث المحفوظات')),
+            );
+          },
+          child: Text(
+            '۝${toArabicDigits(ayah.aya)} ',
+            style: TextStyle(color: q.gold, fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+        ),
       ));
       if (ayat.indexOf(ayah) < ayat.length - 1) {
         final next = ayat[ayat.indexOf(ayah) + 1];
