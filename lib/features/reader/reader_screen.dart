@@ -163,17 +163,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
         recognizer: recognizer,
         style: TextStyle(color: q.gold, fontSize: 18, fontWeight: FontWeight.w800),
       ));
+      if (ayat.indexOf(ayah) < ayat.length - 1) {
+        final next = ayat[ayat.indexOf(ayah) + 1];
+        final missingLines = next.lineStart - ayah.lineEnd;
+        if (missingLines > 0) spans.add(TextSpan(text: '\\n' * missingLines));
+      }
     }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(13, 14, 13, 18),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(22, 18, 22, 20),
+        padding: const EdgeInsets.fromLTRB(18, 22, 18, 24),
         decoration: BoxDecoration(
           color: q.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: q.gold.withValues(alpha: 0.65), width: 1.2),
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: q.gold.withValues(alpha: 0.8), width: 2),
           boxShadow: [
             BoxShadow(color: Colors.black.withValues(alpha: 0.045), blurRadius: 12, offset: const Offset(0, 4)),
           ],
@@ -192,10 +197,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
             Text.rich(
               TextSpan(children: spans),
               textDirection: TextDirection.rtl,
-              textAlign: TextAlign.justify,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 color: q.textStrong,
-                fontSize: 24 * settings.fontScale,
+                fontSize: 22 * settings.fontScale,
                 height: settings.lineHeight,
                 fontWeight: FontWeight.w500,
               ),
