@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/quran_drawer.dart';
 import '../bookmarks/bookmarks_screen.dart';
+import '../content/content_library_screen.dart';
 import '../hadith/hadith_library_screen.dart';
 import '../mushaf/mushaf_screen.dart';
 import '../reader/reader_screen.dart';
@@ -57,6 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _openHadith('صحيح البخاري');
       case DrawerDestination.muslim:
         _openHadith('صحيح مسلم');
+      case DrawerDestination.content:
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen()));
       case DrawerDestination.settings:
         _goTo(4);
       case DrawerDestination.sources:
