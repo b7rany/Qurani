@@ -46,7 +46,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
 
-    final bukhari = find.text('صحيح البخاري');
+    final bukhari = find.text('صحيح البخاري').last;
     await tester.scrollUntilVisible(bukhari, 250);
     await tester.pumpAndSettle();
     await tester.tap(bukhari);
@@ -56,7 +56,7 @@ void main() {
 
     Navigator.of(tester.element(find.text('صحيح البخاري').last)).pop();
     await tester.pumpAndSettle();
-    final muslim = find.text('صحيح مسلم');
+    final muslim = find.text('صحيح مسلم').last;
     await tester.scrollUntilVisible(muslim, 250);
     await tester.pumpAndSettle();
     await tester.tap(muslim);
