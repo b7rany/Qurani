@@ -44,7 +44,7 @@ class MushafScreen extends StatelessWidget {
                 Container(width: 76, height: 96,
                   decoration: BoxDecoration(color: const Color(0xFF0A4735), borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFFD9B66C), width: 2)),
-                  child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.asset('assets/images/qurani_icon.jpg', fit: BoxFit.cover))),
+                  child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.asset('assets/images/qurani_icon.png', fit: BoxFit.cover))),
                 const SizedBox(width: 15),
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('مصحفك بين يديك', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
