@@ -39,6 +39,10 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReaderScreen()));
   }
 
+  void _openTafsir() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TafsirScreen()));
+  }
+
   void _openHadith(String collection) {
     Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => HadithLibraryScreen(collection: collection),
@@ -58,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case DrawerDestination.sources:
         showSourcesDialog(context);
       case DrawerDestination.tafsir:
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TafsirScreen()));
+        _openTafsir();
         break;
       case DrawerDestination.tajweed:
       case DrawerDestination.reciters:
@@ -209,6 +213,35 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ]),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.32),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+            child: Card(
+              elevation: 0,
+              color: q.surface,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: q.border)),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: _openTafsir,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(children: [
+                    Container(width: 48, height: 48,
+                      decoration: BoxDecoration(color: q.tintA, borderRadius: BorderRadius.circular(15)),
+                      child: Icon(Icons.auto_stories_rounded, color: q.accent, size: 25)),
+                    const SizedBox(width: 13),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('التفسير الميسر', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w900, fontSize: 15)),
+                      const SizedBox(height: 4),
+                      Text('افهم معاني الآيات من مصدر موثوق', style: TextStyle(color: q.textMuted, fontSize: 11)),
+                    ])),
+                    Icon(Icons.chevron_left_rounded, color: q.textMuted),
+                  ]),
+                ),
+              ),
+            ),
           ),
         ),
         SliverToBoxAdapter(
