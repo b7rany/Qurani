@@ -159,6 +159,8 @@ void main() {
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
+    await tester.ensureVisible(find.text('فتح المصحف'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
 
