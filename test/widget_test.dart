@@ -34,8 +34,9 @@ void main() {
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
-    expect(find.text('اختر مصحفك'), findsOneWidget);
-    expect(find.text('روايات المصحف'), findsOneWidget);
+    expect(find.text('المصحف الشريف'), findsOneWidget);
+    expect(find.text('الرواية'), findsOneWidget);
+    expect(find.text('شكل الطبعة'), findsOneWidget);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
@@ -46,7 +47,7 @@ void main() {
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
 
     final bukhari = find.text('صحيح البخاري');
-    await tester.ensureVisible(bukhari);
+    await tester.scrollUntilVisible(bukhari, 250);
     await tester.pumpAndSettle();
     await tester.tap(bukhari);
     await tester.pumpAndSettle();
@@ -56,7 +57,7 @@ void main() {
     Navigator.of(tester.element(find.text('صحيح البخاري').last)).pop();
     await tester.pumpAndSettle();
     final muslim = find.text('صحيح مسلم');
-    await tester.ensureVisible(muslim);
+    await tester.scrollUntilVisible(muslim, 250);
     await tester.pumpAndSettle();
     await tester.tap(muslim);
     await tester.pumpAndSettle();
