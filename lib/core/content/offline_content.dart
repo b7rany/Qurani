@@ -215,6 +215,14 @@ class OfflineContent {
     }
   }
 
+  static String _normalizeArabic(String value) => value
+      .replaceAll(RegExp(r'[\\u064B-\\u065F\\u0670\\u0640]'), '')
+      .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
+      .replaceAll('ى', 'ي')
+      .replaceAll('ة', 'ه')
+      .replaceAll(RegExp(r'\\s+'), ' ')
+      .trim();
+
   static Future<List<Map<String, Object?>>> searchHadith({
     required String collectionId,
     String query = '',
@@ -223,17 +231,18 @@ class OfflineContent {
   }) async {
     final db = await openHadithDatabase();
     try {
-      if (query.trim().isEmpty) {
+      final normalizedQuery = _normalizeArabic(query);
+      if (normalizedQuery.isEmpty) {
         return db.query('hadiths',
             columns: ['hadith_number', 'reference', 'text_ar', 'narrator'],
             where: 'collection_id = ?', whereArgs: [collectionId],
-            orderBy: 'hadith_number', limit: limit, offset: offset);
+            orderBy: 'ord', limit: limit, offset: offset);
       }
       return db.query('hadiths',
           columns: ['hadith_number', 'reference', 'text_ar', 'narrator'],
-          where: 'collection_id = ? AND (text_ar LIKE ? OR matn_ar LIKE ?)',
-          whereArgs: [collectionId, '%${query.trim()}%', '%${query.trim()}%'],
-          orderBy: 'hadith_number', limit: limit, offset: offset);
+          where: 'collection_id = ? AND text_plain LIKE ?',
+          whereArgs: [collectionId, '%$normalizedQuery%'],
+          orderBy: 'ord', limit: limit, offset: offset);
     } finally {
       await db.close();
     }
