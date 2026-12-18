@@ -134,7 +134,7 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
                               child: Padding(
                                 padding: const EdgeInsets.all(15),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('حديث ' + number,
+                                  Text('ترتيب ' + number,
                                     style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w900)),
                                   if (reference.isNotEmpty) ...[
                                     const SizedBox(height: 4),
