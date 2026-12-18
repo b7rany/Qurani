@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-enum QuraniThemeChoice { light, dark, coffee }
+enum QuraniThemeChoice { green, coffee }
 
 const riwayatOptions = <(String, String)>[
   ('حفص عن عاصم', 'hafs'),
@@ -23,7 +23,7 @@ const editionOptions = <String>[
 
 class SettingsController extends ChangeNotifier {
   SettingsController({
-    QuraniThemeChoice themeChoice = QuraniThemeChoice.light,
+    QuraniThemeChoice themeChoice = QuraniThemeChoice.green,
     double fontScale = 1.0,
     double lineHeight = 1.8,
     String riwayah = 'حفص عن عاصم',
@@ -57,13 +57,11 @@ class SettingsController extends ChangeNotifier {
 
   static Future<SettingsController> load() async {
     final p = await SharedPreferences.getInstance();
-    // ترحيل اختيارات الإصدارات السابقة إلى التصاميم الثلاثة الجديدة.
+    // ترحيل الإعدادات السابقة: الأخضر هو الافتراضي، وكل اختيار بني سابق يبقى بنياً.
     final storedTheme = p.getInt('settings.theme') ?? 1;
-    final theme = switch (storedTheme) {
-      2 => QuraniThemeChoice.dark,
-      3 => QuraniThemeChoice.coffee,
-      _ => QuraniThemeChoice.light,
-    };
+    final theme = (storedTheme == 2 || storedTheme == 3)
+        ? QuraniThemeChoice.coffee
+        : QuraniThemeChoice.green;
     return SettingsController(
       themeChoice: theme,
       fontScale: p.getDouble('settings.font') ?? 1,
@@ -74,7 +72,7 @@ class SettingsController extends ChangeNotifier {
     );
   }
 
-  void setThemeChoice(QuraniThemeChoice value) { _themeChoice = value; _changed('settings.theme', value.index); }
+  void setThemeChoice(QuraniThemeChoice value) { _themeChoice = value; _changed('settings.theme', value == QuraniThemeChoice.green ? 1 : 2); }
   void setFontScale(double value) { _fontScale = value.clamp(minFontScale, maxFontScale).toDouble(); _changed('settings.font', _fontScale); }
   void setLineHeight(double value) { _lineHeight = value.clamp(minLineHeight, maxLineHeight).toDouble(); _changed('settings.line', _lineHeight); }
   void setRiwayah(String value) { _riwayah = riwayatOptions.any((e) => e.$1 == value) ? value : riwayatOptions.first.$1; _changed('settings.riwayah', _riwayah); }
@@ -82,7 +80,7 @@ class SettingsController extends ChangeNotifier {
   void setPageMode(bool value) { _pageMode = value; _changed('settings.pageMode', value); }
 
   void reset() {
-    _themeChoice = QuraniThemeChoice.light;
+    _themeChoice = QuraniThemeChoice.green;
     _fontScale = 1;
     _lineHeight = 1.8;
     _riwayah = riwayatOptions.first.$1;
@@ -102,7 +100,7 @@ class SettingsController extends ChangeNotifier {
   }
   Future<void> _saveAll() async {
     final p = await SharedPreferences.getInstance();
-    await p.setInt('settings.theme', _themeChoice.index);
+    await p.setInt('settings.theme', _themeChoice == QuraniThemeChoice.green ? 1 : 2);
     await p.setDouble('settings.font', _fontScale);
     await p.setDouble('settings.line', _lineHeight);
     await p.setString('settings.riwayah', _riwayah);
