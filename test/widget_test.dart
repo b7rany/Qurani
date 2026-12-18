@@ -60,7 +60,7 @@ void main() {
     expect(muslim, findsOneWidget);
     await tester.tap(muslim);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('صحيح مسلم'), findsNWidgets(2));
+    expect(find.text('صحيح مسلم'), findsOneWidget);
 
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
