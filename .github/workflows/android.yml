@@ -25,15 +25,11 @@ jobs:
           cache: true
       - name: Generate Android platform files
         run: flutter create . --platforms=android --org com.bahrani.qurani
-      - name: Set application label and Qurani launcher icon
-        shell: bash
+      - name: Generate Qurani launcher icons from the approved logo
         run: |
-          sed -i 's/android:label="[^"]*"/android:label="قرآني"/' android/app/src/main/AndroidManifest.xml
-          if [[ -d android_overrides/res ]]; then
-            cp -r android_overrides/res/. android/app/src/main/res/
-          else
-            echo "::warning::android_overrides/res is absent; keeping Flutter-generated Android resources."
-          fi
+          python3 -m pip install --quiet pillow
+          python3 .github/scripts/generate_android_icons.py
+          if [[ -d android_overrides/res ]]; then cp -r android_overrides/res/. android/app/src/main/res/; fi
       - name: Configure release signing (optional)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
