@@ -22,12 +22,12 @@ class MushafScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
             child: Row(children: [
               IconButton(onPressed: onOpenMenu, icon: const Icon(Icons.menu_rounded)),
-              const Spacer(),
-              Column(children: [
-                Text('المصحف الشريف', style: TextStyle(color: q.textStrong, fontSize: 21, fontWeight: FontWeight.w900)),
-                Text('اختر الرواية والطبعة المناسبة', style: TextStyle(color: q.textMuted, fontSize: 11)),
-              ]),
-              const Spacer(),
+              Expanded(child: Column(children: [
+                Text('المصحف الشريف', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: q.textStrong, fontSize: 21, fontWeight: FontWeight.w900)),
+                Text('اختر الرواية والطبعة المناسبة', maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: q.textMuted, fontSize: 11)),
+              ])),
               IconButton(onPressed: onOpenSettings, icon: const Icon(Icons.tune_rounded)),
             ]),
           )),
