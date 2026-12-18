@@ -14,10 +14,6 @@ class OfflineContent {
 
   static const quranDbUrl =
       'https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db';
-  static const hadithDbUrl =
-      'https://github.com/Jaguar16/open-hadith-data/releases/download/v1.1.0/hadiths.db';
-  static const hadithDbSha256 =
-      '5ef0c003319476898a1e090c7885984c28d6b4b715168c26a32d049ddab73caf';
 
   static const riwayatFiles = <String, String>{
     'حفص عن عاصم': 'hafs/data/hafsData_v18.json',
@@ -129,6 +125,9 @@ class OfflineContent {
       final names = tables.map((e) => e['name']).toSet();
       if (!names.contains('tafsir_moyassar') ||
           !names.contains('tafsir_saadi') ||
+          !names.contains('tafsir_tabary') ||
+          !names.contains('tafsir_katheer') ||
+          !names.contains('tafsir_baghawy') ||
           !names.contains('QuranTafseer') ||
           !names.contains('ayah_content_nozool')) {
         throw const FormatException('قاعدة التفسير لا تحتوي الجداول المطلوبة.');
@@ -175,6 +174,12 @@ class OfflineContent {
         'المختصر' => await db.query('QuranTafseer',
             columns: ['Mukhtasarar'], where: 'surahNo = ? AND ayahNo = ?',
             whereArgs: [surah, ayah], limit: 1),
+        'ابن كثير' => await db.query('tafsir_katheer', columns: ['tafsir'],
+            where: 'sura = ? AND aya = ?', whereArgs: [surah, ayah], limit: 1),
+        'الطبري' => await db.query('tafsir_tabary', columns: ['tafsir'],
+            where: 'sura = ? AND aya = ?', whereArgs: [surah, ayah], limit: 1),
+        'البغوي' => await db.query('tafsir_baghawy', columns: ['tafsir'],
+            where: 'sura = ? AND aya = ?', whereArgs: [surah, ayah], limit: 1),
         _ => const <Map<String, Object?>>[],
       };
       if (row.isEmpty) return null;
