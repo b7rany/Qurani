@@ -142,7 +142,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               q,
               icon: Icons.library_books_rounded,
               title: 'صحيح البخاري وصحيح مسلم',
-              description: 'قاعدة حديث مستقلة بفهرسة الكتب والأبواب والنص العربي والبحث. الحجم التقريبي 174 MB.',
+              description: 'صحيح البخاري (7,481 حديثاً) وصحيح مسلم (7,733 حديثاً) بحسب مجموعة البيانات المقابَلة، مع فهرسة الكتب والأبواب والنص العربي والبحث. الحجم التقريبي 225 MB.',
               ready: _hadithReady,
               status: _hadithReady ? 'تم التنزيل والتحقق' : 'لم يتم التنزيل',
               onPressed: _downloadHadith,
