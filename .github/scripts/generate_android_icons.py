@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,6 +43,6 @@ for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
 
 manifest = ROOT / "android" / "app" / "src" / "main" / "AndroidManifest.xml"
 text = manifest.read_text(encoding="utf-8")
-text = text.replace('android:label="Flutter"', 'android:label="قرآني"')
+text = re.sub(r'android:label="[^"]*"', 'android:label="قرآني"', text)
 text = text.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"')
 manifest.write_text(text, encoding="utf-8")
