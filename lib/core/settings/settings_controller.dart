@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../notifications/friday_kahf_reminder.dart';
+
 enum QuraniThemeChoice { green, coffee }
 
 const riwayatOptions = <(String, String)>[
@@ -29,12 +31,14 @@ class SettingsController extends ChangeNotifier {
     String riwayah = 'حفص عن عاصم',
     String edition = 'مصحف المدينة النبوية',
     bool pageMode = false,
+    bool fridayKahfReminderEnabled = false,
   }) : _themeChoice = themeChoice,
        _fontScale = fontScale,
        _lineHeight = lineHeight,
        _riwayah = riwayatOptions.any((e) => e.$1 == riwayah) ? riwayah : riwayatOptions.first.$1,
        _edition = editionOptions.contains(edition) ? edition : editionOptions.first,
-       _pageMode = pageMode;
+       _pageMode = pageMode,
+       _fridayKahfReminderEnabled = fridayKahfReminderEnabled;
 
   static const minFontScale = 0.8;
   static const maxFontScale = 1.45;
@@ -47,6 +51,7 @@ class SettingsController extends ChangeNotifier {
   String _riwayah;
   String _edition;
   bool _pageMode;
+  bool _fridayKahfReminderEnabled;
 
   QuraniThemeChoice get themeChoice => _themeChoice;
   double get fontScale => _fontScale;
@@ -54,6 +59,7 @@ class SettingsController extends ChangeNotifier {
   String get riwayah => _riwayah;
   String get edition => _edition;
   bool get pageMode => _pageMode;
+  bool get fridayKahfReminderEnabled => _fridayKahfReminderEnabled;
 
   static Future<SettingsController> load() async {
     final p = await SharedPreferences.getInstance();
@@ -69,6 +75,7 @@ class SettingsController extends ChangeNotifier {
       riwayah: p.getString('settings.riwayah') ?? riwayatOptions.first.$1,
       edition: p.getString('settings.edition') ?? editionOptions.first,
       pageMode: p.getBool('settings.pageMode') ?? false,
+      fridayKahfReminderEnabled: p.getBool('settings.fridayKahfReminder') ?? false,
     );
   }
 
@@ -79,6 +86,19 @@ class SettingsController extends ChangeNotifier {
   void setEdition(String value) { _edition = editionOptions.contains(value) ? value : editionOptions.first; _changed('settings.edition', _edition); }
   void setPageMode(bool value) { _pageMode = value; _changed('settings.pageMode', value); }
 
+  Future<bool> setFridayKahfReminderEnabled(bool value) async {
+    if (value) {
+      final scheduled = await FridayKahfReminder.enable();
+      if (!scheduled) return false;
+    } else {
+      await FridayKahfReminder.disable();
+    }
+    _fridayKahfReminderEnabled = value;
+    notifyListeners();
+    await _saveValue('settings.fridayKahfReminder', value);
+    return true;
+  }
+
   void reset() {
     _themeChoice = QuraniThemeChoice.green;
     _fontScale = 1;
@@ -86,8 +106,10 @@ class SettingsController extends ChangeNotifier {
     _riwayah = riwayatOptions.first.$1;
     _edition = editionOptions.first;
     _pageMode = false;
+    _fridayKahfReminderEnabled = false;
     notifyListeners();
     _saveAll();
+    FridayKahfReminder.disable();
   }
 
   void _changed(String key, Object value) { notifyListeners(); _saveValue(key, value); }
@@ -106,6 +128,7 @@ class SettingsController extends ChangeNotifier {
     await p.setString('settings.riwayah', _riwayah);
     await p.setString('settings.edition', _edition);
     await p.setBool('settings.pageMode', _pageMode);
+    await p.setBool('settings.fridayKahfReminder', _fridayKahfReminderEnabled);
   }
 }
 

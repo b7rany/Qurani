@@ -104,6 +104,31 @@ class _SettingsBody extends StatelessWidget {
           ],
         ),
         _Section(
+          title: 'التنبيهات',
+          children: [
+            SwitchListTile(
+              secondary: Icon(Icons.notifications_active_outlined, color: q.accent),
+              title: Text('تذكير سورة الكهف يوم الجمعة', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              subtitle: Text(
+                s.fridayKahfReminderEnabled
+                    ? 'مفعّل كل جمعة الساعة 9:00 صباحاً'
+                    : 'معطّل — فعّله ليصلك التذكير كل جمعة الساعة 9:00 صباحاً',
+                style: TextStyle(color: q.textMuted, fontSize: 12),
+              ),
+              value: s.fridayKahfReminderEnabled,
+              onChanged: (value) async {
+                final enabled = await s.setFridayKahfReminderEnabled(value);
+                if (!context.mounted) return;
+                if (value && !enabled) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('لم يتم منح إذن الإشعارات. يمكنك تفعيله من إعدادات الجهاز.')),
+                  );
+                }
+              },
+            ),
+          ],
+        ),
+        _Section(
           title: 'القراءة',
           children: [
             _DropdownTile(
@@ -235,18 +260,14 @@ class _Section extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
-            child: Text(title, style: TextStyle(color: q.accent, fontWeight: FontWeight.w800, fontSize: 14)),
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+            child: Text(title, style: TextStyle(color: q.accent, fontWeight: FontWeight.w800, fontSize: 15)),
           ),
           Card(
             elevation: 0,
             margin: EdgeInsets.zero,
             color: q.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
-              side: BorderSide(color: q.border),
-            ),
-            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: q.border)),
             child: Column(children: children),
           ),
         ],
@@ -278,16 +299,14 @@ class _SliderTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final q = context.q;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
-              const Spacer(),
-              Text(valueLabel, style: TextStyle(color: q.textMuted)),
-            ],
-          ),
+          Row(children: [
+            Expanded(child: Text(title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700))),
+            Text(valueLabel, style: TextStyle(color: q.accent, fontWeight: FontWeight.w800)),
+          ]),
           Slider(value: value, min: min, max: max, divisions: divisions, onChanged: onChanged),
         ],
       ),
@@ -312,22 +331,16 @@ class _DropdownTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final q = context.q;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
-          DropdownButton<String>(
-            value: options.contains(value) ? value : options.first,
-            isExpanded: true,
-            items: [for (final o in options) DropdownMenuItem(value: o, child: Text(o))],
-            onChanged: (v) {
-              if (v != null) onChanged(v);
-            },
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(children: [
+        Expanded(child: Text(title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700))),
+        const SizedBox(width: 12),
+        DropdownButton<String>(
+          value: value,
+          items: [for (final option in options) DropdownMenuItem(value: option, child: Text(option))],
+          onChanged: (value) { if (value != null) onChanged(value); },
+        ),
+      ]),
     );
   }
 }
-
