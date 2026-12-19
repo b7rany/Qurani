@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/quran_drawer.dart';
 import '../bookmarks/bookmarks_screen.dart';
 import '../progress/progress_screen.dart';
+import '../search/quran_search_screen.dart';
 import '../content/content_library_screen.dart';
 import '../hadith/hadith_library_screen.dart';
 import '../mushaf/mushaf_screen.dart';
@@ -73,15 +74,18 @@ class _HomeScreenState extends State<HomeScreen> {
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecitersScreen()));
         break;
       case DrawerDestination.memorize:
+        _goTo(2);
+        break;
       case DrawerDestination.search:
-        _showSoon(destination.title);
+        _openSearch();
+        break;
     }
   }
 
-  void _showSoon(String section) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('قسم $section قيد التجهيز بالمصادر المعتمدة')),
-    );
+  void _openSearch() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => QuranSearchScreen(onOpenReader: _openReader),
+    ));
   }
 
   @override
@@ -305,7 +309,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: TextField(
               readOnly: true,
-              onTap: () => _showSoon('البحث'),
+              onTap: _openSearch,
               decoration: InputDecoration(
                 hintText: 'ابحث في القرآن',
                 prefixIcon: const Icon(Icons.search_rounded),
