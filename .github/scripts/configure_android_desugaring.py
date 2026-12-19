@@ -17,9 +17,11 @@ is_kotlin = gradle.suffix == ".kts"
 if is_kotlin:
     enabled = "isCoreLibraryDesugaringEnabled = true"
     dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+    block_open = "dependencies {"
 else:
     enabled = "coreLibraryDesugaringEnabled true"
     dependency = "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
+    block_open = "dependencies {"
 
 if enabled not in text:
     match = re.search(r"(?m)^([ \t]*)compileOptions\s*\{", text)
@@ -37,10 +39,12 @@ if enabled not in text:
 
 if dependency not in text:
     match = re.search(r"(?m)^([ \t]*)dependencies\s*\{", text)
-    if not match:
-        raise SystemExit("Could not find dependencies { } block")
-    indent = match.group(1) + "    "
-    text = text[:match.end()] + "\n" + indent + dependency + text[match.end():]
+    if match:
+        indent = match.group(1) + "    "
+        text = text[:match.end()] + "\n" + indent + dependency + text[match.end():]
+    else:
+        # Flutter's generated Kotlin DSL template may omit dependencies entirely.
+        text = text.rstrip() + "\n\n" + block_open + "\n    " + dependency + "\n}\n"
 
 gradle.write_text(text)
 print(f"Enabled core library desugaring in {gradle}.")
