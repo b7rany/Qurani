@@ -2,9 +2,25 @@ name: Build Qurani Android APK
 
 on:
   push:
-    branches: [main, feature/offline-quran-hadith-library]
+    branches: [main]
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/android.yml'
+      - '.github/scripts/**'
+      - 'test/**'
   pull_request:
     branches: [main]
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/android.yml'
+      - '.github/scripts/**'
+      - 'test/**'
   workflow_dispatch:
 
 permissions:

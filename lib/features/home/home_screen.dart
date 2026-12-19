@@ -10,6 +10,7 @@ import '../search/quran_search_screen.dart';
 import '../content/content_library_screen.dart';
 import '../hadith/hadith_library_screen.dart';
 import '../mushaf/mushaf_screen.dart';
+import '../memorization/memorized_screen.dart';
 import '../reader/reader_screen.dart';
 import '../reciters/reciters_screen.dart';
 import '../settings/settings_screen.dart';
@@ -77,7 +78,9 @@ class _HomeScreenState extends State<HomeScreen> {
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecitersScreen()));
         break;
       case DrawerDestination.memorize:
-        _goTo(2);
+        Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => MemorizedScreen(onOpenReader: _openReader),
+        ));
         break;
       case DrawerDestination.search:
         _openSearch();

@@ -114,7 +114,7 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  test('reading controller keeps position and toggles bookmarks', () {
+  test('reading controller keeps position, bookmarks and memorized verses', () {
     final reading = ReadingController();
     expect(reading.lastPosition, isNull);
 
@@ -132,6 +132,32 @@ void main() {
 
     reading.toggleBookmark(0, 1);
     expect(reading.bookmarks, isEmpty);
+
+    reading.toggleMemorized(2, 5, page: 3);
+    expect(reading.isMemorized(2, 5), isTrue);
+    expect(reading.memorized, hasLength(1));
+    reading.removeMemorized(const ReadingBookmark(sura: 2, aya: 5, page: 3));
+    expect(reading.isMemorized(2, 5), isFalse);
+    expect(reading.memorized, isEmpty);
+  });
+
+  testWidgets('memorization destination lists and removes saved verses', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    final reading = ReadingController();
+    reading.toggleMemorized(1, 1, page: 1);
+    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: reading));
+    await tester.tap(find.byTooltip('القائمة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الحفظ والختمات'));
+    await tester.pumpAndSettle();
+    expect(find.text('الحفظ والمراجعة'), findsOneWidget);
+    expect(find.text('السورة ١ · الآية ١'), findsOneWidget);
+    await tester.tap(find.byTooltip('إزالة من آيات الحفظ'));
+    await tester.pumpAndSettle();
+    expect(find.text('سجّل الآيات للحفظ بالنقر مرتين على رقم الآية أثناء القراءة، وستظهر هنا لمتابعتها.'), findsOneWidget);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 
   testWidgets('reader shows an honest empty state without a verified source', (tester) async {

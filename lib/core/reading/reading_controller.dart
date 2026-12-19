@@ -104,6 +104,13 @@ class ReadingController extends ChangeNotifier {
     _persist();
   }
 
+  void removeMemorized(ReadingBookmark item) {
+    if (_memorized.remove(item)) {
+      notifyListeners();
+      _persist();
+    }
+  }
+
   Future<void> _persist() async {
     final prefs = await SharedPreferences.getInstance();
     final pos = _lastPosition;
