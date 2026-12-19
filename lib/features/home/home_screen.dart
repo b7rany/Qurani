@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/format/arabic_numbers.dart';
 import '../../core/reading/reading_controller.dart';
 import '../../core/theme/app_colors.dart';
-import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/quran_drawer.dart';
 import '../bookmarks/bookmarks_screen.dart';
+import '../progress/progress_screen.dart';
 import '../content/content_library_screen.dart';
 import '../hadith/hadith_library_screen.dart';
 import '../mushaf/mushaf_screen.dart';
@@ -108,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 1:
         return MushafScreen(onOpenMenu: _openMenu, onOpenSettings: () => _goTo(4));
       case 2:
-        return const EmptyState(title: 'التقدم', icon: Icons.insights_rounded, message: 'ستظهر هنا الختمات وخطط الحفظ والمراجعة.');
+        return ProgressScreen(onOpenReader: _openReader);
       case 3:
         return BookmarksScreen(onOpenReader: _openReader);
       case 4:
