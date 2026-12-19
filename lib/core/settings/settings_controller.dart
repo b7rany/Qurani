@@ -109,7 +109,7 @@ class SettingsController extends ChangeNotifier {
     _fridayKahfReminderEnabled = false;
     notifyListeners();
     _saveAll();
-    FridayKahfReminder.disable();
+    FridayKahfReminder.cancelIfInitialized();
   }
 
   void _changed(String key, Object value) { notifyListeners(); _saveValue(key, value); }

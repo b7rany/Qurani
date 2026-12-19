@@ -69,4 +69,11 @@ class FridayKahfReminder {
     await initialize();
     await _plugin.cancel(_notificationId);
   }
+
+  /// Cancels only when the plugin has already been initialized by the app.
+  /// This keeps settings reset safe in unit tests and non-platform contexts.
+  static Future<void> cancelIfInitialized() async {
+    if (!_initialized) return;
+    await _plugin.cancel(_notificationId);
+  }
 }

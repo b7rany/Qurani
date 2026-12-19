@@ -331,16 +331,23 @@ class _DropdownTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final q = context.q;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(children: [
-        Expanded(child: Text(title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700))),
-        const SizedBox(width: 12),
-        DropdownButton<String>(
-          value: value,
-          items: [for (final option in options) DropdownMenuItem(value: option, child: Text(option))],
-          onChanged: (value) { if (value != null) onChanged(value); },
-        ),
-      ]),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: double.infinity,
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: true,
+              items: [for (final option in options) DropdownMenuItem(value: option, child: Text(option, overflow: TextOverflow.ellipsis))],
+              onChanged: (value) { if (value != null) onChanged(value); },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
