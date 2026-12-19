@@ -192,7 +192,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
           onLongPress: () {
             reading.toggleBookmark(ayah.sura, ayah.aya, page: _page);
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('تم تحديث المحفوظات')),
+              const SnackBar(content: Text('تم تحديث العلامات المرجعية')),
+            );
+          },
+          onDoubleTap: () {
+            reading.toggleMemorized(ayah.sura, ayah.aya, page: _page);
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(
+                reading.isMemorized(ayah.sura, ayah.aya)
+                    ? 'أُضيفت الآية إلى آيات الحفظ'
+                    : 'أُزيلت الآية من آيات الحفظ',
+              )),
             );
           },
           child: Container(
@@ -269,7 +279,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
             const SizedBox(height: 5),
             Text(
-              'اضغط نص الآية للتفسير، ورقمها لإضافتها إلى المحفوظات',
+              'اضغط نص الآية للتفسير، مطولاً للعلامة، ومرتين لتسجيل الحفظ',
               style: TextStyle(color: q.textMuted, fontSize: 10),
             ),
           ],

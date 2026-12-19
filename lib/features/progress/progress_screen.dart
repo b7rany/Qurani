@@ -104,13 +104,25 @@ class ProgressScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
+                Card(
+                  color: q.surface,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: q.border)),
+                  child: ListTile(
+                    leading: CircleAvatar(backgroundColor: q.tintB, child: Icon(Icons.school_rounded, color: q.accent)),
+                    title: Text('آيات الحفظ', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800)),
+                    subtitle: Text('الآيات التي سجلتها للحفظ من شاشة القراءة (اضغط رقم الآية مرتين)', style: TextStyle(color: q.textMuted)),
+                    trailing: Text(toArabicDigits(reading.memorized.length), style: TextStyle(color: q.accent, fontSize: 21, fontWeight: FontWeight.w900)),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(color: q.surfaceAlt, borderRadius: BorderRadius.circular(18), border: Border.all(color: q.border)),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Icon(Icons.info_outline_rounded, color: q.accent),
                     const SizedBox(width: 10),
-                    Expanded(child: Text('هذا الملخص يعرض البيانات المحفوظة فعلياً. إحصاءات الأيام والختمات وخطط الحفظ ستظهر عند إضافة نظام تتبع مستقل لها؛ ولا تُحتسب قراءة غير مسجلة.', style: TextStyle(color: q.textMuted, height: 1.6, fontSize: 12))),
+                    Expanded(child: Text('هذا الملخص يعرض البيانات المحفوظة فعلياً. إحصاءات الأيام والختمات وخطط المراجعة ستظهر عند إضافة نظام تتبع مستقل لها؛ ولا تُحتسب قراءة غير مسجلة.', style: TextStyle(color: q.textMuted, height: 1.6, fontSize: 12))),
                   ]),
                 ),
                 const SizedBox(height: 24),

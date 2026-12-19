@@ -29,9 +29,12 @@ class ReadingController extends ChangeNotifier {
   final QuranSource source;
   ReadingPosition? _lastPosition;
   final List<ReadingBookmark> _bookmarks = [];
+  final Set<ReadingBookmark> _memorized = {};
 
   ReadingPosition? get lastPosition => _lastPosition;
   List<ReadingBookmark> get bookmarks => List.unmodifiable(_bookmarks);
+  List<ReadingBookmark> get memorized => List.unmodifiable(_memorized);
+  bool isMemorized(int sura, int aya) => _memorized.contains(ReadingBookmark(sura: sura, aya: aya));
 
   static Future<ReadingController> load({QuranSource? source}) async {
     final controller = ReadingController(source: source);
@@ -51,6 +54,18 @@ class ReadingController extends ChangeNotifier {
         final p = parts.length > 2 ? int.tryParse(parts[2]) : null;
         if (s != null && a != null && s >= 1 && s <= 114 && a >= 1) {
           controller._bookmarks.add(ReadingBookmark(sura: s, aya: a, page: p));
+        }
+      }
+    }
+    final memorized = prefs.getStringList('reading.memorized') ?? const [];
+    for (final item in memorized) {
+      final parts = item.split(':');
+      if (parts.length >= 2) {
+        final s = int.tryParse(parts[0]);
+        final a = int.tryParse(parts[1]);
+        final p = parts.length > 2 ? int.tryParse(parts[2]) : null;
+        if (s != null && a != null && s >= 1 && s <= 114 && a >= 1) {
+          controller._memorized.add(ReadingBookmark(sura: s, aya: a, page: p));
         }
       }
     }
@@ -75,6 +90,14 @@ class ReadingController extends ChangeNotifier {
     _persist();
   }
 
+  void toggleMemorized(int sura, int aya, {int? page}) {
+    if (sura < 1 || sura > 114 || aya < 1) return;
+    final item = ReadingBookmark(sura: sura, aya: aya, page: page);
+    if (!_memorized.remove(item)) _memorized.add(item);
+    notifyListeners();
+    _persist();
+  }
+
   void removeBookmark(ReadingBookmark bookmark) {
     _bookmarks.remove(bookmark);
     notifyListeners();
@@ -94,6 +117,8 @@ class ReadingController extends ChangeNotifier {
       }
     }
     await prefs.setStringList('reading.bookmarks', _bookmarks
+        .map((b) => '${b.sura}:${b.aya}:${b.page ?? ''}').toList());
+    await prefs.setStringList('reading.memorized', _memorized
         .map((b) => '${b.sura}:${b.aya}:${b.page ?? ''}').toList());
   }
 }
