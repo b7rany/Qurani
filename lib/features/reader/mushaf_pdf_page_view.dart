@@ -145,7 +145,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
             const SizedBox(height: 8),
             Text(
               'نزّل ملف المصحف مرة واحدة. بعد اكتمال التنزيل ستعمل الصفحات دون إنترنت. '
-              'حجم الملف كبير وقد يصل إلى نحو 165 ميغابايت، وقد يستغرق التنزيل بعض الوقت.',
+              'قد يستغرق التنزيل بعض الوقت حسب سرعة الاتصال ومساحة التخزين المتاحة.',
               textAlign: TextAlign.center,
               style: TextStyle(color: q.textMuted, height: 1.7),
             ),
