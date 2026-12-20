@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/content/offline_content.dart';
 import '../../core/quran/mushaf_pdf_store.dart';
-import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 
 class ContentLibraryScreen extends StatefulWidget {
