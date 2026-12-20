@@ -184,9 +184,7 @@ class OfflineContent {
       );
       final names = tables.map((e) => e['name']).toSet();
       final requiredTables = const [
-        'tafsir_moyassar', 'tafsir_saadi', 'tafsir_tabary',
-        'tafsir_katheer', 'tafsir_baghawy', 'QuranTafseer',
-        'ayah_content_nozool',
+        'tafsir_moyassar', 'QuranTafseer', 'ayah_content_nozool',
       ];
       for (final table in requiredTables) {
         if (!names.contains(table)) {
@@ -197,10 +195,7 @@ class OfflineContent {
       if (integrity.isEmpty || integrity.first.values.first != 'ok') {
         throw const FormatException('قاعدة بيانات التفسير تالفة.');
       }
-      for (final table in const [
-        'tafsir_moyassar', 'tafsir_saadi', 'tafsir_tabary',
-        'tafsir_katheer', 'tafsir_baghawy', 'QuranTafseer',
-      ]) {
+      for (final table in const ['tafsir_moyassar', 'QuranTafseer']) {
         final count = Sqflite.firstIntValue(
           await db.rawQuery('SELECT COUNT(*) FROM "$table"'),
         ) ?? 0;
@@ -252,18 +247,9 @@ class OfflineContent {
         'الميسر' => await db.query('tafsir_moyassar',
             columns: ['tafsir'], where: 'sura = ? AND aya = ?',
             whereArgs: [surah, ayah], limit: 1),
-        'السعدي' => await db.query('tafsir_saadi',
-            columns: ['tafsir'], where: 'sura = ? AND aya = ?',
-            whereArgs: [surah, ayah], limit: 1),
         'المختصر' => await db.query('QuranTafseer',
             columns: ['Mukhtasarar'], where: 'surahNo = ? AND ayahNo = ?',
             whereArgs: [surah, ayah], limit: 1),
-        'ابن كثير' => await db.query('tafsir_katheer', columns: ['tafsir'],
-            where: 'sura = ? AND aya = ?', whereArgs: [surah, ayah], limit: 1),
-        'الطبري' => await db.query('tafsir_tabary', columns: ['tafsir'],
-            where: 'sura = ? AND aya = ?', whereArgs: [surah, ayah], limit: 1),
-        'البغوي' => await db.query('tafsir_baghawy', columns: ['tafsir'],
-            where: 'sura = ? AND aya = ?', whereArgs: [surah, ayah], limit: 1),
         _ => const <Map<String, Object?>>[],
       };
       if (row.isEmpty) return null;
