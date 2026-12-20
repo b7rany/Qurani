@@ -18,6 +18,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   bool _quranReady = false;
   bool _hafsReady = false;
   bool _madinahReady = false;
+  bool _hadithReady = false;
 
   @override
   void initState() {
@@ -29,11 +30,13 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
     final quran = await OfflineContent.hasQuranDatabase();
     final hafs = await OfflineContent.hasRiwayah('حفص عن عاصم');
     final madinah = await MushafPdfStore.existingFile('مصحف المدينة') != null;
+    final hadith = await OfflineContent.hasHadithDatabase();
     if (!mounted) return;
     setState(() {
       _quranReady = quran;
       _hafsReady = hafs;
       _madinahReady = madinah;
+      _hadithReady = hadith;
     });
   }
 
@@ -70,6 +73,8 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
     await OfflineContent.downloadQuranLibrary(onProgress: _onProgress);
     setState(() => _status = 'تنزيل صفحات مصحف المدينة');
     await MushafPdfStore.download('مصحف المدينة', onProgress: _onProgress);
+    setState(() => _status = 'تنزيل صحيح البخاري وصحيح مسلم والتحقق من جميع الأحاديث');
+    await OfflineContent.downloadHadithLibrary(onProgress: _onProgress);
   });
 
   Future<void> _downloadQuran() => _run('تنزيل القرآن والتفاسير وأسباب النزول',
@@ -120,7 +125,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               child: FilledButton.icon(
                 onPressed: _busy ? null : _downloadCompleteLibrary,
                 icon: const Icon(Icons.download_for_offline_rounded),
-                label: const Text('تنزيل المكتبة الأساسية ومصحف المدينة'),
+                label: const Text('تنزيل المكتبة الكاملة للعمل دون إنترنت'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -159,8 +164,19 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               onPressed: () => _downloadMushaf('مصحف المدينة'),
             ),
             const SizedBox(height: 12),
+            const SizedBox(height: 12),
+            _contentCard(
+              q,
+              icon: Icons.menu_book_rounded,
+              title: 'صحيح البخاري وصحيح مسلم',
+              description: 'تنزيل النصين والتحقق من بصمة الحزمة وعدد الأحاديث، ثم حفظهما في قاعدة محلية للبحث والتصفح دون اتصال.',
+              ready: _hadithReady,
+              status: _hadithReady ? 'تم تنزيل الصحيحين والتحقق' : 'لم يتم التنزيل',
+              onPressed: () => _run('تنزيل الصحيحين', () =>
+                  OfflineContent.downloadHadithLibrary(onProgress: _onProgress)),
+            ),
             const SizedBox(height: 18),
-            Text('ينزّل الزر أعلاه القرآن والتفاسير ومصحف المدينة. كتب الحديث مؤجلة حالياً. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
+            Text('ينزّل الزر أعلاه القرآن والتفاسير ومصحف المدينة والصحيحين. بعد اكتمال التنزيل تعمل المكتبة دون اتصال. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
               textAlign: TextAlign.center,
               style: TextStyle(color: q.textMuted, fontSize: 11, height: 1.6)),
           ],
