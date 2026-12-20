@@ -99,10 +99,6 @@ class _TafsirScreenState extends State<TafsirScreen> {
           items: const [
             DropdownMenuItem(value: 'الميسر', child: Text('التفسير الميسر')),
             DropdownMenuItem(value: 'المختصر', child: Text('المختصر في التفسير')),
-            DropdownMenuItem(value: 'السعدي', child: Text('تيسير الكريم الرحمن')),
-            DropdownMenuItem(value: 'ابن كثير', child: Text('تفسير ابن كثير')),
-            DropdownMenuItem(value: 'الطبري', child: Text('جامع البيان للطبري')),
-            DropdownMenuItem(value: 'البغوي', child: Text('معالم التنزيل للبغوي')),
           ],
           onChanged: (value) => setState(() { _source = value ?? 'الميسر'; _blocks = []; }),
         ),
