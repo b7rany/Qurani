@@ -18,7 +18,6 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   bool _quranReady = false;
   bool _hafsReady = false;
   bool _madinahReady = false;
-  bool _tajweedReady = false;
 
   @override
   void initState() {
@@ -30,13 +29,11 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
     final quran = await OfflineContent.hasQuranDatabase();
     final hafs = await OfflineContent.hasRiwayah('حفص عن عاصم');
     final madinah = await MushafPdfStore.existingFile('مصحف المدينة') != null;
-    final tajweed = await MushafPdfStore.existingFile('مصحف التجويد') != null;
     if (!mounted) return;
     setState(() {
       _quranReady = quran;
       _hafsReady = hafs;
       _madinahReady = madinah;
-      _tajweedReady = tajweed;
     });
   }
 
@@ -110,7 +107,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                   Text('نزّل المحتوى مرة واحدة', style: TextStyle(
                     color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
                   SizedBox(height: 6),
-                  Text('بعد اكتمال التنزيل سيعمل القرآن برواية حفص ومصحف المدينة أو مصحف التجويد والتفسيران وأسباب النزول دون اتصال بالإنترنت.',
+                  Text('بعد اكتمال التنزيل سيعمل القرآن برواية حفص ومصحف المدينة ومصحف المدينة والتفسيران وأسباب النزول دون اتصال بالإنترنت.',
                     style: TextStyle(color: Color(0xFFE8D9B8), height: 1.7)),
                 ],
               ),
@@ -162,17 +159,8 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               onPressed: () => _downloadMushaf('مصحف المدينة'),
             ),
             const SizedBox(height: 12),
-            _contentCard(
-              q,
-              icon: Icons.palette_outlined,
-              title: 'مصحف التجويد الملون',
-              description: 'مصحف حفص الملوّن بعلامات أحكام التجويد. ملف المصدر نحو 165 ميغابايت، ويُنزل مرة واحدة للاستخدام دون إنترنت.',
-              ready: _tajweedReady,
-              status: _tajweedReady ? 'تم تنزيل المصحف' : 'لم يتم التنزيل',
-              onPressed: () => _downloadMushaf('مصحف التجويد'),
-            ),
             const SizedBox(height: 18),
-            Text('ينزّل الزر أعلاه القرآن والتفاسير ومصحف المدينة. ويمكن تنزيل مصحف التجويد الملون بشكل مستقل بسبب حجمه الكبير. كتب الحديث مؤجلة حالياً. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
+            Text('ينزّل الزر أعلاه القرآن والتفاسير ومصحف المدينة. كتب الحديث مؤجلة حالياً. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
               textAlign: TextAlign.center,
               style: TextStyle(color: q.textMuted, fontSize: 11, height: 1.6)),
           ],
