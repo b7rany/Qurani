@@ -70,6 +70,15 @@ class OfflineContent {
     }
   }
 
+  static Future<String> loadRiwayahJson(String riwayah) async {
+    final relative = riwayatFiles[riwayah];
+    if (relative == null) throw ArgumentError('رواية غير مدعومة');
+    final name = relative.split('/').last.replaceAll('.json', '');
+    final local = await _file('quran_$name.json');
+    if (await local.exists()) return local.readAsString();
+    return rootBundle.loadString('assets/quran/${relative.split('/').last}');
+  }
+
   static Future<void> _download(
     String url,
     File target, {
