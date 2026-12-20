@@ -14,9 +14,6 @@ typedef DownloadProgress = void Function(int received, int? total);
 class OfflineContent {
   OfflineContent._();
 
-  static const quranDbUrl =
-      'https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db';
-
   static const riwayahRecordCounts = <String, int>{
     'حفص عن عاصم': 6236,
   };
@@ -170,7 +167,18 @@ class OfflineContent {
     final target = await _file('quran.db');
     final temp = await _file('quran.db.new');
     if (await temp.exists()) await temp.delete();
-    await _download(quranDbUrl, temp, onProgress: onProgress);
+    // The tafsir database is bundled into the APK by CI. Copy it locally
+    // on first use so reading and searching never depend on a network URL.
+    final bundled = await rootBundle.load('assets/quran/quran.db');
+    final bytes = bundled.buffer.asUint8List(
+      bundled.offsetInBytes,
+      bundled.lengthInBytes,
+    );
+    final sink = temp.openWrite();
+    sink.add(bytes);
+    await sink.flush();
+    await sink.close();
+    onProgress?.call(bytes.length, bytes.length);
     Database? db;
     try {
       db = await openDatabase(temp.path, readOnly: true);
