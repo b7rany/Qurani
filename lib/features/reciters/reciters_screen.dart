@@ -76,8 +76,8 @@ class _RecitersScreenState extends State<RecitersScreen> {
       final rows = await Mp3QuranApi.recitations(reciter.code);
       if (!mounted) return;
       setState(() {
-        _recitations = rows;
-        _selectedRecitation = rows.isEmpty ? null : rows.first.code;
+        _recitations = rows.where((r) => r.riwayah.contains('حفص')).toList();
+        _selectedRecitation = _recitations.isEmpty ? null : _recitations.first.code;
         _loadingRecitations = false;
       });
     } catch (e) {
@@ -187,24 +187,11 @@ class _RecitersScreenState extends State<RecitersScreen> {
       else if (_recitations.isEmpty)
         Text('لا توجد تلاوات متاحة لهذا القارئ.', style: TextStyle(color: q.textMuted))
       else ...[
-        DropdownButtonFormField<String>(
-          key: ValueKey(_selectedRecitation),
-          initialValue: _selectedRecitation,
-          isExpanded: true,
-          decoration: const InputDecoration(labelText: 'الرواية / نمط التلاوة'),
-          items: _recitations.map((r) => DropdownMenuItem(
-            value: r.code,
-            child: Text('${r.riwayah.isEmpty ? 'رواية غير محددة' : r.riwayah} — ${r.style}'),
-          )).toList(),
-          onChanged: (v) async {
-            await _player.stop();
-            if (!mounted) return;
-            setState(() {
-              _selectedRecitation = v;
-              _hasLoadedAudio = false;
-              _nowPlaying = null;
-            });
-          },
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.verified_rounded, color: q.accent),
+          title: Text('حفص عن عاصم', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800)),
+          subtitle: Text(_recitations.first.riwayah, style: TextStyle(color: q.textMuted)),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<int>(
