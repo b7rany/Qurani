@@ -131,11 +131,10 @@ class _SettingsBody extends StatelessWidget {
         _Section(
           title: 'القراءة',
           children: [
-            _DropdownTile(
-              title: 'الرواية',
-              value: s.riwayah,
-              options: [for (final r in riwayatOptions) r.$1],
-              onChanged: s.setRiwayah,
+            ListTile(
+              leading: Icon(Icons.verified_rounded, color: q.accent),
+              title: Text('القراءة المعتمدة', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              subtitle: Text('حفص عن عاصم', style: TextStyle(color: q.textMuted)),
             ),
             _DropdownTile(
               title: 'طبعة المصحف',
@@ -160,7 +159,7 @@ class _SettingsBody extends StatelessWidget {
             ListTile(
               leading: Icon(Icons.headphones_rounded, color: q.accent),
               title: Text('القراء والتلاوات', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
-              subtitle: Text('استعرض القراء واختر الرواية والسورة للاستماع', style: TextStyle(color: q.textMuted, fontSize: 12)),
+              subtitle: Text('استعرض القراء واختر السورة للاستماع', style: TextStyle(color: q.textMuted, fontSize: 12)),
               trailing: Icon(Icons.chevron_left_rounded, color: q.textMuted),
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecitersScreen())),
             ),
