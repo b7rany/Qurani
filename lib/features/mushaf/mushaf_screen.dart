@@ -26,7 +26,7 @@ class MushafScreen extends StatelessWidget {
               Expanded(child: Column(children: [
                 Text('المصحف الشريف', maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: q.textStrong, fontSize: 21, fontWeight: FontWeight.w900)),
-                Text('مصحف المدينة النبوية', maxLines: 1, overflow: TextOverflow.ellipsis,
+                Text(s.edition, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: q.textMuted, fontSize: 11)),
               ])),
               IconButton(onPressed: onOpenSettings, icon: const Icon(Icons.tune_rounded)),
@@ -72,12 +72,12 @@ class MushafScreen extends StatelessWidget {
               ]),
             ))),
           SliverPadding(padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'مصحف المدينة', subtitle: 'الطبعة المعتمدة للقراءة'))),
+            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'شكل المصحف', subtitle: 'اختر بين مصحف المدينة ومصحف التجويد'))),
           SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 18),
             sliver: SliverList(delegate: SliverChildBuilderDelegate((context, index) {
               final edition = editionOptions[index];
               final selected = s.edition == edition;
-              const icons = [Icons.auto_stories_rounded, Icons.menu_book_rounded, Icons.text_fields_rounded, Icons.palette_outlined];
+              const icons = [Icons.auto_stories_rounded, Icons.palette_outlined];
               return Padding(padding: const EdgeInsets.only(bottom: 9), child: Material(
                 color: q.surface, borderRadius: BorderRadius.circular(17),
                 child: InkWell(
