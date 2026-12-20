@@ -49,7 +49,7 @@ class MushafScreen extends StatelessWidget {
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('مصحفك بين يديك', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
                   SizedBox(height: 7),
-                  Text('اقرأ القرآن برواية حفص عن عاصم، مع صفحات مصحف المدينة.', style: TextStyle(color: Color(0xFFE8D9B8), height: 1.6, fontSize: 12)),
+                  Text('اقرأ القرآن المعتمد على حفص عن عاصم، مع صفحات مصحف المدينة.', style: TextStyle(color: Color(0xFFE8D9B8), height: 1.6, fontSize: 12)),
                   SizedBox(height: 8),
                   Text('حفص عن عاصم', style: TextStyle(color: Color(0xFFC8DDCF), fontSize: 10)),
                 ])),
