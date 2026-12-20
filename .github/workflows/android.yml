@@ -36,6 +36,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download and inspect Madinah Mushaf Hafs source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/mushaf-source
+          archive="build/mushaf-source/1441-AI-hafs.zip"
+          curl --fail --location --retry 3 --silent --show-error \
+            "https://archive.org/download/MushafMadinaHafsGreen1441/1441-AI-hafs.zip" \
+            -o "$archive"
+          test -s "$archive"
+          file "$archive"
+          sha256sum "$archive" | tee build/mushaf-source/SHA256.txt
+          unzip -t "$archive"
+          unzip -Z1 "$archive" | tee build/mushaf-source/ARCHIVE_CONTENTS.txt
+          echo "Archive bytes: $(stat -c%s "$archive")"
+          echo "Entries: $(unzip -Z1 "$archive" | wc -l)"
+          echo "AI files: $(unzip -Z1 "$archive" | grep -Eic '\\.ai$' || true)"
+          echo "PDF files: $(unzip -Z1 "$archive" | grep -Eic '\\.pdf$' || true)"
+          echo "Image files: $(unzip -Z1 "$archive" | grep -Eic '\\.(png|jpe?g|tif{1,2})$' || true)"
       - name: Download and verify Hafs Quran data for APK assets
         shell: bash
         run: |
@@ -100,4 +119,12 @@ jobs:
         with:
           name: Qurani-apk
           path: Qurani.apk
+          if-no-files-found: error
+      - name: Upload Mushaf source inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mushaf-source-inspection
+          path: |
+            build/mushaf-source/ARCHIVE_CONTENTS.txt
+            build/mushaf-source/SHA256.txt
           if-no-files-found: error
