@@ -107,7 +107,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                   Text('نزّل المحتوى مرة واحدة', style: TextStyle(
                     color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
                   SizedBox(height: 6),
-                  Text('بعد اكتمال التنزيل سيعمل القرآن برواية حفص ومصحف المدينة ومصحف المدينة والتفسيران وأسباب النزول دون اتصال بالإنترنت.',
+                  Text('بعد اكتمال التنزيل سيعمل القرآن برواية حفص ومصحف المدينة والتفسيران وأسباب النزول دون اتصال بالإنترنت.',
                     style: TextStyle(color: Color(0xFFE8D9B8), height: 1.7)),
                 ],
               ),
