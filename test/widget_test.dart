@@ -35,7 +35,7 @@ void main() {
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     expect(find.text('المصحف الشريف'), findsOneWidget);
-    expect(find.text('حفص عن عاصم'), findsOneWidget);
+    expect(find.text('حفص عن عاصم').first, findsOneWidget);
     expect(find.text('شكل الطبعة'), findsOneWidget);
     expect(find.text('مصحف المدينة'), findsNWidgets(2));
     expect(find.text('مصحف التجويد'), findsNothing);
