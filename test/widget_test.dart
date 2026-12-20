@@ -37,7 +37,7 @@ void main() {
     expect(find.text('المصحف الشريف'), findsOneWidget);
     expect(find.text('حفص عن عاصم'), findsOneWidget);
     expect(find.text('شكل الطبعة'), findsOneWidget);
-    expect(find.text('مصحف المدينة'), findsOneWidget);
+    expect(find.text('مصحف المدينة'), findsNWidgets(2));
     expect(find.text('مصحف التجويد'), findsOneWidget);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
