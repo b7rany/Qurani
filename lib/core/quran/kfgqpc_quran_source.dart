@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
-
 import 'quran_source.dart';
 import '../content/offline_content.dart';
 
