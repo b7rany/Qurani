@@ -64,7 +64,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   };
 
   Future<void> _downloadCompleteLibrary() => _run('تنزيل مكتبة القرآن', () async {
-    setState(() => _status = 'تنزيل رواية حفص عن عاصم');
+    setState(() => _status = 'تنزيل القرآن الكريم — حفص عن عاصم');
     await OfflineContent.downloadRiwayah('حفص عن عاصم', onProgress: _onProgress);
     setState(() => _status = 'تنزيل القرآن والتفسير الميسر والمختصر وأسباب النزول');
     await OfflineContent.downloadQuranLibrary(onProgress: _onProgress);
@@ -132,10 +132,10 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               q,
               icon: Icons.menu_book_rounded,
               title: 'رواية حفص عن عاصم',
-              description: 'النص القرآني الكامل برواية حفص، مع التحقق من عدد الآيات وبيانات الصفحات والسطور.',
+              description: 'النص القرآني الكامل المعتمد على حفص عن عاصم، مع التحقق من عدد الآيات وبيانات الصفحات والسطور.',
               ready: _hafsReady,
               status: _hafsReady ? 'تم التنزيل والتحقق' : 'لم يتم التنزيل',
-              onPressed: () => _run('تنزيل رواية حفص عن عاصم',
+              onPressed: () => _run('تنزيل القرآن — حفص عن عاصم',
                   () => OfflineContent.downloadRiwayah('حفص عن عاصم', onProgress: _onProgress)),
             ),
             const SizedBox(height: 12),
