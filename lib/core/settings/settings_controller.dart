@@ -20,7 +20,7 @@ class SettingsController extends ChangeNotifier {
     double fontScale = 1.0,
     double lineHeight = 1.8,
     String riwayah = 'حفص عن عاصم',
-    String edition = 'مصحف المدينة النبوية',
+    String edition = 'مصحف المدينة',
     bool pageMode = false,
     bool fridayKahfReminderEnabled = false,
   }) : _themeChoice = themeChoice,
