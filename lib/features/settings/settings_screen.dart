@@ -166,7 +166,7 @@ class _SettingsBody extends StatelessWidget {
             ListTile(
               leading: Icon(Icons.cloud_download_rounded, color: q.accent),
               title: Text('المكتبة دون إنترنت', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
-              subtitle: Text('تنزيل حفص ومصحف المدينة والتفاسير وأسباب النزول', style: TextStyle(color: q.textMuted, fontSize: 12)),
+              subtitle: Text('تنزيل حفص ومصحف المدينة أو التجويد والتفاسير وأسباب النزول', style: TextStyle(color: q.textMuted, fontSize: 12)),
               trailing: Icon(Icons.chevron_left_rounded, color: q.textMuted),
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen())),
             ),
