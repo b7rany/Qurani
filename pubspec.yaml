@@ -29,36 +29,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/quran/hafsData_v18.json
-    - assets/quran/warshData_v10.json
-    - assets/quran/QaloonData_v10.json
-    - assets/quran/ShoubaData08.json
-    - assets/quran/DooriData_v09.json
-    - assets/quran/SoosiData09.json
-    - assets/quran/BazziData_v07.json
-    - assets/quran/QumbulData_v07.json
 
   fonts:
     - family: QuranHafs
       fonts:
         - asset: assets/fonts/hafs.18.ttf
-    - family: QuranWarsh
-      fonts:
-        - asset: assets/fonts/warsh.10.ttf
-    - family: QuranQaloon
-      fonts:
-        - asset: assets/fonts/qaloon.10.ttf
-    - family: QuranShouba
-      fonts:
-        - asset: assets/fonts/shouba.8.ttf
-    - family: QuranDoori
-      fonts:
-        - asset: assets/fonts/doori.9.ttf
-    - family: QuranSoosi
-      fonts:
-        - asset: assets/fonts/soosi.9.ttf
-    - family: QuranBazzi
-      fonts:
-        - asset: assets/fonts/bazzi.7.ttf
-    - family: QuranQumbul
-      fonts:
-        - asset: assets/fonts/qumbul.7.ttf
