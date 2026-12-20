@@ -75,6 +75,18 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
     }
   });
 
+  Future<void> _downloadCompleteLibrary() => _run('تنزيل المكتبة الكاملة', () async {
+    for (var index = 0; index < riwayatOptions.length; index++) {
+      final item = riwayatOptions[index];
+      setState(() => _status = 'تنزيل الرواية ${item.$1} (${index + 1}/${riwayatOptions.length})');
+      await OfflineContent.downloadRiwayah(item.$1, onProgress: _onProgress);
+    }
+    setState(() => _status = 'تنزيل القرآن والتفاسير وأسباب النزول');
+    await OfflineContent.downloadQuranLibrary(onProgress: _onProgress);
+    setState(() => _status = 'تنزيل صحيح البخاري وصحيح مسلم');
+    await OfflineContent.downloadHadithLibrary(onProgress: _onProgress);
+  });
+
   Future<void> _downloadQuran() => _run('تنزيل القرآن والتفاسير وأسباب النزول',
       () => OfflineContent.downloadQuranLibrary(onProgress: _onProgress));
 
@@ -117,6 +129,19 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
             ),
             const SizedBox(height: 16),
             _statusCard(q),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _busy ? null : _downloadCompleteLibrary,
+                icon: const Icon(Icons.download_for_offline_rounded),
+                label: const Text('تنزيل المكتبة كاملة دفعة واحدة'),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+              ),
+            ),
             const SizedBox(height: 14),
             _contentCard(
               q,
@@ -148,7 +173,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               onPressed: _downloadHadith,
             ),
             const SizedBox(height: 18),
-            Text('يمكن تنزيل كل قسم على حدة. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
+            Text('يمكن تنزيل المكتبة كاملة بالزر أعلاه أو تنزيل كل قسم على حدة. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
               textAlign: TextAlign.center,
               style: TextStyle(color: q.textMuted, fontSize: 11, height: 1.6)),
           ],
