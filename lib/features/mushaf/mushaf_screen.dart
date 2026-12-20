@@ -72,7 +72,7 @@ class MushafScreen extends StatelessWidget {
               ]),
             ))),
           SliverPadding(padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'شكل المصحف', subtitle: 'اختر بين مصحف المدينة ومصحف التجويد'))),
+            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'شكل الطبعة', subtitle: 'اختر بين مصحف المدينة ومصحف التجويد'))),
           SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 18),
             sliver: SliverList(delegate: SliverChildBuilderDelegate((context, index) {
               final edition = editionOptions[index];
