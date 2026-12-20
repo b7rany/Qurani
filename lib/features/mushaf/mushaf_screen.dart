@@ -26,7 +26,7 @@ class MushafScreen extends StatelessWidget {
               Expanded(child: Column(children: [
                 Text('المصحف الشريف', maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: q.textStrong, fontSize: 21, fontWeight: FontWeight.w900)),
-                Text('اختر الرواية والطبعة المناسبة', maxLines: 1, overflow: TextOverflow.ellipsis,
+                Text('مصحف المدينة النبوية', maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: q.textMuted, fontSize: 11)),
               ])),
               IconButton(onPressed: onOpenSettings, icon: const Icon(Icons.tune_rounded)),
@@ -49,27 +49,30 @@ class MushafScreen extends StatelessWidget {
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('مصحفك بين يديك', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
                   SizedBox(height: 7),
-                  Text('اختر الرواية والطبعة، وسيبقى اختيارك محفوظاً.', style: TextStyle(color: Color(0xFFE8D9B8), height: 1.6, fontSize: 12)),
+                  Text('اقرأ القرآن برواية حفص عن عاصم، مع صفحات مصحف المدينة.', style: TextStyle(color: Color(0xFFE8D9B8), height: 1.6, fontSize: 12)),
                   SizedBox(height: 8),
-                  Text('حفص عن عاصم هو الاختيار الافتراضي', style: TextStyle(color: Color(0xFFC8DDCF), fontSize: 10)),
+                  Text('حفص عن عاصم', style: TextStyle(color: Color(0xFFC8DDCF), fontSize: 10)),
                 ])),
               ]),
             ))),
-          SliverPadding(padding: const EdgeInsets.fromLTRB(18, 24, 18, 10),
-            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'الرواية المعتمدة', subtitle: 'حفص عن عاصم — رواية القراءة الأساسية'))),
-          SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 18),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 2.45),
-              delegate: SliverChildBuilderDelegate((context, index) {
-                final item = riwayatOptions[index];
-                return _ChoiceTile(title: item.$1,
-                  subtitle: 'الرواية المعتمدة',
-                  selected: s.riwayah == item.$1, onTap: () => s.setRiwayah(item.$1));
-              }, childCount: 1),
-            )),
-          SliverPadding(padding: const EdgeInsets.fromLTRB(18, 24, 18, 10),
-            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'شكل الطبعة', subtitle: 'الطبعة مستقلة عن الرواية'))),
+          SliverPadding(padding: const EdgeInsets.fromLTRB(18, 20, 18, 8),
+            sliver: SliverToBoxAdapter(child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              decoration: BoxDecoration(color: q.surface, borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: q.border)),
+              child: Row(children: [
+                Icon(Icons.verified_rounded, color: scheme.primary),
+                const SizedBox(width: 10),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('القراءة المعتمدة', style: TextStyle(color: q.textMuted, fontSize: 11)),
+                  const SizedBox(height: 3),
+                  Text('حفص عن عاصم', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w900)),
+                ])),
+                Icon(Icons.lock_rounded, color: q.textMuted, size: 18),
+              ]),
+            ))),
+          SliverPadding(padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
+            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'مصحف المدينة', subtitle: 'الطبعة المعتمدة للقراءة'))),
           SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 18),
             sliver: SliverList(delegate: SliverChildBuilderDelegate((context, index) {
               final edition = editionOptions[index];
@@ -116,7 +119,7 @@ class MushafScreen extends StatelessWidget {
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => const ContentLibraryScreen())),
                 icon: const Icon(Icons.cloud_download_outlined),
-                label: const Text('تنزيل الروايات والتفاسير والحديث'),
+                label: const Text('تنزيل القرآن والتفاسير'),
               )),
               const SizedBox(height: 7),
               Text('نزّل المكتبة مرة واحدة، ثم اقرأ واستمع وابحث دون اتصال بالإنترنت.',
@@ -142,58 +145,5 @@ class _SectionHeading extends StatelessWidget {
       ])),
       Container(width: 32, height: 3, decoration: BoxDecoration(color: q.gold, borderRadius: BorderRadius.circular(5))),
     ]);
-  }
-}
-
-class _ChoiceTile extends StatelessWidget {
-  const _ChoiceTile({required this.title, required this.subtitle, required this.selected, required this.onTap});
-  final String title, subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final q = context.q;
-    final scheme = Theme.of(context).colorScheme;
-    return Material(color: selected ? q.tintA : q.surface, borderRadius: BorderRadius.circular(14),
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(14),
-        child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: selected ? scheme.primary : q.border)),
-          child: Row(children: [
-            Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-              color: selected ? scheme.primary : q.textMuted, size: 19),
-            const SizedBox(width: 7),
-            Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: q.textStrong, fontSize: 11, fontWeight: FontWeight.w800)),
-                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: q.textMuted, fontSize: 9)),
-              ])),
-          ]),
-        ),
-      ));
-  }
-}
-
-class _ModeButton extends StatelessWidget {
-  const _ModeButton({required this.title, required this.icon, required this.selected, required this.onTap});
-  final String title;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final q = context.q;
-    final scheme = Theme.of(context).colorScheme;
-    return InkWell(borderRadius: BorderRadius.circular(12), onTap: onTap,
-      child: Container(padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 5),
-        decoration: BoxDecoration(color: selected ? q.surface : Colors.transparent, borderRadius: BorderRadius.circular(12)),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, size: 18, color: selected ? scheme.primary : q.textMuted),
-          const SizedBox(width: 6),
-          Flexible(child: Text(title, maxLines: 1,
-            style: TextStyle(color: selected ? q.textStrong : q.textMuted, fontSize: 11, fontWeight: FontWeight.w800))),
-        ])));
   }
 }
