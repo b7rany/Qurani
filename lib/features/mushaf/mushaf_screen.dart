@@ -72,12 +72,12 @@ class MushafScreen extends StatelessWidget {
               ]),
             ))),
           SliverPadding(padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'شكل الطبعة', subtitle: 'اختر بين مصحف المدينة ومصحف التجويد'))),
+            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'شكل الطبعة', subtitle: 'الطبعة المعتمدة: مصحف المدينة'))),
           SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 18),
             sliver: SliverList(delegate: SliverChildBuilderDelegate((context, index) {
               final edition = editionOptions[index];
               final selected = s.edition == edition;
-              const icons = [Icons.auto_stories_rounded, Icons.palette_outlined];
+              const icons = [Icons.auto_stories_rounded];
               return Padding(padding: const EdgeInsets.only(bottom: 9), child: Material(
                 color: q.surface, borderRadius: BorderRadius.circular(17),
                 child: InkWell(
