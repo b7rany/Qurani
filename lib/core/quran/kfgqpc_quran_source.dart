@@ -15,8 +15,8 @@ class KfgqpcQuranSource extends QuranSource {
     final relative = OfflineContent.riwayatFiles[riwayah];
     if (relative == null) throw const QuranSourceUnavailable();
     final fileName = relative.split('/').last;
-    final assetPath = 'assets/quran/$fileName';
-    final decoded = await _cache.putIfAbsent(assetPath, () async {
+    final cacheKey = riwayah;
+    final decodedFuture = _cache.putIfAbsent(cacheKey, () async {
       final content = await OfflineContent.loadRiwayahJson(riwayah);
       final value = jsonDecode(content);
       final expectedCount = OfflineContent.riwayahRecordCounts[riwayah];
@@ -25,6 +25,13 @@ class KfgqpcQuranSource extends QuranSource {
       }
       return value;
     });
+    late final List<dynamic> decoded;
+    try {
+      decoded = await decodedFuture;
+    } catch (_) {
+      _cache.remove(cacheKey);
+      rethrow;
+    }
 
     final result = <AyahRecord>[];
     for (final value in decoded) {
