@@ -94,7 +94,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           Expanded(
             child: settings.pageMode
                 ? MushafPdfPageView(
-                    riwayah: settings.riwayah,
+                    edition: settings.edition,
                     page: _page,
                     onPageChanged: (page) {
                       if (mounted && page != _page) setState(() => _page = page);
