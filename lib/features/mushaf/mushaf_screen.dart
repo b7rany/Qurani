@@ -49,7 +49,7 @@ class MushafScreen extends StatelessWidget {
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('مصحفك بين يديك', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
                   SizedBox(height: 7),
-                  Text('اقرأ القرآن المعتمد على حفص عن عاصم، مع صفحات مصحف المدينة.', style: TextStyle(color: Color(0xFFE8D9B8), height: 1.6, fontSize: 12)),
+                  Text('اقرأ القرآن المعتمد على حفص عن عاصم، مع صفحات الطبعة التي تختارها.', style: TextStyle(color: Color(0xFFE8D9B8), height: 1.6, fontSize: 12)),
                   SizedBox(height: 8),
                   Text('حفص عن عاصم', style: TextStyle(color: Color(0xFFC8DDCF), fontSize: 10)),
                 ])),
@@ -145,5 +145,56 @@ class _SectionHeading extends StatelessWidget {
       ])),
       Container(width: 32, height: 3, decoration: BoxDecoration(color: q.gold, borderRadius: BorderRadius.circular(5))),
     ]);
+  }
+}
+
+class _ModeButton extends StatelessWidget {
+  const _ModeButton({
+    required this.title,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String title;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final q = context.q;
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? q.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: selected ? Border.all(color: scheme.primary.withValues(alpha: 0.35)) : null,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 17, color: selected ? scheme.primary : q.textMuted),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected ? q.textStrong : q.textMuted,
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
