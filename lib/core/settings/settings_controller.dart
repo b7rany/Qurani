@@ -10,7 +10,8 @@ const riwayatOptions = <(String, String)>[
 ];
 
 const editionOptions = <String>[
-  'مصحف المدينة النبوية',
+  'مصحف المدينة',
+  'مصحف التجويد',
 ];
 
 class SettingsController extends ChangeNotifier {
