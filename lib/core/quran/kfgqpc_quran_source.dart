@@ -19,7 +19,7 @@ class KfgqpcQuranSource extends QuranSource {
     final fileName = relative.split('/').last;
     final assetPath = 'assets/quran/$fileName';
     final decoded = await _cache.putIfAbsent(assetPath, () async {
-      final content = await rootBundle.loadString(assetPath);
+      final content = await OfflineContent.loadRiwayahJson(riwayah);
       final value = jsonDecode(content);
       final expectedCount = OfflineContent.riwayahRecordCounts[riwayah];
       if (value is! List || expectedCount == null || value.length != expectedCount) {
