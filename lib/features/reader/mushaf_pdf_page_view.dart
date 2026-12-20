@@ -7,12 +7,12 @@ import '../../core/quran/mushaf_pdf_store.dart';
 class MushafPdfPageView extends StatefulWidget {
   const MushafPdfPageView({
     super.key,
-    required this.riwayah,
+    required this.edition,
     required this.page,
     required this.onPageChanged,
   });
 
-  final String riwayah;
+  final String edition;
   final int page;
   final ValueChanged<int> onPageChanged;
 
@@ -35,7 +35,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
   @override
   void didUpdateWidget(covariant MushafPdfPageView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.riwayah != widget.riwayah) {
+    if (oldWidget.edition != widget.edition) {
       _controller?.dispose();
       _controller = null;
       _error = null;
@@ -46,7 +46,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
   }
 
   Future<void> _checkLocalFile() async {
-    final file = await MushafPdfStore.existingFile(widget.riwayah);
+    final file = await MushafPdfStore.existingFile(widget.edition);
     if (!mounted || file == null) return;
     setState(() {
       _controller = PdfControllerPinch(
@@ -57,7 +57,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
   }
 
   Future<void> _download() async {
-    if (_busy || !MushafPdfStore.supports(widget.riwayah)) return;
+    if (_busy || !MushafPdfStore.supports(widget.edition)) return;
     setState(() {
       _busy = true;
       _progress = null;
@@ -65,7 +65,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
     });
     try {
       final file = await MushafPdfStore.download(
-        widget.riwayah,
+        widget.edition,
         onProgress: (received, total) {
           if (!mounted) return;
           setState(() {
@@ -102,13 +102,13 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
   @override
   Widget build(BuildContext context) {
     final q = context.q;
-    if (!MushafPdfStore.supports(widget.riwayah)) {
+    if (!MushafPdfStore.supports(widget.edition)) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'ملف صفحات هذه الرواية غير متوفر في مصدر المصاحف المرسل.\n'
-            'الرواية متاحة كاملة في وضع نص الآيات.',
+            'صفحات هذه الطبعة غير متاحة حالياً.\n'
+            'نص القرآن متاح في وضع نص الآيات.',
             textAlign: TextAlign.center,
             style: TextStyle(color: q.textStrong, height: 1.8),
           ),
@@ -145,7 +145,7 @@ class _MushafPdfPageViewState extends State<MushafPdfPageView> {
             const SizedBox(height: 8),
             Text(
               'نزّل ملف المصحف مرة واحدة. بعد اكتمال التنزيل ستعمل الصفحات دون إنترنت. '
-              'حجم الملف كبير وقد يستغرق التنزيل بعض الوقت.',
+              'حجم الملف كبير وقد يصل إلى نحو 165 ميغابايت، وقد يستغرق التنزيل بعض الوقت.',
               textAlign: TextAlign.center,
               style: TextStyle(color: q.textMuted, height: 1.7),
             ),
