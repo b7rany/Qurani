@@ -7,13 +7,6 @@ enum QuraniThemeChoice { green, coffee }
 
 const riwayatOptions = <(String, String)>[
   ('حفص عن عاصم', 'hafs'),
-  ('ورش عن نافع', 'warsh'),
-  ('قالون عن نافع', 'qaloon'),
-  ('شعبة عن عاصم', 'shouba'),
-  ('الدوري عن أبي عمرو', 'doori'),
-  ('السوسي عن أبي عمرو', 'soosi'),
-  ('البزي عن ابن كثير', 'bazzi'),
-  ('قنبل عن ابن كثير', 'qumbul'),
 ];
 
 const editionOptions = <String>[
