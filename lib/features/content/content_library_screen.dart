@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/content/offline_content.dart';
+import '../../core/quran/mushaf_pdf_store.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -16,8 +17,8 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   String _status = 'المحتوى غير منزّل بعد';
   double? _progress;
   bool _quranReady = false;
-  bool _hadithReady = false;
-  int _riwayatReady = 0;
+  bool _hafsReady = false;
+  bool _mushafReady = false;
 
   @override
   void initState() {
@@ -27,16 +28,13 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
 
   Future<void> _refresh() async {
     final quran = await OfflineContent.hasQuranDatabase();
-    final hadith = await OfflineContent.hasHadithDatabase();
-    var riwayat = 0;
-    for (final item in riwayatOptions) {
-      if (await OfflineContent.hasRiwayah(item.$1)) riwayat++;
-    }
+    final hafs = await OfflineContent.hasRiwayah('حفص عن عاصم');
+    final mushaf = await MushafPdfStore.existingFile('حفص عن عاصم') != null;
     if (!mounted) return;
     setState(() {
       _quranReady = quran;
-      _hadithReady = hadith;
-      _riwayatReady = riwayat;
+      _hafsReady = hafs;
+      _mushafReady = mushaf;
     });
   }
 
@@ -66,32 +64,20 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
         : (received / total).clamp(0.0, 1.0));
   };
 
-  Future<void> _downloadAllRiwayat() => _run('تنزيل الروايات', () async {
-    var completed = 0;
-    for (final item in riwayatOptions) {
-      setState(() => _status = 'تنزيل ${item.$1} (${completed + 1}/${riwayatOptions.length})');
-      await OfflineContent.downloadRiwayah(item.$1, onProgress: _onProgress);
-      completed++;
-    }
-  });
-
-  Future<void> _downloadCompleteLibrary() => _run('تنزيل المكتبة الكاملة', () async {
-    for (var index = 0; index < riwayatOptions.length; index++) {
-      final item = riwayatOptions[index];
-      setState(() => _status = 'تنزيل الرواية ${item.$1} (${index + 1}/${riwayatOptions.length})');
-      await OfflineContent.downloadRiwayah(item.$1, onProgress: _onProgress);
-    }
-    setState(() => _status = 'تنزيل القرآن والتفاسير وأسباب النزول');
+  Future<void> _downloadCompleteLibrary() => _run('تنزيل مكتبة القرآن', () async {
+    setState(() => _status = 'تنزيل رواية حفص عن عاصم');
+    await OfflineContent.downloadRiwayah('حفص عن عاصم', onProgress: _onProgress);
+    setState(() => _status = 'تنزيل القرآن والتفسير الميسر والمختصر وأسباب النزول');
     await OfflineContent.downloadQuranLibrary(onProgress: _onProgress);
-    setState(() => _status = 'تنزيل صحيح البخاري وصحيح مسلم');
-    await OfflineContent.downloadHadithLibrary(onProgress: _onProgress);
+    setState(() => _status = 'تنزيل صفحات مصحف المدينة النبوية');
+    await MushafPdfStore.download('حفص عن عاصم', onProgress: _onProgress);
   });
 
   Future<void> _downloadQuran() => _run('تنزيل القرآن والتفاسير وأسباب النزول',
       () => OfflineContent.downloadQuranLibrary(onProgress: _onProgress));
 
-  Future<void> _downloadHadith() => _run('تنزيل الصحيحين',
-      () => OfflineContent.downloadHadithLibrary(onProgress: _onProgress));
+  Future<void> _downloadMushaf() => _run('تنزيل صفحات مصحف المدينة',
+      () => MushafPdfStore.download('حفص عن عاصم', onProgress: _onProgress).then((_) {}));
 
   @override
   Widget build(BuildContext context) {
@@ -122,7 +108,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                   Text('نزّل المحتوى مرة واحدة', style: TextStyle(
                     color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20)),
                   SizedBox(height: 6),
-                  Text('بعد اكتمال التنزيل ستعمل الروايات والتفاسير وأسباب النزول والصحيحان دون اتصال بالإنترنت.',
+                  Text('بعد اكتمال التنزيل سيعمل القرآن برواية حفص ومصحف المدينة والتفسيران وأسباب النزول دون اتصال بالإنترنت.',
                     style: TextStyle(color: Color(0xFFE8D9B8), height: 1.7)),
                 ],
               ),
@@ -135,7 +121,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               child: FilledButton.icon(
                 onPressed: _busy ? null : _downloadCompleteLibrary,
                 icon: const Icon(Icons.download_for_offline_rounded),
-                label: const Text('تنزيل المكتبة كاملة دفعة واحدة'),
+                label: const Text('تنزيل مكتبة القرآن كاملة دفعة واحدة'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -146,18 +132,19 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
             _contentCard(
               q,
               icon: Icons.menu_book_rounded,
-              title: 'الروايات القرآنية الثماني',
-              description: 'حفص، ورش، قالون، شعبة، الدوري، السوسي، البزي، قنبل. ملفات مستقلة من بيانات مجمع الملك فهد. الحجم التقريبي 22 MB.',
-              ready: _riwayatReady == riwayatOptions.length,
-              status: '$_riwayatReady من ${riwayatOptions.length} روايات',
-              onPressed: _downloadAllRiwayat,
+              title: 'رواية حفص عن عاصم',
+              description: 'النص القرآني الكامل برواية حفص، مع التحقق من عدد الآيات وبيانات الصفحات والسطور.',
+              ready: _hafsReady,
+              status: _hafsReady ? 'تم التنزيل والتحقق' : 'لم يتم التنزيل',
+              onPressed: () => _run('تنزيل رواية حفص عن عاصم',
+                  () => OfflineContent.downloadRiwayah('حفص عن عاصم', onProgress: _onProgress)),
             ),
             const SizedBox(height: 12),
             _contentCard(
               q,
               icon: Icons.auto_stories_rounded,
               title: 'القرآن والتفاسير وأسباب النزول',
-              description: 'قاعدة محلية تشمل التفسير الميسر، المختصر، السعدي، ابن كثير، الطبري، البغوي، و201 موضعاً من أسباب النزول. الحجم التقريبي 234 MB.',
+              description: 'قاعدة محلية تشمل التفسير الميسر، والتفسير المختصر، وأسباب النزول الموثقة.',
               ready: _quranReady,
               status: _quranReady ? 'تم التنزيل والتحقق' : 'لم يتم التنزيل',
               onPressed: _downloadQuran,
@@ -165,15 +152,15 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
             const SizedBox(height: 12),
             _contentCard(
               q,
-              icon: Icons.library_books_rounded,
-              title: 'صحيح البخاري وصحيح مسلم',
-              description: 'صحيح البخاري (7,481 حديثاً) وصحيح مسلم (7,733 حديثاً) بحسب مجموعة البيانات المقابَلة، مع فهرسة الكتب والأبواب والنص العربي والبحث. الحجم التقريبي 225 MB.',
-              ready: _hadithReady,
-              status: _hadithReady ? 'تم التنزيل والتحقق' : 'لم يتم التنزيل',
-              onPressed: _downloadHadith,
+              icon: Icons.picture_as_pdf_rounded,
+              title: 'مصحف المدينة النبوية — 604 صفحات',
+              description: 'صفحات المصحف الأصلية برواية حفص، مع التكبير والتنقل بين الصفحات دون إنترنت بعد التنزيل.',
+              ready: _mushafReady,
+              status: _mushafReady ? 'تم تنزيل المصحف' : 'لم يتم التنزيل',
+              onPressed: _downloadMushaf,
             ),
             const SizedBox(height: 18),
-            Text('يمكن تنزيل المكتبة كاملة بالزر أعلاه أو تنزيل كل قسم على حدة. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
+            Text('يمكن تنزيل المكتبة كاملة بالزر أعلاه أو تنزيل حفص والتفاسير ومصحف المدينة كل قسم على حدة. كتب الحديث مؤجلة حالياً. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
               textAlign: TextAlign.center,
               style: TextStyle(color: q.textMuted, fontSize: 11, height: 1.6)),
           ],
