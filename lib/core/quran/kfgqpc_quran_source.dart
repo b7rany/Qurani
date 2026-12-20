@@ -14,7 +14,6 @@ class KfgqpcQuranSource extends QuranSource {
   }) async {
     final relative = OfflineContent.riwayatFiles[riwayah];
     if (relative == null) throw const QuranSourceUnavailable();
-    final fileName = relative.split('/').last;
     final cacheKey = riwayah;
     final decodedFuture = _cache.putIfAbsent(cacheKey, () async {
       final content = await OfflineContent.loadRiwayahJson(riwayah);
