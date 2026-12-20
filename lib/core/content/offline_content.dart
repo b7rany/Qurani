@@ -19,24 +19,10 @@ class OfflineContent {
 
   static const riwayahRecordCounts = <String, int>{
     'حفص عن عاصم': 6236,
-    'ورش عن نافع': 6214,
-    'قالون عن نافع': 6214,
-    'شعبة عن عاصم': 6236,
-    'الدوري عن أبي عمرو': 6217,
-    'السوسي عن أبي عمرو': 6217,
-    'البزي عن ابن كثير': 6220,
-    'قنبل عن ابن كثير': 6220,
   };
 
   static const riwayatFiles = <String, String>{
     'حفص عن عاصم': 'hafs/data/hafsData_v18.json',
-    'ورش عن نافع': 'warsh/data/warshData_v10.json',
-    'قالون عن نافع': 'qaloon/data/QaloonData_v10.json',
-    'شعبة عن عاصم': 'shouba/data/ShoubaData08.json',
-    'الدوري عن أبي عمرو': 'doori/data/DooriData_v09.json',
-    'السوسي عن أبي عمرو': 'soosi/data/SoosiData09.json',
-    'البزي عن ابن كثير': 'bazzi/data/BazziData_v07.json',
-    'قنبل عن ابن كثير': 'qumbul/data/QumbulData_v07.json',
   };
 
   static const _quranBase =
