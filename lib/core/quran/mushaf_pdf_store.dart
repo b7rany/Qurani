@@ -7,33 +7,21 @@ class MushafPdfStore {
   MushafPdfStore._();
 
   static const _files = <String, String>{
-    'حفص عن عاصم': 'hafs_madinah_1440.pdf',
-    'ورش عن نافع': 'warsh_madinah.pdf',
-    'قالون عن نافع': 'qaloon_madinah.pdf',
-    'شعبة عن عاصم': 'shouba_madinah.pdf',
-    'السوسي عن أبي عمرو': 'soosi_madinah.pdf',
-    'الدوري عن أبي عمرو': 'doori_madinah.pdf',
+    'مصحف المدينة': 'hafs_madinah_1440.pdf',
+    'مصحف التجويد': 'hafs_tajweed_dar_almaarifah.pdf',
   };
 
-  // Verified PDF links listed by Zadna's Mushaf library (Archive.org).
-  // Bazzi and Qumbul are intentionally not listed: no matching page-scan PDF
-  // was verified for those two riwayat.
   static const _urls = <String, String>{
-    'حفص عن عاصم':
+    'مصحف المدينة':
         'https://archive.org/download/quran-pdf-mushaf-madinah-hafs-1440/مصحف%20المدينة%20النبوية%201440-%20الحجم%20الوسط-%20جودة%20عالية.pdf',
-    'ورش عن نافع':
-        'https://archive.org/download/quran-pdf-warsh/مصحف%20المدينة-ورش.pdf',
-    'قالون عن نافع':
-        'https://archive.org/download/holy-quran-pdf/مصحف%20المدينة-قالون.pdf',
-    'شعبة عن عاصم':
-        'https://archive.org/download/holy-quran-pdf/مصحف%20المدينة%20-%20شعبة.pdf',
-    'السوسي عن أبي عمرو':
-        'https://archive.org/download/holy-quran-pdf/مصحف%20المدينة-السوسي.pdf',
-    'الدوري عن أبي عمرو':
-        'https://archive.org/download/holy-quran-pdf/مصحف%20المدينة-الدوري.pdf',
+    // Assabile's download endpoint redirects to the publisher's colour-coded
+    // Hafs Tajweed Mushaf PDF (Dar al-Ma'rifah, 604 printed mushaf pages).
+    'مصحف التجويد':
+        'https://ar.assabile.com/telecharger-le-coran-pdf/tajwid-hafs/download',
   };
 
-  static bool supports(String riwayah) => _urls.containsKey(riwayah) && _files.containsKey(riwayah);
+  static bool supports(String edition) =>
+      _urls.containsKey(edition) && _files.containsKey(edition);
 
   static Future<Directory> _directory() async {
     final root = await getApplicationDocumentsDirectory();
@@ -44,8 +32,8 @@ class MushafPdfStore {
     return directory;
   }
 
-  static Future<File?> existingFile(String riwayah) async {
-    final name = _files[riwayah];
+  static Future<File?> existingFile(String edition) async {
+    final name = _files[edition];
     if (name == null) return null;
     final file = File('${(await _directory()).path}/$name');
     if (!await file.exists() || await file.length() < 1024) return null;
@@ -58,13 +46,13 @@ class MushafPdfStore {
   }
 
   static Future<File> download(
-    String riwayah, {
+    String edition, {
     void Function(int received, int? total)? onProgress,
   }) async {
-    final url = _urls[riwayah];
-    final name = _files[riwayah];
+    final url = _urls[edition];
+    final name = _files[edition];
     if (url == null || name == null) {
-      throw ArgumentError('لا يوجد ملف PDF لهذه الرواية.');
+      throw ArgumentError('لا يوجد ملف PDF لهذه الطبعة.');
     }
     final directory = await _directory();
     final target = File('${directory.path}/$name');
@@ -95,7 +83,7 @@ class MushafPdfStore {
         (bytes, chunk) => bytes..addAll(chunk),
       );
       if (String.fromCharCodes(header) != '%PDF-' || received < 1024) {
-        throw const FormatException('الملف الذي وصل ليس مصحف PDF صالحاً.');
+        throw const FormatException('المصدر لم يُرجع ملف مصحف PDF صالحاً.');
       }
       if (await target.exists()) await target.delete();
       await temp.rename(target.path);
