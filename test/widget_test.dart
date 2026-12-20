@@ -35,7 +35,7 @@ void main() {
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     expect(find.text('المصحف الشريف'), findsOneWidget);
-    expect(find.text('الرواية'), findsOneWidget);
+    expect(find.text('الرواية المعتمدة'), findsOneWidget);
     expect(find.text('شكل الطبعة'), findsOneWidget);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
