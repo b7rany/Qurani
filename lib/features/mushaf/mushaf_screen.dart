@@ -56,7 +56,7 @@ class MushafScreen extends StatelessWidget {
               ]),
             ))),
           SliverPadding(padding: const EdgeInsets.fromLTRB(18, 24, 18, 10),
-            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'الرواية', subtitle: 'اختر رواية القراءة'))),
+            sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'الرواية المعتمدة', subtitle: 'حفص عن عاصم — رواية القراءة الأساسية'))),
           SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 18),
             sliver: SliverGrid(
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -64,9 +64,9 @@ class MushafScreen extends StatelessWidget {
               delegate: SliverChildBuilderDelegate((context, index) {
                 final item = riwayatOptions[index];
                 return _ChoiceTile(title: item.$1,
-                  subtitle: index == 0 ? 'الافتراضية' : 'متاحة ضمن المكتبة',
+                  subtitle: 'الرواية المعتمدة',
                   selected: s.riwayah == item.$1, onTap: () => s.setRiwayah(item.$1));
-              }, childCount: riwayatOptions.length),
+              }, childCount: 1),
             )),
           SliverPadding(padding: const EdgeInsets.fromLTRB(18, 24, 18, 10),
             sliver: SliverToBoxAdapter(child: _SectionHeading(title: 'شكل الطبعة', subtitle: 'الطبعة مستقلة عن الرواية'))),
