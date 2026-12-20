@@ -8,16 +8,11 @@ class MushafPdfStore {
 
   static const _files = <String, String>{
     'مصحف المدينة': 'hafs_madinah_1440.pdf',
-    'مصحف التجويد': 'hafs_tajweed_dar_almaarifah.pdf',
   };
 
   static const _urls = <String, String>{
     'مصحف المدينة':
         'https://archive.org/download/quran-pdf-mushaf-madinah-hafs-1440/مصحف%20المدينة%20النبوية%201440-%20الحجم%20الوسط-%20جودة%20عالية.pdf',
-    // Assabile's download endpoint redirects to the publisher's colour-coded
-    // Hafs Tajweed Mushaf PDF (Dar al-Ma'rifah, 604 printed mushaf pages).
-    'مصحف التجويد':
-        'https://ar.assabile.com/telecharger-le-coran-pdf/tajwid-hafs/download',
   };
 
   static bool supports(String edition) =>
