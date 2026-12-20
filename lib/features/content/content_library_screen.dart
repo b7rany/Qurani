@@ -123,7 +123,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               child: FilledButton.icon(
                 onPressed: _busy ? null : _downloadCompleteLibrary,
                 icon: const Icon(Icons.download_for_offline_rounded),
-                label: const Text('تنزيل مكتبة القرآن كاملة دفعة واحدة'),
+                label: const Text('تنزيل المكتبة الأساسية ومصحف المدينة'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -134,7 +134,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
             _contentCard(
               q,
               icon: Icons.menu_book_rounded,
-              title: 'رواية حفص عن عاصم',
+              title: 'القرآن الكريم — حفص عن عاصم',
               description: 'النص القرآني الكامل المعتمد على حفص عن عاصم، مع التحقق من عدد الآيات وبيانات الصفحات والسطور.',
               ready: _hafsReady,
               status: _hafsReady ? 'تم التنزيل والتحقق' : 'لم يتم التنزيل',
@@ -172,7 +172,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               onPressed: () => _downloadMushaf('مصحف التجويد'),
             ),
             const SizedBox(height: 18),
-            Text('يمكن تنزيل المكتبة كاملة بالزر أعلاه أو تنزيل حفص والتفاسير ومصحف المدينة أو مصحف التجويد كل قسم على حدة. كتب الحديث مؤجلة حالياً. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
+            Text('ينزّل الزر أعلاه القرآن والتفاسير ومصحف المدينة. ويمكن تنزيل مصحف التجويد الملون بشكل مستقل بسبب حجمه الكبير. كتب الحديث مؤجلة حالياً. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
               textAlign: TextAlign.center,
               style: TextStyle(color: q.textMuted, fontSize: 11, height: 1.6)),
           ],
