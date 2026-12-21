@@ -194,9 +194,8 @@ class MushafSvgStore {
             }
             if (await target.exists()) await target.delete();
             await extracting.rename(target.path);
+            completed++;
           }
-  
-          completed = await completedPagesInRange(startPage, endPage);
           onProgress?.call(completed, total);
         }
   
