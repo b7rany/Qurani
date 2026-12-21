@@ -62,7 +62,6 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
       for (final item in decoded) {
         if (item is! Map) continue;
         final text = (item['aya_text'] ?? '').toString();
-        if (!_normalize(text).contains(query)) continue;
         final surah = int.tryParse(
           (item['sora'] ?? item['sura_no'])?.toString() ?? '',
         );
