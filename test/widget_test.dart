@@ -5,6 +5,7 @@ import 'package:qurani/app.dart';
 import 'package:qurani/core/quran/quran_source.dart';
 import 'package:qurani/core/reading/reading_controller.dart';
 import 'package:qurani/core/settings/settings_controller.dart';
+import 'package:qurani/features/reader/quran_text_page.dart';
 
 void main() {
   setUp(() {
@@ -41,6 +42,30 @@ void main() {
     expect(find.text('شكل الطبعة'), findsOneWidget);
     expect(find.text('مصحف المدينة'), findsNWidgets(2));
     expect(find.text('مصحف التجويد'), findsNothing);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+
+  testWidgets('Quran text page scales to fit the phone viewport without vertical scrolling', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    final settings = SettingsController();
+    settings.setFontScale(1.8);
+    final reading = ReadingController(source: _FakeSource());
+    await tester.pumpWidget(QuraniApp(settings: settings, reading: reading));
+    await tester.tap(find.text('القرآن'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('فتح المصحف'), 260);
+    await tester.tap(find.text('فتح المصحف'));
+    await tester.pumpAndSettle();
+
+    final page = find.byType(QuranTextPage);
+    expect(page, findsWidgets);
+    expect(find.descendant(of: page.first, matching: find.byWidgetPredicate((widget) => widget is FittedBox && widget.alignment == Alignment.topCenter)), findsOneWidget);
+    expect(find.descendant(of: page.first, matching: find.byType(SingleChildScrollView)), findsNothing);
+    expect(tester.takeException(), isNull);
+
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });

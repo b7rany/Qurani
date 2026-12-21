@@ -40,24 +40,54 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import json
-          import urllib.request
-          commit = "e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab"
-          url = f"https://api.github.com/repos/yaqiin/quran-svg/git/trees/{commit}?recursive=1"
-          request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json"})
-          with urllib.request.urlopen(request, timeout=60) as response:
-              tree = json.load(response)["tree"]
-          pages = sorted(
-              item["path"] for item in tree
-              if item["type"] == "blob"
-              and item["path"].startswith("hafs/")
-              and item["path"].endswith(".svg")
+          source_dir="$RUNNER_TEMP/quran-svg-source"
+          git clone --quiet https://github.com/yaqiin/quran-svg.git "$source_dir"
+          git -C "$source_dir" checkout --quiet e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab
+          count="$(find "$source_dir/hafs" -maxdepth 1 -type f -name '*.svg' | wc -l)"
+          test "$count" -eq 604
+          for page in $(seq -w 1 604); do
+            test -s "$source_dir/hafs/$page.svg"
+          done
+          echo "Verified all 604 pinned Hafs SVG pages without GitHub API rate-limit dependency."
+      - name: Verify all six published Mushaf download links
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mushaf-release-check"
+          urls=(
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-1.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-2.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-3.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-4.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-5.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-6.zip"
           )
-          expected = [f"hafs/{page:03}.svg" for page in range(1, 605)]
-          assert pages == expected, f"Expected 604 numbered SVG pages; found {len(pages)}"
-          print(f"Verified {len(pages)} pinned Hafs SVG pages.")
+          hashes=(
+            "d700f20facf75970dfd023b8005d01c9183d060fba8bd188a4b5e6e3b06cd4b4"
+            "68a71285956bb6ff8d6e0723ea3ebf78fd6feb249287c4ad123e0d2abcb9263b"
+            "9430c525e80b90846fa43ab067ad71d90010f5e8aba366669a1cb9de28fcca19"
+            "e632cb066c4cacc7963f5246212409db27c064f8f2d8c2665cc9d168b5e7d117"
+            "495bf48a732bc8f42236ceb2883f586453b6c7b77708dd4ebacea11c42c206de"
+            "1522c501276bdb3b1458c5be1158e4a5fa996a2735813a3407ec33d295d32b91"
+          )
+          for i in 0 1 2 3 4 5; do
+            file="$RUNNER_TEMP/mushaf-release-check/part-$((i+1)).zip"
+            curl --fail --location --retry 5 --retry-all-errors --silent --show-error "${urls[$i]}" -o "$file"
+            echo "${hashes[$i]}  $file" | sha256sum --check
+            PART="$((i+1))" ZIP_FILE="$file" python3 - <<'PY'
+          import os, zipfile
+          part = int(os.environ["PART"])
+          start = (part - 1) * 100 + 1
+          end = 604 if part == 6 else part * 100
+          with zipfile.ZipFile(os.environ["ZIP_FILE"]) as archive:
+              expected = [f"{page:03}.svg" for page in range(start, end + 1)]
+              assert archive.namelist() == expected, f"part {part}: page list mismatch"
+              for name in expected:
+                  data = archive.read(name)
+                  assert b"<svg" in data[:4096] and b"</svg>" in data[-4096:], name
+          print(f"Verified direct download and {end-start+1} SVG pages for part {part}.")
           PY
+          done
       - name: Download and validate offline tafsir database for APK
         shell: bash
         run: |

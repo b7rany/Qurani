@@ -28,11 +28,20 @@
 - [أرشيف المصدر الكامل](https://github.com/yaqiin/quran-svg/archive/e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab.zip)
 - مثال الصفحة 001: https://raw.githubusercontent.com/yaqiin/quran-svg/e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab/hafs/001.svg
 
-## حزم التنزيل من إصدارات قرآني
+## حزم التنزيل المنشورة فعلياً
 
-أُضيف سير عمل GitHub Actions باسم **Build Mushaf Download Parts** لإنشاء ستة ملفات ZIP من المصدر المثبّت والتحقق من وجود جميع الصفحات. بعد دمج هذا التغيير في `main`، شغّل سير العمل يدوياً من تبويب Actions باختيار `workflow_dispatch`. عند نجاحه ينشئ إصداراً باسم `mushaf-hafs-v1` ويرفق ستة ملفات ZIP مستقلة، ملفاً لكل جزء.
+تم التحقق عبر GitHub Releases API من وجود الملفات الستة في الإصدار `mushaf-hafs-v1`، وحالة كل ملف `uploaded`. روابط التنزيل المباشرة:
 
-لن نضع روابط تنزيل للأجزاء قبل نجاح سير العمل وظهور ملفات الإصدار فعلياً. لا يحتاج المستخدم إلى تنزيل الجزء الكامل إذا كان يريد جزءاً واحداً فقط.
+1. [الجزء الأول — الصفحات 001–100](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-1.zip)
+2. [الجزء الثاني — الصفحات 101–200](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-2.zip)
+3. [الجزء الثالث — الصفحات 201–300](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-3.zip)
+4. [الجزء الرابع — الصفحات 301–400](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-4.zip)
+5. [الجزء الخامس — الصفحات 401–500](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-5.zip)
+6. [الجزء السادس — الصفحات 501–604](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-6.zip)
+- [ملف بصمات SHA-256](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/SHA256SUMS.txt)
+- [صفحة الإصدار](https://github.com/b7rany/Qurani/releases/tag/mushaf-hafs-v1)
+
+إذا تعذر فتح روابط التنزيل المباشرة في متصفح أو شبكة معينة، يمكن تنزيل الأجزاء من داخل التطبيق بعد دمج إصلاح التنزيل الجديد؛ التطبيق يتحقق من SHA-256 ثم يستخرج الصفحات ويحفظها محلياً.
 
 ## سلوك التطبيق
 

@@ -1,25 +1,50 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../content/resumable_download.dart';
 
 typedef MushafSvgProgress = void Function(int completed, int total);
 
-/// Local cache for the 604 Madinah Mushaf pages supplied as SVG files.
+/// Local cache for the 604 Madinah Mushaf pages supplied as verified SVG ZIP parts.
 class MushafSvgStore {
   MushafSvgStore._();
 
   static const int pageCount = 604;
-  static const int _parallelDownloads = 4;
   static const String sourceCommit = 'e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab';
-  static const String _baseUrl =
-      'https://raw.githubusercontent.com/yaqiin/quran-svg/$sourceCommit/hafs';
+
+  static const List<int> _partStarts = [1, 101, 201, 301, 401, 501];
+  static const List<int> _partEnds = [100, 200, 300, 400, 500, 604];
+  static const List<String> _partUrls = [
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-1.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-2.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-3.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-4.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-5.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-6.zip',
+  ];
+  static const List<String> _partSha256 = [
+    'd700f20facf75970dfd023b8005d01c9183d060fba8bd188a4b5e6e3b06cd4b4',
+    '68a71285956bb6ff8d6e0723ea3ebf78fd6feb249287c4ad123e0d2abcb9263b',
+    '9430c525e80b90846fa43ab067ad71d90010f5e8aba366669a1cb9de28fcca19',
+    'e632cb066c4cacc7963f5246212409db27c064f8f2d8c2665cc9d168b5e7d117',
+    '495bf48a732bc8f42236ceb2883f586453b6c7b77708dd4ebacea11c42c206de',
+    '1522c501276bdb3b1458c5be1158e4a5fa996a2735813a3407ec33d295d32b91',
+  ];
 
   static Future<Directory> _directory() async {
     final root = await getApplicationDocumentsDirectory();
     final dir = Directory('${root.path}/qurani_library/mushaf_svg/hafs');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
+  }
+
+  static Future<Directory> _downloadsDirectory() async {
+    final root = await getApplicationDocumentsDirectory();
+    final dir = Directory('${root.path}/qurani_library/mushaf_svg/downloads');
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir;
   }
@@ -81,88 +106,135 @@ class MushafSvgStore {
     }
   }
 
-  /// Downloads only the requested range. Completed pages are never downloaded
-  /// again; incomplete .part files are resumed when the server supports Range.
+  /// Downloads one official release ZIP, verifies its SHA-256 and all page names,
+  /// then extracts only valid SVG pages into the permanent offline page cache.
+  static Future<void> downloadPart(
+    int part, {
+    MushafSvgProgress? onProgress,
+  }) async {
+    if (part < 1 || part > _partUrls.length) {
+      throw RangeError('Invalid Mushaf part: $part');
+    }
+    final index = part - 1;
+    final start = _partStarts[index];
+    final end = _partEnds[index];
+    final pagesDir = await _directory();
+    final downloadsDir = await _downloadsDirectory();
+    final zipFile = File('${downloadsDir.path}/part-$part.zip');
+    final completedBefore = await completedPages();
+    onProgress?.call(completedBefore, pageCount);
+
+    if (await completedPagesInRange(start, end) == end - start + 1) {
+      await _writeCompletionMarkerIfReady(pagesDir);
+      return;
+    }
+
+    var zipIsValid = false;
+    if (await zipFile.exists()) {
+      final existing = await zipFile.readAsBytes();
+      zipIsValid = sha256.convert(existing).toString() == _partSha256[index];
+      if (!zipIsValid) await zipFile.delete();
+    }
+    if (!zipIsValid) {
+      await ResumableDownload.fetch(
+        Uri.parse(_partUrls[index]),
+        zipFile,
+        attempts: 5,
+      );
+    }
+
+    final zipBytes = await zipFile.readAsBytes();
+    final digest = sha256.convert(zipBytes).toString();
+    if (digest != _partSha256[index]) {
+      await zipFile.delete();
+      throw FormatException('فشل التحقق من سلامة ملف الجزء $part (SHA-256).');
+    }
+
+    final archive = ZipDecoder().decodeBytes(zipBytes, verify: true);
+    final expectedNames = [
+      for (var page = start; page <= end; page++)
+        '${page.toString().padLeft(3, '0')}.svg',
+    ];
+    final files = archive.files.where((file) => file.isFile).toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    final actualNames = files.map((file) => file.name).toList();
+    if (actualNames.length != expectedNames.length) {
+      throw FormatException('عدد صفحات الجزء $part غير مطابق.');
+    }
+    for (var i = 0; i < expectedNames.length; i++) {
+      if (actualNames[i] != expectedNames[i]) {
+        throw FormatException('ملف صفحة غير متوقع في الجزء $part: ${actualNames[i]}');
+      }
+    }
+
+    var completed = await completedPages();
+    for (final entry in files) {
+      final pageName = entry.name.split('/').last;
+      final page = int.parse(pageName.substring(0, 3));
+      final target = _pageFile(pagesDir, page);
+      if (await _validSvg(target)) continue;
+      final bytes = entry.content as List<int>;
+      final temporary = File('${target.path}.part');
+      await temporary.writeAsBytes(bytes, flush: true);
+      if (!await _validSvg(temporary)) {
+        if (await temporary.exists()) await temporary.delete();
+        throw FormatException('تعذر التحقق من صفحة المصحف $page.');
+      }
+      if (await target.exists()) await target.delete();
+      await temporary.rename(target.path);
+      completed++;
+      onProgress?.call(completed, pageCount);
+    }
+
+    await zipFile.delete();
+    await _writeCompletionMarkerIfReady(pagesDir);
+    onProgress?.call(await completedPages(), pageCount);
+  }
+
+  /// Compatibility API used by the offline library screen. Its six ranges
+  /// map exactly to the six verified release ZIPs.
   static Future<void> downloadRange({
     required int startPage,
     required int endPage,
     MushafSvgProgress? onProgress,
   }) async {
     _validateRange(startPage, endPage);
-    final dir = await _directory();
-    final rangeTotal = endPage - startPage + 1;
-    final missing = <int>[];
-    var completed = 0;
-
-    for (var page = startPage; page <= endPage; page++) {
-      if (await _validSvg(_pageFile(dir, page))) {
-        completed++;
-      } else {
-        missing.add(page);
+    int? partIndex;
+    for (var i = 0; i < _partStarts.length; i++) {
+      if (_partStarts[i] == startPage && _partEnds[i] == endPage) {
+        partIndex = i;
+        break;
       }
     }
-    onProgress?.call(completed, rangeTotal);
-    if (missing.isEmpty) {
-      await _writeCompletionMarkerIfReady(dir);
-      return;
+    if (partIndex == null) {
+      throw ArgumentError('يجب تنزيل أحد أجزاء المصحف الستة المحددة.');
     }
-
-    var next = 0;
-    Object? firstError;
-
-    Future<void> worker() async {
-      while (true) {
-        if (firstError != null) return;
-        final index = next++;
-        if (index >= missing.length) return;
-        final page = missing[index];
-        final target = _pageFile(dir, page);
-        final part = File('${target.path}.part');
-        try {
-          await ResumableDownload.fetch(
-            Uri.parse('$_baseUrl/${page.toString().padLeft(3, '0')}.svg'),
-            part,
-            attempts: 5,
-          );
-          if (!await _validSvg(part)) {
-            if (await part.exists()) await part.delete();
-            throw FormatException('Invalid SVG page $page');
-          }
-          if (await target.exists()) await target.delete();
-          await part.rename(target.path);
-          completed++;
-          onProgress?.call(completed, rangeTotal);
-        } catch (error) {
-          firstError ??= error;
-        }
-      }
-    }
-
-    await Future.wait(
-      List<Future<void>>.generate(_parallelDownloads, (_) => worker()),
+    final before = startPage == 1
+        ? 0
+        : await completedPagesInRange(1, startPage - 1);
+    final after = endPage >= pageCount
+        ? 0
+        : await completedPagesInRange(endPage + 1, pageCount);
+    final outside = before + after;
+    await downloadPart(
+      partIndex + 1,
+      onProgress: (done, total) => onProgress?.call(
+        (done - outside).clamp(0, endPage - startPage + 1).toInt(),
+        endPage - startPage + 1,
+      ),
     );
-
-    if (firstError != null) {
-      throw HttpException(
-        'تعذر تنزيل صفحات الجزء $startPage-$endPage. '
-        'اكتمل $completed من $rangeTotal صفحة في هذا الجزء. '
-        'أعد المحاولة وسيُستكمل من الصفحات والبيانات الجزئية المحفوظة. '
-        '($firstError)',
-      );
-    }
-    if (completed != rangeTotal) {
-      throw StateError('Only $completed of $rangeTotal pages are valid.');
-    }
-    await _writeCompletionMarkerIfReady(dir);
   }
 
-  /// Compatibility entry point for the complete 604-page download.
+  /// Compatibility entry point for existing screens.
   static Future<void> download({MushafSvgProgress? onProgress}) =>
-      downloadRange(
-        startPage: 1,
-        endPage: pageCount,
-        onProgress: onProgress,
-      );
+      downloadAllParts(onProgress: onProgress);
+
+  /// Downloads all six parts sequentially to avoid memory and connection spikes.
+  static Future<void> downloadAllParts({MushafSvgProgress? onProgress}) async {
+    for (var part = 1; part <= _partUrls.length; part++) {
+      await downloadPart(part, onProgress: onProgress);
+    }
+  }
 
   static Future<void> _writeCompletionMarkerIfReady(Directory dir) async {
     final allComplete = await completedPagesInRange(1, pageCount) == pageCount;
