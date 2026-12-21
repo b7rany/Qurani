@@ -187,13 +187,40 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
     ));
   }
 
+  Widget _ayahPickerButton(int page) {
+    return Positioned(
+      bottom: 18,
+      right: 16,
+      child: Material(
+        color: context.q.accent,
+        borderRadius: BorderRadius.circular(24),
+        elevation: 3,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: () => _openAyahPicker(page),
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.menu_book_rounded, color: Colors.white, size: 18),
+                SizedBox(width: 7),
+                Text('آيات الصفحة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_completed == 0) {
       return Column(
         children: [
           _downloadBanner(context),
-          Expanded(child: widget.fallback),
+          Expanded(child: Stack(fit: StackFit.expand, children: [widget.fallback, _ayahPickerButton(widget.page)])),
         ],
       );
     }
@@ -213,7 +240,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
                 return const Center(child: CircularProgressIndicator());
               }
               final file = snapshot.data;
-              if (file == null) return widget.fallback;
+              if (file == null) return Stack(fit: StackFit.expand, children: [widget.fallback, _ayahPickerButton(page)]);
               return Stack(
                 fit: StackFit.expand,
                 children: [
@@ -234,36 +261,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
                       ),
                     ),
                   ),
-                  Positioned(
-                    bottom: 18,
-                    right: 16,
-                    child: Material(
-                      color: context.q.accent,
-                      borderRadius: BorderRadius.circular(24),
-                      elevation: 3,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(24),
-                        onTap: () => _openAyahPicker(page),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 11),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.menu_book_rounded, color: Colors.white, size: 18),
-                              SizedBox(width: 7),
-                              Text(
-                                'آيات الصفحة',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  _ayahPickerButton(page),
                 ],
               );
             },
