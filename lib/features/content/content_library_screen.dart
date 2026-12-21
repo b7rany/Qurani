@@ -22,7 +22,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   ];
 
   bool _busy = false;
-  String _status = 'المحتوى غير منزّل بعد';
+  String _status = 'القرآن والتفاسير مدمجة داخل التطبيق';
   double? _progress;
   bool _quranReady = false;
   bool _hafsReady = false;
@@ -92,16 +92,8 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
 
   Future<void> _downloadCompleteLibrary() =>
       _run('تنزيل المكتبة الكاملة', () async {
-        setState(() => _status = 'التحقق من القرآن الكريم — حفص عن عاصم');
-        if (!await OfflineContent.hasRiwayah('حفص عن عاصم')) {
-          await OfflineContent.downloadRiwayah(
-            'حفص عن عاصم',
-            onProgress: _onProgress,
-          );
-        }
-        setState(() =>
-            _status = 'تنزيل القرآن والتفسير الميسر والمختصر وأسباب النزول');
-        await OfflineContent.downloadQuranLibrary(onProgress: _onProgress);
+        setState(() => _status = 'التحقق من القرآن والتفاسير المدمجة داخل التطبيق');
+        await OfflineContent.ensureQuranDatabaseInstalled();
         setState(() =>
             _status = 'تنزيل صفحات مصحف المدينة — 604 صفحة على دفعات قابلة للاستكمال');
         await MushafSvgStore.download(onProgress: (done, total) {
@@ -174,7 +166,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                       color: Color(0xFFE7CF97), size: 34),
                   SizedBox(height: 10),
                   Text(
-                    'نزّل المحتوى مرة واحدة',
+                    'المحتوى القرآني مدمج داخل التطبيق',
                     style: TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w900,
@@ -183,7 +175,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'بعد اكتمال التنزيل سيعمل القرآن برواية حفص ومصحف المدينة والتفسيران وأسباب النزول دون اتصال بالإنترنت.',
+                    'القرآن الكريم برواية حفص، والتفسير الميسر والمختصر، وأسباب النزول مدمجة في التطبيق وتعمل دون إنترنت. صفحات مصحف المدينة تُنزّل من الأجزاء الستة أدناه.',
                     style: TextStyle(
                       color: Color(0xFFE8D9B8),
                       height: 1.7,
@@ -200,7 +192,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               child: FilledButton.icon(
                 onPressed: _busy ? null : _downloadCompleteLibrary,
                 icon: const Icon(Icons.download_for_offline_rounded),
-                label: const Text('تنزيل المكتبة الكاملة للعمل دون إنترنت'),
+                label: const Text('تنزيل صفحات مصحف المدينة كاملة'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(
@@ -217,7 +209,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               description:
                   'النص القرآني الكامل المعتمد على حفص عن عاصم، مع التحقق من عدد الآيات وبيانات الصفحات والسطور.',
               ready: _hafsReady,
-              status: _hafsReady ? 'تم التنزيل والتحقق' : 'لم يتم التنزيل',
+              status: _hafsReady ? 'مدمج داخل التطبيق — يعمل دون إنترنت' : 'ملف القرآن المدمج غير متوفر',
               onPressed: () => _run('تنزيل القرآن — حفص عن عاصم', () async {
                 await OfflineContent.downloadRiwayah(
                   'حفص عن عاصم',
@@ -233,7 +225,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               description:
                   'قاعدة محلية تشمل التفسير الميسر، والتفسير المختصر، وأسباب النزول الموثقة.',
               ready: _quranReady,
-              status: _quranReady ? 'تم التنزيل والتحقق' : 'لم يتم التنزيل',
+              status: _quranReady ? 'مدمج داخل التطبيق — يعمل دون إنترنت' : 'قاعدة المحتوى المدمجة غير متوفرة',
               onPressed: _downloadQuran,
             ),
             const SizedBox(height: 12),
@@ -493,12 +485,12 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: _busy ? null : onPressed,
+                  onPressed: _busy || ready ? null : onPressed,
                   icon: Icon(
                     ready ? Icons.refresh_rounded : Icons.download_rounded,
                   ),
                   label: Text(
-                    ready ? 'إعادة التحقق والتنزيل' : 'تنزيل هذا القسم',
+                    ready ? 'مدمج داخل التطبيق' : 'غير متوفر في هذه النسخة',
                   ),
                 ),
               ),
