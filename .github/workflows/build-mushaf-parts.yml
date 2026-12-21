@@ -2,6 +2,10 @@ name: Build Mushaf Download Parts
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/build-mushaf-parts.yml
 
 permissions:
   contents: write
