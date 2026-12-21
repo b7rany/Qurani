@@ -4,7 +4,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/quran/mushaf_svg_store.dart';
+import '../../core/quran/quran_source.dart';
+import '../../core/reading/reading_controller.dart';
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
+import '../tafsir/tafsir_screen.dart';
 
 /// Displays downloaded Madinah Mushaf pages and uses bundled Quran text for
 /// any page that has not been downloaded yet.
@@ -80,6 +84,109 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
     super.dispose();
   }
 
+  Future<void> _openAyahPicker(int page) async {
+    final reading = ReadingScope.of(context);
+    final settings = SettingsScope.of(context);
+    final ayatFuture = reading.source.loadPage(
+      riwayah: settings.riwayah,
+      edition: settings.edition,
+      page: page,
+    );
+    final selected = await showModalBottomSheet<AyahRecord>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: context.q.surface,
+      builder: (sheetContext) => SafeArea(
+        child: SizedBox(
+          height: MediaQuery.of(sheetContext).size.height * 0.72,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'آيات الصفحة $page',
+                        style: TextStyle(
+                          color: context.q.textStrong,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'إغلاق',
+                      onPressed: () => Navigator.pop(sheetContext),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: FutureBuilder<List<AyahRecord>>(
+                  future: ayatFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+                    if (snapshot.hasError || snapshot.data == null) {
+                      return const Center(
+                        child: Text('تعذر تحميل آيات هذه الصفحة. تحقق من تنزيل بيانات المصحف.'),
+                      );
+                    }
+                    final ayat = snapshot.data!;
+                    if (ayat.isEmpty) {
+                      return const Center(child: Text('لا توجد آيات مسجلة لهذه الصفحة.'));
+                    }
+                    return ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 18),
+                      itemCount: ayat.length,
+                      separatorBuilder: (_, __) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        final ayah = ayat[index];
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: context.q.surfaceAlt,
+                            child: Text(
+                              ayah.aya.toString(),
+                              style: TextStyle(
+                                color: context.q.textStrong,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          title: Text('السورة ${ayah.sura} · الآية ${ayah.aya}'),
+                          subtitle: Text(
+                            ayah.text,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textDirection: TextDirection.rtl,
+                          ),
+                          onTap: () => Navigator.pop(sheetContext, ayah),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || selected == null) return;
+    reading.setLastPosition(
+      ReadingPosition(sura: selected.sura, aya: selected.aya, page: page),
+    );
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => TafsirScreen(
+        initialSurah: selected.sura,
+        initialAyah: selected.aya,
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_completed == 0) {
@@ -107,22 +214,57 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
               }
               final file = snapshot.data;
               if (file == null) return widget.fallback;
-              return InteractiveViewer(
-                minScale: 1,
-                maxScale: 5,
-                boundaryMargin: const EdgeInsets.all(24),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: SvgPicture.file(
-                      file,
-                      fit: BoxFit.contain,
-                      placeholderBuilder: (_) => const Center(
-                        child: CircularProgressIndicator(),
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 5,
+                    boundaryMargin: const EdgeInsets.all(24),
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: SvgPicture.file(
+                          file,
+                          fit: BoxFit.contain,
+                          placeholderBuilder: (_) => const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                  Positioned(
+                    bottom: 18,
+                    right: 16,
+                    child: Material(
+                      color: context.q.accent,
+                      borderRadius: BorderRadius.circular(24),
+                      elevation: 3,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(24),
+                        onTap: () => _openAyahPicker(page),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.menu_book_rounded, color: Colors.white, size: 18),
+                              SizedBox(width: 7),
+                              Text(
+                                'آيات الصفحة',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               );
             },
           );
