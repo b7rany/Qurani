@@ -119,10 +119,10 @@ class MushafScreen extends StatelessWidget {
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => const ContentLibraryScreen())),
                 icon: const Icon(Icons.cloud_download_outlined),
-                label: const Text('تنزيل القرآن والتفاسير'),
+                label: const Text('إدارة مكتبة المصحف دون إنترنت'),
               )),
               const SizedBox(height: 7),
-              Text('نزّل المكتبة مرة واحدة، ثم اقرأ واستمع وابحث دون اتصال بالإنترنت.',
+              Text('القرآن والتفاسير وأسباب النزول مدمجة في التطبيق. نزّل صفحات مصحف المدينة عند الحاجة.',
                 textAlign: TextAlign.center, style: TextStyle(color: q.textMuted, fontSize: 11)),
             ]))),
         ]),
