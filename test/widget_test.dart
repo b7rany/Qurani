@@ -5,7 +5,6 @@ import 'package:qurani/app.dart';
 import 'package:qurani/core/quran/quran_source.dart';
 import 'package:qurani/core/reading/reading_controller.dart';
 import 'package:qurani/core/settings/settings_controller.dart';
-import 'package:qurani/features/hadith/hadith_library_screen.dart';
 
 void main() {
   setUp(() {
@@ -24,6 +23,9 @@ void main() {
     expect(find.text('المحفوظات'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(find.text('ابدأ الورد'), findsOneWidget);
+    expect(find.text('الأحاديث النبوية'), findsNothing);
+    expect(find.text('صحيح البخاري'), findsNothing);
+    expect(find.text('صحيح مسلم'), findsNothing);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });
@@ -43,46 +45,13 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Bukhari and Muslim are separate home destinations', (tester) async {
-    tester.view.physicalSize = const Size(430, 900);
-    tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
-
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1100));
-    await tester.pumpAndSettle();
-    final bukhari = find.text('صحيح البخاري').last;
-    expect(bukhari, findsOneWidget);
-    await tester.tap(bukhari);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('صحيح البخاري'), findsOneWidget);
-
-    Navigator.of(tester.element(find.text('صحيح البخاري').last)).pop();
-    await tester.pumpAndSettle();
-    final muslim = find.text('صحيح مسلم').last;
-    expect(muslim, findsOneWidget);
-    await tester.tap(muslim);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('صحيح مسلم'), findsOneWidget);
-
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
-  });
-
-  testWidgets('hadith library clearly waits for verified source data', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: HadithLibraryScreen(collection: 'صحيح البخاري'),
-    ));
-    expect(find.text('صحيح البخاري'), findsNWidgets(2));
-    expect(find.text('ابحث في نص الحديث أو الكتاب أو الرقم'), findsOneWidget);
-  });
-
   test('settings controller updates values, clamps and resets', () {
     final settings = SettingsController();
     var notified = 0;
     settings.addListener(() => notified++);
 
-    settings.setThemeChoice(QuraniThemeChoice.coffee);
-    expect(settings.themeChoice, QuraniThemeChoice.coffee);
+    settings.setThemeChoice(QuraniThemeChoice.night);
+    expect(settings.themeChoice, QuraniThemeChoice.night);
 
     settings.setFontScale(5);
     expect(settings.fontScale, SettingsController.maxFontScale);
@@ -97,7 +66,7 @@ void main() {
     expect(notified, changes + 1);
   });
 
-  testWidgets('settings tab switches the app to the coffee night theme', (tester) async {
+  testWidgets('settings tab switches the app to the green night theme', (tester) async {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
     final settings = SettingsController();
@@ -106,9 +75,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('المظهر'), findsOneWidget);
 
-    await tester.tap(find.text('بني القهوة'));
+    await tester.tap(find.text('ليلي'));
     await tester.pumpAndSettle();
-    expect(settings.themeChoice, QuraniThemeChoice.coffee);
+    expect(settings.themeChoice, QuraniThemeChoice.night);
     final context = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(context).brightness, Brightness.dark);
 
