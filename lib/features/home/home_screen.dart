@@ -8,7 +8,6 @@ import '../bookmarks/bookmarks_screen.dart';
 import '../progress/progress_screen.dart';
 import '../search/quran_search_screen.dart';
 import '../content/content_library_screen.dart';
-import '../hadith/hadith_section_screen.dart';
 import '../mushaf/mushaf_screen.dart';
 import '../memorization/memorized_screen.dart';
 import '../reader/reader_screen.dart';
@@ -47,18 +46,11 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TafsirScreen()));
   }
 
-  void _openHadithSection() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const HadithSectionScreen(),
-    ));
-  }
 
   void _onDrawerSelected(DrawerDestination destination) {
     switch (destination) {
       case DrawerDestination.mushaf:
         _goTo(1);
-      case DrawerDestination.hadith:
-        _openHadithSection();
       case DrawerDestination.content:
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen()));
       case DrawerDestination.settings:
@@ -267,49 +259,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
-            child: Card(
-              elevation: 0,
-              color: q.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-                side: BorderSide(color: q.border),
-              ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(22),
-                onTap: _openHadithSection,
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Row(children: [
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        color: q.tintA,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(Icons.menu_book_rounded, color: q.accent, size: 29),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('الأحاديث النبوية',
-                          style: TextStyle(color: q.textStrong, fontSize: 16, fontWeight: FontWeight.w900)),
-                        const SizedBox(height: 5),
-                        Text('صحيح البخاري وصحيح مسلم في قسم واحد',
-                          style: TextStyle(color: q.textMuted, fontSize: 11)),
-                      ],
-                    )),
-                    Icon(Icons.chevron_left_rounded, color: q.textMuted),
-                  ]),
-                ),
-              ),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: TextField(
               readOnly: true,
@@ -475,62 +424,6 @@ class _QuickCard extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HadithBookCard extends StatelessWidget {
-  const _HadithBookCard({
-    required this.title,
-    required this.author,
-    required this.icon,
-    required this.accent,
-    required this.onTap,
-  });
-
-  final String title;
-  final String author;
-  final IconData icon;
-  final Color accent;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final q = context.q;
-    return Card(
-      elevation: 0,
-      color: q.surface,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: BorderSide(color: q.border),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 58,
-                height: 68,
-                decoration: BoxDecoration(
-                  color: q.heroGreen,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: accent, width: 2),
-                ),
-                child: Icon(icon, color: const Color(0xFFF0D69A), size: 31),
-              ),
-              const SizedBox(height: 10),
-              Text(title, textAlign: TextAlign.center, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800, fontSize: 14)),
-              const SizedBox(height: 4),
-              Text(author, textAlign: TextAlign.center, style: TextStyle(color: q.textMuted, fontSize: 11)),
             ],
           ),
         ),

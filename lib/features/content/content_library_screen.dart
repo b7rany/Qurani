@@ -27,7 +27,6 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   bool _quranReady = false;
   bool _hafsReady = false;
   bool _madinahReady = false;
-  bool _hadithReady = false;
   List<int> _chunkCompleted = List<int>.filled(6, 0);
   int? _activeChunk;
   double? _chunkProgress;
@@ -46,7 +45,6 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
     );
     final quran = await OfflineContent.hasQuranDatabase();
     final hafs = await OfflineContent.hasRiwayah('حفص عن عاصم');
-    final hadith = await OfflineContent.hasHadithDatabase();
     if (!mounted) return;
     setState(() {
       _chunkCompleted = results;
@@ -54,7 +52,6 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
           MushafSvgStore.pageCount;
       _quranReady = quran;
       _hafsReady = hafs;
-      _hadithReady = hadith;
     });
   }
 
@@ -110,14 +107,6 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
         await MushafSvgStore.download(onProgress: (done, total) {
           if (mounted) setState(() => _progress = done / total);
         });
-        setState(() =>
-            _status = 'تنزيل صحيح البخاري وصحيح مسلم والتحقق من الأحاديث');
-        await OfflineContent.downloadHadithLibrary(
-          onProgress: _onProgress,
-          onStatus: (status) {
-            if (mounted) setState(() => _status = status);
-          },
-        );
       });
 
   Future<void> _downloadQuran() =>
@@ -314,20 +303,6 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            _contentCard(
-              q,
-              icon: Icons.menu_book_rounded,
-              title: 'صحيح البخاري وصحيح مسلم',
-              description:
-                  'تنزيل النصين والتحقق من بصمة الحزمة وعدد الأحاديث، ثم حفظهما في قاعدة محلية للبحث والتصفح دون اتصال.',
-              ready: _hadithReady,
-              status: _hadithReady ? 'تم تنزيل الصحيحين والتحقق' : 'لم يتم التنزيل',
-              onPressed: () => _run('تنزيل الصحيحين', () async {
-                await OfflineContent.downloadHadithLibrary(
-                  onProgress: _onProgress,
-                );
-              }),
-            ),
             const SizedBox(height: 18),
             Text(
               'الصفحات التي يكتمل تنزيلها تبقى محفوظة على الهاتف. إذا انقطع الاتصال، أعد تشغيل الجزء نفسه وسيبدأ من الصفحات الناقصة والبيانات الجزئية المحفوظة. بعد اكتمال التنزيل تعمل المكتبة دون إنترنت. لا تحذف بيانات التطبيق حتى لا تفقد المكتبة المحلية.',

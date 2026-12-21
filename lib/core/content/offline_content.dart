@@ -6,7 +6,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:flutter/services.dart';
 
-import 'hadith_content_installer.dart';
 import 'resumable_download.dart';
 
 typedef DownloadProgress = void Function(int received, int? total);
@@ -40,9 +39,6 @@ class OfflineContent {
 
   static Future<bool> hasQuranDatabase() async =>
       (await _file('quran.db')).exists();
-
-  static Future<bool> hasHadithDatabase() async =>
-      (await _file('hadiths.db')).exists();
 
   static Future<bool> hasRiwayah(String riwayah) async {
     final slug = riwayatFiles[riwayah];
@@ -220,24 +216,10 @@ class OfflineContent {
     await temp.rename(target.path);
   }
 
-  static Future<void> downloadHadithLibrary({
-    DownloadProgress? onProgress,
-    void Function(String status)? onStatus,
-  }) => HadithContentInstaller.install(
-        onProgress: onProgress,
-        onStatus: onStatus,
-      );
-
 
   static Future<Database> openQuranDatabase() async {
     final file = await _file('quran.db');
     if (!await file.exists()) throw StateError('يجب تنزيل مكتبة القرآن أولاً.');
-    return openDatabase(file.path, readOnly: true);
-  }
-
-  static Future<Database> openHadithDatabase() async {
-    final file = await _file('hadiths.db');
-    if (!await file.exists()) throw StateError('يجب تنزيل مكتبة الحديث أولاً.');
     return openDatabase(file.path, readOnly: true);
   }
 
@@ -325,36 +307,4 @@ class OfflineContent {
     }
   }
 
-  static String _normalizeArabic(String value) => value
-      .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '')
-      .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
-      .replaceAll('ى', 'ي')
-      .replaceAll('ة', 'ه')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
-
-  static Future<List<Map<String, Object?>>> searchHadith({
-    required String collectionId,
-    String query = '',
-    int limit = 100,
-    int offset = 0,
-  }) async {
-    final db = await openHadithDatabase();
-    try {
-      final normalizedQuery = _normalizeArabic(query);
-      if (normalizedQuery.isEmpty) {
-        return await db.query('hadiths',
-            columns: ['hadith_number', 'reference', 'text_ar', 'narrator'],
-            where: 'collection_id = ?', whereArgs: [collectionId],
-            orderBy: 'ord', limit: limit, offset: offset);
-      }
-      return await db.query('hadiths',
-          columns: ['hadith_number', 'reference', 'text_ar', 'narrator'],
-          where: 'collection_id = ? AND (text_plain LIKE ? OR reference LIKE ? OR hadith_number LIKE ?)',
-          whereArgs: [collectionId, '%$normalizedQuery%', '%${query.trim()}%', '%${query.trim()}%'],
-          orderBy: 'ord', limit: limit, offset: offset);
-    } finally {
-      await db.close();
-    }
-  }
 }
