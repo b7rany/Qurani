@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../quran/quran_source.dart';
+import '../quran/kfgqpc_quran_source.dart';
 
 class ReadingPosition {
   const ReadingPosition({required this.sura, required this.aya, this.page});
@@ -24,7 +25,7 @@ class ReadingBookmark {
 }
 
 class ReadingController extends ChangeNotifier {
-  ReadingController({QuranSource? source}) : source = source ?? UnconfiguredQuranSource();
+  ReadingController({QuranSource? source}) : source = source ?? KfgqpcQuranSource();
 
   final QuranSource source;
   ReadingPosition? _lastPosition;

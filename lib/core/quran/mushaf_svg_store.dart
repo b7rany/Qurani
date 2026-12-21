@@ -19,20 +19,20 @@ class MushafSvgStore {
   static const List<int> _partStarts = [1, 101, 201, 301, 401, 501];
   static const List<int> _partEnds = [100, 200, 300, 400, 500, 604];
   static const List<String> _partUrls = [
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-1.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-2.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-3.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-4.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-5.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-6.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v3/mushaf-hafs-svg-part-1.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v3/mushaf-hafs-svg-part-2.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v3/mushaf-hafs-svg-part-3.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v3/mushaf-hafs-svg-part-4.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v3/mushaf-hafs-svg-part-5.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v3/mushaf-hafs-svg-part-6.zip',
   ];
   static const List<String> _partSha256 = [
-    '7526e6692c0bb12d1a95237ae71d32306138cbf42fb3f96c14e3467bdaef7c00',
-    'c1c7a23c95a8d26a94ee6e944221a4d0e5065f50d1062ef31548c919463976be',
-    '89e3cbacf49d25b2d7e96397726b153b0fac77cd5390ae1b41e4b640a9be5b80',
-    'add94fa7bb5b3430b84617e6c2a1491e453b6f2020a955657025e4a0cf9661a9',
-    'a8493c79b265ff4905271d3b17777d636d49f16bfdb05945e8f7cf4e19681f72',
-    '307524e1672cfbcb744c6681b2d1119aa7d5e1518a94e2929eaa7fcc4ffcbcbc',
+    '6279edfacc83882f144520b24416bc969817b31d5ff9b089d5ff618902fa5198',
+    '3f09e5fe3f60e21300857224e5df5b280b4fba030bab78fe17b714b640b2a8b7',
+    '2cb232524b6eef48db66d69acad95acec89113008a6f5e0791397eb85cde8db1',
+    '27544596e58853ff951cfeb08148b6b7388a9cca14eba706a1795e1922eec433',
+    'f440b200176efee62c0e9e7e858bde6f3cecd70f7b4285b61a11a619979614ad',
+    'd50760acfb5e27558d5fa81e12c5471d6d88f46dfc3f18126207e0eab9c51682',
   ];
 
   static Future<Directory> _directory() async {
@@ -156,8 +156,10 @@ class MushafSvgStore {
         '${page.toString().padLeft(3, '0')}.svg',
     ];
     final files = archive.files.where((file) => file.isFile).toList()
-      ..sort((a, b) => a.name.compareTo(b.name));
-    final actualNames = files.map((file) => file.name).toList();
+      ..sort((a, b) => a.name.split('/').last.compareTo(b.name.split('/').last));
+    // Some published ZIPs wrap the SVG pages in a directory. Validate the
+    // exact page filenames while allowing a harmless archive folder prefix.
+    final actualNames = files.map((file) => file.name.split('/').last).toList();
     if (actualNames.length != expectedNames.length) {
       throw FormatException('عدد صفحات الجزء $part غير مطابق.');
     }

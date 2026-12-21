@@ -159,7 +159,10 @@ void main() {
   testWidgets('reader shows an honest empty state without a verified source', (tester) async {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
+    await tester.pumpWidget(QuraniApp(
+      settings: SettingsController(),
+      reading: ReadingController(source: UnconfiguredQuranSource()),
+    ));
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);

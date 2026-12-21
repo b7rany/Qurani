@@ -4,6 +4,7 @@ import '../../core/theme/app_colors.dart';
 enum DrawerDestination {
   mushaf('المصحف الشريف', Icons.menu_book_rounded),
   tafsir('التفاسير وأسباب النزول', Icons.auto_stories_rounded),
+  sciences('علوم القرآن الكريم', Icons.school_rounded),
   content('تنزيل المكتبة دون إنترنت', Icons.cloud_download_rounded),
   reciters('الاستماع للقراء', Icons.headphones_rounded),
   memorize('الحفظ والختمات', Icons.flag_rounded),
