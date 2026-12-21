@@ -99,6 +99,14 @@ class _RecitersScreenState extends State<RecitersScreen> {
     }
   }
 
+  Future<void> _deleteAudio() async {
+    final code = _selectedRecitation;
+    if (code == null) return;
+    await _player.stop();
+    await OfflineAudioStore.delete(recitationCode: code, surah: _surah);
+    if (mounted) setState(() { _offlineAvailable = false; _hasLoadedAudio = false; _playing = false; });
+  }
+
   Future<void> _downloadAudio() async {
     final code = _selectedRecitation;
     if (code == null || _downloadingAudio) return;
@@ -253,9 +261,9 @@ class _RecitersScreenState extends State<RecitersScreen> {
         ),
         const SizedBox(height: 10),
         OutlinedButton.icon(
-          onPressed: _downloadingAudio || _offlineAvailable ? null : _downloadAudio,
-          icon: Icon(_offlineAvailable ? Icons.download_done_rounded : Icons.download_for_offline_rounded),
-          label: Text(_offlineAvailable ? 'محفوظة دون إنترنت' : 'تنزيل السورة للاستماع دون إنترنت'),
+          onPressed: _downloadingAudio ? null : (_offlineAvailable ? _deleteAudio : _downloadAudio),
+          icon: Icon(_offlineAvailable ? Icons.delete_outline_rounded : Icons.download_for_offline_rounded),
+          label: Text(_offlineAvailable ? 'حذف التنزيل' : 'تنزيل السورة للاستماع دون إنترنت'),
         ),
         if (_downloadingAudio) ...[
           const SizedBox(height: 7),
