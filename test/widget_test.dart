@@ -62,7 +62,7 @@ void main() {
 
     final page = find.byType(QuranTextPage);
     expect(page, findsWidgets);
-    expect(find.descendant(of: page.first, matching: find.byType(FittedBox)), findsOneWidget);
+    expect(find.descendant(of: page.first, matching: find.byWidgetPredicate((widget) => widget is FittedBox && widget.alignment == Alignment.topCenter)), findsOneWidget);
     expect(find.descendant(of: page.first, matching: find.byType(SingleChildScrollView)), findsNothing);
     expect(tester.takeException(), isNull);
 
