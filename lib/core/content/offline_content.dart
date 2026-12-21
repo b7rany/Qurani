@@ -223,12 +223,10 @@ class OfflineContent {
     return openDatabase(file.path, readOnly: true);
   }
 
+  // التطبيق يعرض التفسيرين المعتمدين فقط، حتى لو احتوت قاعدة المصدر
+  // على تفاسير أخرى لا تدخل ضمن نطاق قرآني الحالي.
   static const _tafsirColumnHints = <String, List<String>>{
     'المختصر': ['mukhtasar'],
-    'السعدي': ['saadi', 'sadi', 'saad', 'sa3di'],
-    'ابن كثير': ['kathir', 'katheer', 'kasir'],
-    'الطبري': ['tabari', 'tabary', 'tabri'],
-    'البغوي': ['baghawi', 'bagawi', 'baghawy', 'bagwi'],
   };
 
   /// أسماء التفاسير الموجودة فعلاً في القاعدة المنزّلة، بالترتيب المعروض.
