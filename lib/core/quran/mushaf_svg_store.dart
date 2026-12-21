@@ -156,8 +156,10 @@ class MushafSvgStore {
         '${page.toString().padLeft(3, '0')}.svg',
     ];
     final files = archive.files.where((file) => file.isFile).toList()
-      ..sort((a, b) => a.name.compareTo(b.name));
-    final actualNames = files.map((file) => file.name).toList();
+      ..sort((a, b) => a.name.split('/').last.compareTo(b.name.split('/').last));
+    // Some published ZIPs wrap the SVG pages in a directory. Validate the
+    // exact page filenames while allowing a harmless archive folder prefix.
+    final actualNames = files.map((file) => file.name.split('/').last).toList();
     if (actualNames.length != expectedNames.length) {
       throw FormatException('عدد صفحات الجزء $part غير مطابق.');
     }
