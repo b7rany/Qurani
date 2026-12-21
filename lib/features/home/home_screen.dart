@@ -8,7 +8,7 @@ import '../bookmarks/bookmarks_screen.dart';
 import '../progress/progress_screen.dart';
 import '../search/quran_search_screen.dart';
 import '../content/content_library_screen.dart';
-import '../hadith/hadith_library_screen.dart';
+import '../hadith/hadith_section_screen.dart';
 import '../mushaf/mushaf_screen.dart';
 import '../memorization/memorized_screen.dart';
 import '../reader/reader_screen.dart';
@@ -47,9 +47,9 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TafsirScreen()));
   }
 
-  void _openHadith(String collection) {
+  void _openHadithSection() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => HadithLibraryScreen(collection: collection),
+      builder: (_) => const HadithSectionScreen(),
     ));
   }
 
@@ -57,10 +57,8 @@ class _HomeScreenState extends State<HomeScreen> {
     switch (destination) {
       case DrawerDestination.mushaf:
         _goTo(1);
-      case DrawerDestination.bukhari:
-        _openHadith('صحيح البخاري');
-      case DrawerDestination.muslim:
-        _openHadith('صحيح مسلم');
+      case DrawerDestination.hadith:
+        _openHadithSection();
       case DrawerDestination.content:
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen()));
       case DrawerDestination.settings:
@@ -269,40 +267,44 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-            child: Row(
-              children: [
-                Text('كتب الحديث', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: q.textStrong)),
-                const Spacer(),
-                Text('كتابان مستقلان', style: TextStyle(color: q.gold, fontSize: 11, fontWeight: FontWeight.w700)),
-              ],
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverGrid(
-            delegate: SliverChildListDelegate([
-              _HadithBookCard(
-                title: 'صحيح البخاري',
-                author: 'الإمام البخاري',
-                icon: Icons.menu_book_rounded,
-                accent: const Color(0xFFB78A43),
-                onTap: () => _openHadith('صحيح البخاري'),
+            padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
+            child: Card(
+              elevation: 0,
+              color: q.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: BorderSide(color: q.border),
               ),
-              _HadithBookCard(
-                title: 'صحيح مسلم',
-                author: 'الإمام مسلم',
-                icon: Icons.auto_stories_rounded,
-                accent: const Color(0xFF557D68),
-                onTap: () => _openHadith('صحيح مسلم'),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(22),
+                onTap: _openHadithSection,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Row(children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        color: q.tintA,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Icon(Icons.menu_book_rounded, color: q.accent, size: 29),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('الأحاديث النبوية',
+                          style: TextStyle(color: q.textStrong, fontSize: 16, fontWeight: FontWeight.w900)),
+                        const SizedBox(height: 5),
+                        Text('صحيح البخاري وصحيح مسلم في قسم واحد',
+                          style: TextStyle(color: q.textMuted, fontSize: 11)),
+                      ],
+                    )),
+                    Icon(Icons.chevron_left_rounded, color: q.textMuted),
+                  ]),
+                ),
               ),
-            ]),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: 1.12,
             ),
           ),
         ),

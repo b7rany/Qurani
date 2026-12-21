@@ -6,22 +6,22 @@ class AppTheme {
   static const _green = Color(0xFF07533D);
   static const _gold = Color(0xFFB58A43);
 
-  // التصميم الأخضر القرآني: الاختيار الافتراضي والنهاري.
+  // الثيم النهاري: أخضر قرآني مع خلفيات كريمية فاتحة.
   static ThemeData green() => _build(
     Brightness.light,
     const Color(0xFFE5F0E8),
-    const Color(0xFFF2F7F2),
+    const Color(0xFFF8F5EC),
     const Color(0xFF173D2E),
-    coffee: false,
+    night: false,
   );
 
-  // تصميم بني القهوة الليلي: خلفيات بنية داكنة ونصوص كريمية واضحة.
-  static ThemeData coffee() => _build(
+  // الثيم الليلي: أخضر داكن مع نصوص كريمية ولمسات ذهبية هادئة.
+  static ThemeData night() => _build(
     Brightness.dark,
-    const Color(0xFF1B140F),
-    const Color(0xFF2A1E17),
+    const Color(0xFF101D17),
+    const Color(0xFF1B2A22),
     const Color(0xFFF5EBDD),
-    coffee: true,
+    night: true,
   );
 
   static ThemeData _build(
@@ -29,44 +29,37 @@ class AppTheme {
     Color background,
     Color surface,
     Color text, {
-    required bool coffee,
+    required bool night,
   }) {
-    final dark = brightness == Brightness.dark;
-    final accent = coffee ? const Color(0xFFD2A66B) : (dark ? const Color(0xFF9BD2B2) : _green);
-    final gold = coffee ? const Color(0xFFB58A43) : (dark ? const Color(0xFFE0B86F) : _gold);
-    final muted = coffee
-        ? const Color(0xFFD0BDA8)
-        : (dark ? const Color(0xFFB9C9BF) : const Color(0xFF637168));
-    final border = coffee
-        ? const Color(0xFF594236)
-        : (dark ? const Color(0xFF456353) : const Color(0xFFDDE5DD));
+    final accent = night ? const Color(0xFFA8D5B8) : _green;
+    final gold = night ? const Color(0xFFE0BD78) : _gold;
+    final muted = night ? const Color(0xFFBACBBF) : const Color(0xFF637168);
+    final border = night ? const Color(0xFF3B5144) : const Color(0xFFDDE5DD);
     final colors = QuraniColors(
       background: background,
       surface: surface,
-      surfaceAlt: coffee
-          ? const Color(0xFF38291F)
-          : (dark ? const Color(0xFF20372D) : const Color(0xFFDCEADF)),
+      surfaceAlt: night ? const Color(0xFF24382C) : const Color(0xFFE8F0E8),
       textStrong: text,
       textMuted: muted,
       accent: accent,
       gold: gold,
       border: border,
-      tintA: coffee ? const Color(0xFF3B2B20) : (dark ? const Color(0xFF233B30) : const Color(0xFFE5F0E8)),
-      tintB: coffee ? const Color(0xFF463326) : (dark ? const Color(0xFF3A3324) : const Color(0xFFF5EBD7)),
-      tintC: coffee ? const Color(0xFF302720) : (dark ? const Color(0xFF273448) : const Color(0xFFE8EDF7)),
-      heroGreen: coffee ? const Color(0xFF493021) : (dark ? const Color(0xFF173D30) : _green),
+      tintA: night ? const Color(0xFF263D30) : const Color(0xFFE5F0E8),
+      tintB: night ? const Color(0xFF3A3527) : const Color(0xFFF5EBD7),
+      tintC: night ? const Color(0xFF293747) : const Color(0xFFE8EDF7),
+      heroGreen: night ? const Color(0xFF123D2D) : _green,
     );
     final scheme = ColorScheme.fromSeed(
-      seedColor: coffee ? const Color(0xFF9B6B45) : _green,
+      seedColor: _green,
       brightness: brightness,
     ).copyWith(
       surface: surface,
       onSurface: text,
       onSurfaceVariant: muted,
       primary: accent,
-      onPrimary: coffee ? const Color(0xFF24170F) : Colors.white,
+      onPrimary: night ? const Color(0xFF102218) : Colors.white,
       secondary: gold,
-      onSecondary: coffee ? const Color(0xFF24170F) : const Color(0xFF2B2112),
+      onSecondary: const Color(0xFF2B2112),
     );
     return ThemeData(
       useMaterial3: true,
@@ -90,15 +83,11 @@ class AppTheme {
         bodyColor: text,
         displayColor: text,
       ),
-      dividerTheme: DividerThemeData(
-        color: border,
-        thickness: 1,
-        space: 1,
-      ),
+      dividerTheme: DividerThemeData(color: border, thickness: 1, space: 1),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: coffee ? const Color(0xFF493326) : const Color(0xFF174B38),
-        contentTextStyle: TextStyle(color: coffee ? const Color(0xFFFFF4E6) : Colors.white),
-        actionTextColor: coffee ? const Color(0xFFE8C58F) : const Color(0xFFD8EBDD),
+        backgroundColor: night ? const Color(0xFF263D30) : const Color(0xFF174B38),
+        contentTextStyle: TextStyle(color: night ? const Color(0xFFF5EBDD) : Colors.white),
+        actionTextColor: night ? const Color(0xFFE0BD78) : const Color(0xFFD8EBDD),
         behavior: SnackBarBehavior.floating,
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(

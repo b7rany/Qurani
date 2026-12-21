@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'mushaf_pdf_page_view.dart';
+import 'mushaf_svg_page_view.dart';
 import 'quran_text_page.dart';
 
 import '../../core/format/arabic_numbers.dart';
@@ -52,8 +52,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         children: [
           Expanded(
             child: settings.pageMode
-                ? MushafPdfPageView(
-                    edition: settings.edition,
+                ? MushafSvgPageView(
                     page: _page,
                     onPageChanged: _setPage,
                     fallback: textPager,

@@ -7,8 +7,7 @@ enum DrawerDestination {
   content('تنزيل المكتبة دون إنترنت', Icons.cloud_download_rounded),
   reciters('الاستماع للقراء', Icons.headphones_rounded),
   memorize('الحفظ والختمات', Icons.flag_rounded),
-  bukhari('صحيح البخاري', Icons.verified_rounded),
-  muslim('صحيح مسلم', Icons.library_books_rounded),
+  hadith('الأحاديث النبوية', Icons.menu_book_rounded),
   search('البحث والمفضلة', Icons.search_rounded),
   settings('الإعدادات', Icons.settings_rounded),
   sources('المصادر والتراخيص', Icons.fact_check_rounded);
