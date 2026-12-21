@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class QuranReciter {
   const QuranReciter({required this.code, required this.name, required this.nameLatin, required this.recitationCount});
@@ -47,14 +48,29 @@ class Mp3QuranApi {
       'locale': 'ar',
       if (query.trim().isNotEmpty) 'q': query.trim(),
     });
-    final json = await _get(uri);
-    final rows = (json['data'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => QuranReciter.fromJson(Map<String, dynamic>.from(e)))
-        .where((e) => e.code.isNotEmpty && e.name.isNotEmpty)
-        .toList();
-    rows.sort((a, b) => a.name.compareTo(b.name));
-    return rows;
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final json = await _get(uri);
+      final rows = (json['data'] as List? ?? const [])
+          .whereType<Map>()
+          .map((e) => QuranReciter.fromJson(Map<String, dynamic>.from(e)))
+          .where((e) => e.code.isNotEmpty && e.name.isNotEmpty)
+          .toList();
+      rows.sort((a, b) => a.name.compareTo(b.name));
+      await prefs.setString('audio.reciters', jsonEncode(rows.map((e) => {
+        'code': e.code, 'name': e.name, 'name_latin': e.nameLatin,
+        'recitation_count': e.recitationCount,
+      }).toList()));
+      return rows;
+    } catch (_) {
+      final cached = prefs.getString('audio.reciters');
+      if (cached == null) rethrow;
+      final decoded = jsonDecode(cached);
+      if (decoded is! List) rethrow;
+      return decoded.whereType<Map>()
+          .map((e) => QuranReciter.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    }
   }
 
   static Future<List<QuranRecitation>> recitations(String reciterCode) async {
@@ -63,12 +79,29 @@ class Mp3QuranApi {
       'all': 'true',
       'locale': 'ar',
     });
-    final json = await _get(uri);
-    return (json['data'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => QuranRecitation.fromJson(Map<String, dynamic>.from(e)))
-        .where((e) => e.code.isNotEmpty)
-        .toList();
+    final prefs = await SharedPreferences.getInstance();
+    final cacheKey = 'audio.recitations.${Uri.encodeComponent(reciterCode)}';
+    try {
+      final json = await _get(uri);
+      final rows = (json['data'] as List? ?? const [])
+          .whereType<Map>()
+          .map((e) => QuranRecitation.fromJson(Map<String, dynamic>.from(e)))
+          .where((e) => e.code.isNotEmpty)
+          .toList();
+      await prefs.setString(cacheKey, jsonEncode(rows.map((e) => {
+        'code': e.code, 'style': e.style, 'riwayahs': [{'code': e.riwayah}],
+        'coverage': {'surahs': e.surahs},
+      }).toList()));
+      return rows;
+    } catch (_) {
+      final cached = prefs.getString(cacheKey);
+      if (cached == null) rethrow;
+      final decoded = jsonDecode(cached);
+      if (decoded is! List) rethrow;
+      return decoded.whereType<Map>()
+          .map((e) => QuranRecitation.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    }
   }
 
   static Future<String> surahAudioUrl(String recitationCode, int surah) async {
