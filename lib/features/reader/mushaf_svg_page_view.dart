@@ -216,66 +216,74 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
 
   @override
   Widget build(BuildContext context) {
-    if (_completed == 0) {
-      return Column(
-        children: [
-          _downloadBanner(context),
-          Expanded(child: Stack(fit: StackFit.expand, children: [widget.fallback, _ayahPickerButton(widget.page)])),
-        ],
-      );
-    }
-
-    return ColoredBox(
-      color: const Color(0xFFF4EBD8),
-      child: PageView.builder(
-        controller: _controller,
-        itemCount: MushafSvgStore.pageCount,
-        onPageChanged: widget.onPageChanged,
-        itemBuilder: (context, index) {
-          final page = index + 1;
-          return FutureBuilder<File?>(
-            future: MushafSvgStore.pageFile(page),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              final file = snapshot.data;
-              if (file == null) return Stack(fit: StackFit.expand, children: [widget.fallback, _ayahPickerButton(page)]);
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) => InteractiveViewer(
-                      minScale: 1,
-                      maxScale: 5,
-                      constrained: true,
-                      boundaryMargin: const EdgeInsets.all(12),
-                      child: SizedBox(
-                        width: constraints.maxWidth,
-                        height: constraints.maxHeight,
-                        child: Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: SvgPicture.file(
-                            file,
-                            width: constraints.maxWidth - 8,
-                            height: constraints.maxHeight - 8,
-                            fit: BoxFit.contain,
-                            alignment: Alignment.center,
-                            placeholderBuilder: (_) => const Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+    return Column(
+      children: [
+        if (_completed < MushafSvgStore.pageCount) _downloadBanner(context),
+        Expanded(
+          child: _completed == 0
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [widget.fallback, _ayahPickerButton(widget.page)],
+                )
+              : ColoredBox(
+                  color: const Color(0xFFF4EBD8),
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: MushafSvgStore.pageCount,
+                    onPageChanged: widget.onPageChanged,
+                    itemBuilder: (context, index) {
+                      final page = index + 1;
+                      return FutureBuilder<File?>(
+                        future: MushafSvgStore.pageFile(page),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return const Center(child: CircularProgressIndicator());
+                          }
+                          final file = snapshot.data;
+                          if (file == null) {
+                            return Stack(
+                              fit: StackFit.expand,
+                              children: [widget.fallback, _ayahPickerButton(page)],
+                            );
+                          }
+                          return Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              LayoutBuilder(
+                                builder: (context, constraints) => InteractiveViewer(
+                                  minScale: 1,
+                                  maxScale: 5,
+                                  constrained: true,
+                                  boundaryMargin: const EdgeInsets.all(12),
+                                  child: SizedBox(
+                                    width: constraints.maxWidth,
+                                    height: constraints.maxHeight,
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(4),
+                                      child: SvgPicture.file(
+                                        file,
+                                        width: constraints.maxWidth - 8,
+                                        height: constraints.maxHeight - 8,
+                                        fit: BoxFit.contain,
+                                        alignment: Alignment.center,
+                                        placeholderBuilder: (_) => const Center(
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              _ayahPickerButton(page),
+                            ],
+                          );
+                        },
+                      );
+                    },
                   ),
-                  _ayahPickerButton(page),
-                ],
-              );
-            },
-          );
-        },
-      ),
+                ),
+        ),
+      ],
     );
   }
 
