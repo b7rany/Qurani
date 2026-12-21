@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/content/offline_content.dart';
-import '../../core/quran/mushaf_pdf_store.dart';
+import '../../core/quran/mushaf_svg_store.dart';
 import '../../core/theme/app_colors.dart';
 
 class ContentLibraryScreen extends StatefulWidget {
@@ -30,7 +30,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   Future<void> _refresh() async {
     final quran = await OfflineContent.hasQuranDatabase();
     final hafs = await OfflineContent.hasRiwayah('حفص عن عاصم');
-    final madinah = await MushafPdfStore.existingFile('مصحف المدينة') != null;
+    final madinah = await MushafSvgStore.isReady();
     final hadith = await OfflineContent.hasHadithDatabase();
     if (!mounted) return;
     setState(() {
@@ -80,15 +80,9 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
     }
     setState(() => _status = 'تنزيل القرآن والتفسير الميسر والمختصر وأسباب النزول');
     await OfflineContent.downloadQuranLibrary(onProgress: _onProgress);
-    // صور الصفحات اختيارية: القراءة دون إنترنت تعمل من نص المصحف المضمّن،
-    // فلا نوقف بقية المكتبة إن فشل تنزيل هذا الملف الكبير.
-    setState(() => _status = 'تنزيل صور صفحات مصحف المدينة (اختياري)');
-    try {
-      await MushafPdfStore.download('مصحف المدينة', onProgress: _onProgress);
-    } catch (_) {
-      _extraNote = 'تعذر تنزيل صور الصفحات الآن، لكن المصحف يعمل دون إنترنت '
-          'من النص المحفوظ. أعد محاولة تنزيل الصور لاحقاً من بطاقة مصحف المدينة.';
-    }
+    // تنزيل صفحات مصحف المدينة الأصلية بصيغة SVG (604 صفحة).
+    setState(() => _status = 'تنزيل صفحات مصحف المدينة الأصلية — 604 صفحة');
+    await MushafSvgStore.download(onProgress: _onProgress);
     setState(() => _status = 'تنزيل صحيح البخاري وصحيح مسلم والتحقق من جميع الأحاديث');
     await OfflineContent.downloadHadithLibrary(
       onProgress: _onProgress,
@@ -102,7 +96,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
       () => OfflineContent.downloadQuranLibrary(onProgress: _onProgress));
 
   Future<void> _downloadMushaf(String edition) => _run('تنزيل $edition',
-      () => MushafPdfStore.download(edition, onProgress: _onProgress).then((_) {}));
+      () => MushafSvgStore.download(onProgress: _onProgress));
 
   @override
   Widget build(BuildContext context) {
@@ -177,9 +171,9 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
             const SizedBox(height: 12),
             _contentCard(
               q,
-              icon: Icons.picture_as_pdf_rounded,
-              title: 'صور صفحات مصحف المدينة (اختياري)',
-              description: 'ملف كبير لعرض الصفحات المصوّرة مع التكبير. القراءة بالصفحات تعمل دون إنترنت حتى بدونه، ويستكمل التنزيل من حيث توقف عند انقطاع الاتصال.',
+              icon: Icons.auto_awesome_rounded,
+              title: 'صفحات مصحف المدينة الأصلية — SVG',
+              description: '604 صفحة أصلية عالية الوضوح بصيغة SVG مع التكبير. الحجم الإجمالي للملفات نحو 432 ميجابايت قبل أي ضغط؛ تُنزّل مرة واحدة وتعمل بعدها دون إنترنت، ويُستكمل تنزيل الصفحات الناقصة تلقائياً.',
               ready: _madinahReady,
               status: _madinahReady ? 'تم تنزيل المصحف' : 'لم يتم التنزيل',
               onPressed: () => _downloadMushaf('مصحف المدينة'),
@@ -197,7 +191,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                   OfflineContent.downloadHadithLibrary(onProgress: _onProgress)),
             ),
             const SizedBox(height: 18),
-            Text('ينزّل الزر أعلاه القرآن والتفاسير ومصحف المدينة والصحيحين. بعد اكتمال التنزيل تعمل المكتبة دون اتصال. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
+            Text('ينزّل الزر أعلاه القرآن والتفاسير وصفحات مصحف المدينة الـ604 والصحيحين. بعد اكتمال التنزيل تعمل المكتبة دون اتصال. يتطلب التنزيل اتصالاً مستقراً ومساحة تخزين كافية. لا تحذف بيانات التطبيق بعد التنزيل حتى لا تفقد المكتبة المحلية.',
               textAlign: TextAlign.center,
               style: TextStyle(color: q.textMuted, fontSize: 11, height: 1.6)),
           ],
