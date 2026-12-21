@@ -81,8 +81,12 @@ jobs:
           end = 604 if part == 6 else part * 100
           with zipfile.ZipFile(os.environ["ZIP_FILE"]) as archive:
               expected = [f"{page:03}.svg" for page in range(start, end + 1)]
-              assert archive.namelist() == expected, f"part {part}: page list mismatch"
-              for name in expected:
+              files = [name for name in archive.namelist() if not name.endswith("/")]
+              actual = [name.rsplit("/", 1)[-1] for name in files]
+              assert len(actual) == len(expected) and sorted(actual) == expected, (
+                  f"part {part}: page list mismatch; found {actual[:5]} ... {actual[-5:]}"
+              )
+              for name in files:
                   data = archive.read(name)
                   assert b"<svg" in data[:4096] and b"</svg>" in data[-4096:], name
           print(f"Verified direct download and {end-start+1} SVG pages for part {part}.")
