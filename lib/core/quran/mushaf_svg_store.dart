@@ -92,7 +92,7 @@ class MushafSvgStore {
         final part = File('${target.path}.part');
         try {
           await ResumableDownload.fetch(
-            Uri.parse('$_baseUrl/$page.svg'),
+            Uri.parse('$_baseUrl/${page.toString().padLeft(3, '0')}.svg'),
             part,
             attempts: 5,
           );
