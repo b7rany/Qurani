@@ -39,6 +39,10 @@ class _TafsirScreenState extends State<TafsirScreen> {
 
   Future<void> _init() async {
     try {
+      // Copy the bundled database into the app's private storage on first use.
+      if (!await OfflineContent.hasQuranDatabase()) {
+        await OfflineContent.downloadQuranLibrary();
+      }
       final sources = await OfflineContent.availableTafsirSources();
       if (!mounted) return;
       setState(() {

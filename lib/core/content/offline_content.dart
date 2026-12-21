@@ -21,9 +21,6 @@ class OfflineContent {
     'حفص عن عاصم': 'hafs/data/hafsData_v18.json',
   };
 
-  static const _tafsirDbUrl =
-      'https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db';
-
   static const _quranBase =
       'https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/';
 
@@ -147,7 +144,6 @@ class OfflineContent {
     if (await temp.exists()) await temp.delete();
     // The tafsir database is bundled into the APK by CI. Copy it locally
     // on first use so reading and searching never depend on a network URL.
-    var copied = false;
     try {
       final bundled = await rootBundle.load('assets/quran/quran.db');
       final bytes = bundled.buffer.asUint8List(
@@ -159,19 +155,9 @@ class OfflineContent {
       await sink.flush();
       await sink.close();
       onProgress?.call(bytes.length, bytes.length);
-      copied = true;
     } catch (_) {
-      // النسخة المضمّنة غير موجودة أو تعذر قراءتها: ننزّلها من الإنترنت.
       if (await temp.exists()) await temp.delete();
-    }
-    if (!copied) {
-      final part = await _file('quran.db.part');
-      await ResumableDownload.fetch(
-        Uri.parse(_tafsirDbUrl),
-        part,
-        onProgress: onProgress,
-      );
-      await part.rename(temp.path);
+      throw StateError('قاعدة القرآن والتفاسير وأسباب النزول غير مضمّنة في نسخة التطبيق.');
     }
     Database? db;
     try {

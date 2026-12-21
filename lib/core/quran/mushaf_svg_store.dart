@@ -19,20 +19,20 @@ class MushafSvgStore {
   static const List<int> _partStarts = [1, 101, 201, 301, 401, 501];
   static const List<int> _partEnds = [100, 200, 300, 400, 500, 604];
   static const List<String> _partUrls = [
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-1.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-2.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-3.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-4.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-5.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-6.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-1.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-2.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-3.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-4.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-5.zip',
+    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-6.zip',
   ];
   static const List<String> _partSha256 = [
-    'd700f20facf75970dfd023b8005d01c9183d060fba8bd188a4b5e6e3b06cd4b4',
-    '68a71285956bb6ff8d6e0723ea3ebf78fd6feb249287c4ad123e0d2abcb9263b',
-    '9430c525e80b90846fa43ab067ad71d90010f5e8aba366669a1cb9de28fcca19',
-    'e632cb066c4cacc7963f5246212409db27c064f8f2d8c2665cc9d168b5e7d117',
-    '495bf48a732bc8f42236ceb2883f586453b6c7b77708dd4ebacea11c42c206de',
-    '1522c501276bdb3b1458c5be1158e4a5fa996a2735813a3407ec33d295d32b91',
+    '7526e6692c0bb12d1a95237ae71d32306138cbf42fb3f96c14e3467bdaef7c00',
+    'c1c7a23c95a8d26a94ee6e944221a4d0e5065f50d1062ef31548c919463976be',
+    '89e3cbacf49d25b2d7e96397726b153b0fac77cd5390ae1b41e4b640a9be5b80',
+    'add94fa7bb5b3430b84617e6c2a1491e453b6f2020a955657025e4a0cf9661a9',
+    'a8493c79b265ff4905271d3b17777d636d49f16bfdb05945e8f7cf4e19681f72',
+    '307524e1672cfbcb744c6681b2d1119aa7d5e1518a94e2929eaa7fcc4ffcbcbc',
   ];
 
   static Future<Directory> _directory() async {
