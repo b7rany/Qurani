@@ -55,20 +55,20 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/mushaf-release-check"
           urls=(
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-1.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-2.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-3.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-4.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-5.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-svg-part-6.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-1.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-2.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-3.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-4.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-5.zip"
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-6.zip"
           )
           hashes=(
-            "7526e6692c0bb12d1a95237ae71d32306138cbf42fb3f96c14e3467bdaef7c00"
-            "c1c7a23c95a8d26a94ee6e944221a4d0e5065f50d1062ef31548c919463976be"
-            "89e3cbacf49d25b2d7e96397726b153b0fac77cd5390ae1b41e4b640a9be5b80"
-            "add94fa7bb5b3430b84617e6c2a1491e453b6f2020a955657025e4a0cf9661a9"
-            "a8493c79b265ff4905271d3b17777d636d49f16bfdb05945e8f7cf4e19681f72"
-            "307524e1672cfbcb744c6681b2d1119aa7d5e1518a94e2929eaa7fcc4ffcbcbc"
+            "1c1788e142d77bbf140a13e31f2d828c77cc4e01de01841808f3df833adbff1f"
+            "9420e44f53d1bc0a0b03f8a5a1a5133f0df1627d0d4cdba3806e6f324471785f"
+            "00026f65caea99eb7efa494d220d5bbc5fe3f111978dbe1a75bc0126f965db85"
+            "e35bc9c744383342d616649a47f833ff10f66e30186d45d1a2bb198ba0c821e5"
+            "c67070131247ad12ef6eb553a0ff90ab0e0e7bf32bcbb0cafac4a47d41824ec0"
+            "8f4e015fa3a9b499b961f027f2899b9344d5520b76069e684d7be74ef1448255"
           )
           for i in 0 1 2 3 4 5; do
             file="$RUNNER_TEMP/mushaf-release-check/part-$((i+1)).zip"
