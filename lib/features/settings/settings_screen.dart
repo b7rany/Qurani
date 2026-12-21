@@ -57,8 +57,8 @@ class _SettingsBody extends StatelessWidget {
                     child: SegmentedButton<QuraniThemeChoice>(
                       showSelectedIcon: false,
                       segments: const [
-                        ButtonSegment(value: QuraniThemeChoice.green, label: Text('الأخضر')),
-                        ButtonSegment(value: QuraniThemeChoice.coffee, label: Text('بني القهوة')),
+                        ButtonSegment(value: QuraniThemeChoice.green, label: Text('نهاري')),
+                        ButtonSegment(value: QuraniThemeChoice.night, label: Text('ليلي')),
                       ],
                       selected: {s.themeChoice},
                       onSelectionChanged: (value) => s.setThemeChoice(value.first),
@@ -232,9 +232,9 @@ Future<void> showSourcesDialog(BuildContext context) {
       title: const Text('المصادر والتراخيص'),
       content: const SingleChildScrollView(child: Text(
         'رواية حفص عن عاصم: بيانات النص العثماني ومواضع الصفحات والسطور من بيانات مجمع الملك فهد لطباعة المصحف الشريف.\n\n'
-        'مصحف المدينة النبوية: صفحات المصحف برواية حفص في ملف PDF قابل للتكبير والتنقل بين الصفحات، ويحفظ محلياً بعد التنزيل.\n\n'
+        'مصحف المدينة النبوية: صفحات مصحف المدينة برواية حفص بصيغة SVG عالية الدقة، تُنزّل على أجزاء قابلة للاستكمال وتحفظ محلياً.\n\n'
         'التفسير الميسر والتفسير المختصر وأسباب النزول: بيانات من قاعدة مركز تفسير للدراسات القرآنية، مع إظهار أسباب النزول للآيات التي لها توثيق في المصدر. الترخيص CC BY 4.0، مع نسبة المحتوى إلى مركز تفسير (tafsir.net).\n\n'
-        'تُنزّل المحتويات المعتمدة وتحفظ محلياً للعمل دون اتصال. كتب الحديث والروايات الأخرى مؤجلة لمرحلة لاحقة.',
+        'تُنزّل المحتويات المعتمدة وتحفظ محلياً للعمل دون اتصال. قسم الأحاديث يضم صحيح البخاري وصحيح مسلم، ويُبنى فهرسهما محلياً بعد تنزيل حزمة البيانات والتحقق منها.',
         style: TextStyle(height: 1.7),
       )),
       actions: [
