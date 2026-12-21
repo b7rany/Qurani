@@ -307,4 +307,113 @@ class OfflineContent {
     }
   }
 
+
+  static String _normalizeSearchText(String value) => value
+      .replaceAll(RegExp(r'[\\u064B-\\u065F\\u0670\\u0640]'), '')
+      .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
+      .replaceAll('ى', 'ي')
+      .replaceAll('ة', 'ه')
+      .replaceAll(RegExp(r'\\s+'), ' ')
+      .trim();
+
+  /// Searches the bundled/local tafsir and asbab database without network access.
+  static Future<List<Map<String, dynamic>>> searchLibrary(
+    String query, {
+    int limit = 100,
+  }) async {
+    final normalized = _normalizeSearchText(query);
+    if (normalized.length < 2) return const [];
+    final db = await openQuranDatabase();
+    final results = <Map<String, dynamic>>[];
+
+    Future<void> collect({
+      required String table,
+      required String surahColumn,
+      required String ayahColumn,
+      required List<String> textColumns,
+      required String source,
+      required String kind,
+    }) async {
+      final columns = <String>{surahColumn, ayahColumn, ...textColumns}.toList();
+      final rows = await db.query(table, columns: columns);
+      for (final row in rows) {
+        final surah = int.tryParse(row[surahColumn]?.toString() ?? '');
+        final ayah = int.tryParse(row[ayahColumn]?.toString() ?? '');
+        if (surah == null || surah < 1 || surah > 114 ||
+            ayah == null || ayah < 1) {
+          continue;
+        }
+        for (final column in textColumns) {
+          final value = row[column]?.toString().trim() ?? '';
+          if (value.isEmpty || !_normalizeSearchText(value).contains(normalized)) {
+            continue;
+          }
+          results.add({
+            'kind': kind,
+            'source': source,
+            'sura': surah,
+            'aya': ayah,
+            'text': value.length > 700 ? '${value.substring(0, 700)}…' : value,
+          });
+          if (results.length >= limit) return;
+        }
+        if (results.length >= limit) return;
+      }
+    }
+
+    try {
+      await collect(
+        table: 'tafsir_moyassar',
+        surahColumn: 'sura',
+        ayahColumn: 'aya',
+        textColumns: const ['tafsir'],
+        source: 'التفسير الميسر',
+        kind: 'tafsir',
+      );
+
+      final tafsirInfo = await db.rawQuery('PRAGMA table_info(QuranTafseer)');
+      final tafsirNames = tafsirInfo.map((e) => e['name'].toString()).toSet();
+      if (tafsirNames.contains('surahNo') && tafsirNames.contains('ayahNo')) {
+        final available = await _tafsirColumns(db);
+        for (final entry in available.entries) {
+          if (results.length >= limit) break;
+          await collect(
+            table: 'QuranTafseer',
+            surahColumn: 'surahNo',
+            ayahColumn: 'ayahNo',
+            textColumns: [entry.value],
+            source: 'التفسير ${entry.key}',
+            kind: 'tafsir',
+          );
+        }
+      }
+
+      if (results.length < limit) {
+        final asbabInfo = await db.rawQuery('PRAGMA table_info(ayah_content_nozool)');
+        final names = asbabInfo.map((e) => e['name'].toString()).toSet();
+        final surahColumn = names.contains('surahNo') ? 'surahNo' : 'sura';
+        final ayahColumn = names.contains('ayahNo') ? 'ayahNo' : 'aya';
+        if (names.contains(surahColumn) && names.contains(ayahColumn)) {
+          final textColumns = asbabInfo
+              .map((e) => e['name'].toString())
+              .where((name) => name != surahColumn &&
+                  name != ayahColumn &&
+                  name.toLowerCase() != 'id')
+              .toList();
+          await collect(
+            table: 'ayah_content_nozool',
+            surahColumn: surahColumn,
+            ayahColumn: ayahColumn,
+            textColumns: textColumns,
+            source: 'أسباب النزول',
+            kind: 'asbab',
+          );
+        }
+      }
+      return results;
+    } finally {
+      await db.close();
+    }
+  }
+
 }
