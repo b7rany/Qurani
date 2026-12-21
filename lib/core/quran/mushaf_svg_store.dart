@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../content/resumable_download.dart';
@@ -81,79 +82,130 @@ class MushafSvgStore {
     }
   }
 
-  /// Downloads only the requested range. Completed pages are never downloaded
-  /// again; incomplete .part files are resumed when the server supports Range.
+  static const List<List<int>> _downloadParts = [
+    [1, 100],
+    [101, 200],
+    [201, 300],
+    [301, 400],
+    [401, 500],
+    [501, 604],
+  ];
+
+  static const String _releaseBase =
+      'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1';
+
+  /// Downloads a verified ZIP release asset for the requested part, then
+  /// extracts SVG pages directly to disk (without loading the 70 MB part into
+  /// memory). Each extracted page is validated before it is marked complete.
   static Future<void> downloadRange({
     required int startPage,
     required int endPage,
     MushafSvgProgress? onProgress,
   }) async {
     _validateRange(startPage, endPage);
-    final dir = await _directory();
-    final rangeTotal = endPage - startPage + 1;
-    final missing = <int>[];
-    var completed = 0;
-
-    for (var page = startPage; page <= endPage; page++) {
-      if (await _validSvg(_pageFile(dir, page))) {
-        completed++;
-      } else {
-        missing.add(page);
-      }
+    final partIndex = _downloadParts.indexWhere(
+      (range) => range[0] == startPage && range[1] == endPage,
+    );
+    if (partIndex < 0) {
+      throw ArgumentError(
+        'اختر أحد أجزاء المصحف الستة لتنزيله: $startPage-$endPage',
+      );
     }
-    onProgress?.call(completed, rangeTotal);
-    if (missing.isEmpty) {
+
+    final dir = await _directory();
+    final total = endPage - startPage + 1;
+    var completed = await completedPagesInRange(startPage, endPage);
+    onProgress?.call(completed, total);
+    if (completed == total) {
       await _writeCompletionMarkerIfReady(dir);
       return;
     }
 
-    var next = 0;
-    Object? firstError;
-
-    Future<void> worker() async {
-      while (true) {
-        if (firstError != null) return;
-        final index = next++;
-        if (index >= missing.length) return;
-        final page = missing[index];
-        final target = _pageFile(dir, page);
-        final part = File('${target.path}.part');
-        try {
-          await ResumableDownload.fetch(
-            Uri.parse('$_baseUrl/${page.toString().padLeft(3, '0')}.svg'),
-            part,
-            attempts: 5,
-          );
-          if (!await _validSvg(part)) {
-            if (await part.exists()) await part.delete();
-            throw FormatException('Invalid SVG page $page');
-          }
-          if (await target.exists()) await target.delete();
-          await part.rename(target.path);
-          completed++;
-          onProgress?.call(completed, rangeTotal);
-        } catch (error) {
-          firstError ??= error;
-        }
-      }
-    }
-
-    await Future.wait(
-      List<Future<void>>.generate(_parallelDownloads, (_) => worker()),
+    final partNumber = partIndex + 1;
+    final zip = File(
+      '${dir.path}/.mushaf-part-$partNumber.zip',
+    );
+    final zipPart = File('${zip.path}.part');
+    final url = Uri.parse(
+      '$_releaseBase/qurani-mushaf-hafs-part-$partNumber.zip',
     );
 
-    if (firstError != null) {
+    try {
+      await ResumableDownload.fetch(
+        url,
+        zipPart,
+        attempts: 5,
+      );
+      if (!await zipPart.exists() || await zipPart.length() < 1000) {
+        throw const FormatException('ملف الجزء المضغوط فارغ أو غير مكتمل.');
+      }
+      if (await zip.exists()) await zip.delete();
+      await zipPart.rename(zip.path);
+
+      final input = InputFileStream(zip.path);
+      late final Archive decoded;
+      try {
+        decoded = ZipDecoder().decodeStream(input, verify: true);
+      } finally {
+        input.closeSync();
+      }
+
+      if (decoded.length != total) {
+        throw FormatException(
+          'عدد صفحات الجزء غير صحيح: ${decoded.length} بدلاً من $total.',
+        );
+      }
+
+      final seen = <int>{};
+      for (final entry in decoded) {
+        if (!entry.isFile) {
+          throw FormatException('عنصر غير متوقع داخل حزمة المصحف: ${entry.name}');
+        }
+        final match = RegExp(r'^(\d{3})\.svg$').firstMatch(entry.name);
+        if (match == null) {
+          throw FormatException('اسم صفحة غير صالح داخل الحزمة: ${entry.name}');
+        }
+        final page = int.parse(match.group(1)!);
+        if (page < startPage || page > endPage || !seen.add(page)) {
+          throw FormatException('رقم صفحة مكرر أو خارج الجزء: $page');
+        }
+
+        final target = _pageFile(dir, page);
+        if (!await _validSvg(target)) {
+          final extracting = File('${target.path}.extracting');
+          if (await extracting.exists()) await extracting.delete();
+          final output = OutputFileStream(extracting.path);
+          try {
+            entry.writeContent(output);
+          } finally {
+            output.closeSync();
+          }
+          if (!await _validSvg(extracting)) {
+            if (await extracting.exists()) await extracting.delete();
+            throw FormatException('تعذر التحقق من صفحة المصحف $page.');
+          }
+          if (await target.exists()) await target.delete();
+          await extracting.rename(target.path);
+        }
+
+        completed = await completedPagesInRange(startPage, endPage);
+        onProgress?.call(completed, total);
+      }
+
+      if (seen.length != total ||
+          completed != total ||
+          !await completedPagesInRange(startPage, endPage).then((v) => v == total)) {
+        throw StateError('لم تكتمل صفحات الجزء $partNumber.');
+      }
+      await zip.delete();
+      await _writeCompletionMarkerIfReady(dir);
+    } catch (error) {
       throw HttpException(
-        'تعذر تنزيل صفحات الجزء $startPage-$endPage. '
-        'اكتمل $completed من $rangeTotal صفحة في هذا الجزء. '
-        'أعد المحاولة وسيُستكمل من الصفحات والبيانات الجزئية المحفوظة. '
-        '($firstError)',
+        'تعذر تنزيل الجزء $partNumber (الصفحات $startPage–$endPage). '
+        'تحقق من الاتصال ثم أعد المحاولة؛ الصفحات المكتملة محفوظة ولن تُنزّل مجدداً. '
+        'التفاصيل: $error',
       );
     }
-    if (completed != rangeTotal) {
-      throw StateError('Only $completed of $rangeTotal pages are valid.');
-    }
-    await _writeCompletionMarkerIfReady(dir);
   }
 
   /// Compatibility entry point for the complete 604-page download.
