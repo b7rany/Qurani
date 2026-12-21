@@ -142,52 +142,56 @@ class MushafSvgStore {
       final input = InputFileStream(zip.path);
       final decoded = ZipDecoder().decodeStream(input, verify: true);
 
-      if (decoded.length != total) {
-        throw FormatException(
-          'عدد صفحات الجزء غير صحيح: ${decoded.length} بدلاً من $total.',
-        );
-      }
-
-      final seen = <int>{};
-      for (final entry in decoded) {
-        if (!entry.isFile) {
-          throw FormatException('عنصر غير متوقع داخل حزمة المصحف: ${entry.name}');
+      try {
+        if (decoded.length != total) {
+          throw FormatException(
+            'عدد صفحات الجزء غير صحيح: ${decoded.length} بدلاً من $total.',
+          );
         }
-        final match = RegExp(r'^(\d{3})\.svg$').firstMatch(entry.name);
-        if (match == null) {
-          throw FormatException('اسم صفحة غير صالح داخل الحزمة: ${entry.name}');
-        }
-        final page = int.parse(match.group(1)!);
-        if (page < startPage || page > endPage || !seen.add(page)) {
-          throw FormatException('رقم صفحة مكرر أو خارج الجزء: $page');
-        }
-
-        final target = _pageFile(dir, page);
-        if (!await _validSvg(target)) {
-          final extracting = File('${target.path}.extracting');
-          if (await extracting.exists()) await extracting.delete();
-          final output = OutputFileStream(extracting.path);
-          try {
-            entry.writeContent(output);
-          } finally {
-            output.closeSync();
+  
+        final seen = <int>{};
+        for (final entry in decoded) {
+          if (!entry.isFile) {
+            throw FormatException('عنصر غير متوقع داخل حزمة المصحف: ${entry.name}');
           }
-          if (!await _validSvg(extracting)) {
+          final match = RegExp(r'^(\d{3})\.svg$').firstMatch(entry.name);
+          if (match == null) {
+            throw FormatException('اسم صفحة غير صالح داخل الحزمة: ${entry.name}');
+          }
+          final page = int.parse(match.group(1)!);
+          if (page < startPage || page > endPage || !seen.add(page)) {
+            throw FormatException('رقم صفحة مكرر أو خارج الجزء: $page');
+          }
+  
+          final target = _pageFile(dir, page);
+          if (!await _validSvg(target)) {
+            final extracting = File('${target.path}.extracting');
             if (await extracting.exists()) await extracting.delete();
-            throw FormatException('تعذر التحقق من صفحة المصحف $page.');
+            final output = OutputFileStream(extracting.path);
+            try {
+              entry.writeContent(output);
+            } finally {
+              output.closeSync();
+            }
+            if (!await _validSvg(extracting)) {
+              if (await extracting.exists()) await extracting.delete();
+              throw FormatException('تعذر التحقق من صفحة المصحف $page.');
+            }
+            if (await target.exists()) await target.delete();
+            await extracting.rename(target.path);
           }
-          if (await target.exists()) await target.delete();
-          await extracting.rename(target.path);
+  
+          completed = await completedPagesInRange(startPage, endPage);
+          onProgress?.call(completed, total);
         }
-
-        completed = await completedPagesInRange(startPage, endPage);
-        onProgress?.call(completed, total);
+  
+        if (seen.length != total || completed != total) {
+          throw StateError('لم تكتمل صفحات الجزء $partNumber.');
+        }
+  
+      } finally {
+        input.closeSync();
       }
-
-      if (seen.length != total || completed != total) {
-        throw StateError('لم تكتمل صفحات الجزء $partNumber.');
-      }
-      input.closeSync();
       await zip.delete();
       await _writeCompletionMarkerIfReady(dir);
     } catch (error) {
