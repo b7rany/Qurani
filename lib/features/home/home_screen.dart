@@ -14,6 +14,7 @@ import '../reader/reader_screen.dart';
 import '../reciters/reciters_screen.dart';
 import '../settings/settings_screen.dart';
 import '../tafsir/tafsir_screen.dart';
+import '../sciences/quran_sciences_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -59,6 +60,9 @@ class _HomeScreenState extends State<HomeScreen> {
         showSourcesDialog(context);
       case DrawerDestination.tafsir:
         _openTafsir();
+        break;
+      case DrawerDestination.sciences:
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QuranSciencesScreen()));
         break;
       case DrawerDestination.reciters:
         Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecitersScreen()));
