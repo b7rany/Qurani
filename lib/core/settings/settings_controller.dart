@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../notifications/friday_kahf_reminder.dart';
 
-enum QuraniThemeChoice { green, coffee }
+enum QuraniThemeChoice { green, night }
 
 const riwayatOptions = <(String, String)>[
   ('حفص عن عاصم', 'hafs'),
@@ -53,10 +53,10 @@ class SettingsController extends ChangeNotifier {
 
   static Future<SettingsController> load() async {
     final p = await SharedPreferences.getInstance();
-    // ترحيل الإعدادات السابقة: الأخضر هو الافتراضي، وكل اختيار بني سابق يبقى بنياً.
+    // ترحيل الإعدادات السابقة: أي اختيار داكن سابق يتحول إلى الثيم الليلي الأخضر.
     final storedTheme = p.getInt('settings.theme') ?? 1;
     final theme = (storedTheme == 2 || storedTheme == 3)
-        ? QuraniThemeChoice.coffee
+        ? QuraniThemeChoice.night
         : QuraniThemeChoice.green;
     return SettingsController(
       themeChoice: theme,
