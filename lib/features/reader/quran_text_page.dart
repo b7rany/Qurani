@@ -282,7 +282,7 @@ class _QuranTextPageState extends State<QuranTextPage> {
     // dimensions would otherwise make the reader scroll vertically.
     return LayoutBuilder(
       builder: (context, constraints) {
-        final pageWidth = (constraints.maxWidth - 20).clamp(1.0, double.infinity);
+        final pageWidth = (constraints.maxWidth - 20).clamp(1.0, double.infinity).toDouble();
         return SizedBox(
           width: constraints.maxWidth,
           height: constraints.maxHeight,
