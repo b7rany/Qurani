@@ -1,0 +1,102 @@
+name: Convert official Madinah Mushaf AI pages to SVG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/bundled-offline-mushaf-ui]
+    paths:
+      - .github/workflows/convert-mushaf-ai.yml
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Install Illustrator import and conversion tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y inkscape ghostscript
+      - name: Download official 604-page AI archive
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 5 --retry-all-errors --silent --show-error \
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs/mushaf-hafs-ai.zip" \
+            -o "$RUNNER_TEMP/mushaf-hafs-ai.zip"
+          python3 - <<'PY'
+          import zipfile, os
+          path = os.path.join(os.environ["RUNNER_TEMP"], "mushaf-hafs-ai.zip")
+          with zipfile.ZipFile(path) as z:
+              bad = z.testzip()
+              assert bad is None, f"Corrupt archive member: {bad}"
+              pages = [n for n in z.namelist() if n.lower().endswith(".ai")]
+              assert len(pages) == 604, f"Expected 604 AI pages, found {len(pages)}"
+              print("Verified original archive:", len(pages), "AI pages")
+          PY
+      - name: Convert and validate all pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ai-source" dist
+          python3 - <<'PY'
+          import zipfile, os
+          archive = os.path.join(os.environ["RUNNER_TEMP"], "mushaf-hafs-ai.zip")
+          target = os.path.join(os.environ["RUNNER_TEMP"], "ai-source")
+          with zipfile.ZipFile(archive) as z:
+              for name in z.namelist():
+                  if name.lower().endswith(".ai"):
+                      z.extract(name, target)
+          PY
+          mapfile -t pages < <(find "$RUNNER_TEMP/ai-source" -type f -name '*.ai' | sort)
+          test "${#pages[@]}" -eq 604
+          for input in "${pages[@]}"; do
+            base="$(basename "$input")"
+            number="${base%%___*}"
+            [[ "$number" =~ ^[0-9]{3}$ ]]
+            output="dist/$number.svg"
+            if ! inkscape "$input" --export-text-to-path --export-plain-svg --export-filename="$output" >/dev/null 2>&1; then
+              pdf="$RUNNER_TEMP/$number.pdf"
+              gs -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite -dCompatibilityLevel=1.7 -sOutputFile="$pdf" "$input"
+              inkscape "$pdf" --export-text-to-path --export-plain-svg --export-filename="$output"
+            fi
+            test -s "$output"
+            grep -q '<svg' "$output"
+            grep -q '</svg>' "$output"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          expected = [f"{n:03}.svg" for n in range(1, 605)]
+          actual = sorted(p.name for p in Path("dist").glob("*.svg"))
+          assert actual == expected, f"Converted page mismatch: {len(actual)} files"
+          print("Successfully converted all 604 pages to SVG.")
+          PY
+      - name: Package six offline-ready SVG downloads
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import hashlib
+          source = Path("dist")
+          ranges = [(1,100),(101,200),(201,300),(301,400),(401,500),(501,604)]
+          for part, (start, end) in enumerate(ranges, 1):
+              target = source / f"mushaf-hafs-svg-part-{part}.zip"
+              with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as z:
+                  for page in range(start, end + 1):
+                      path = source / f"{page:03}.svg"
+                      z.write(path, arcname=path.name)
+              with ZipFile(target) as z:
+                  assert len(z.namelist()) == end - start + 1
+                  assert z.testzip() is None
+          with (source / "SHA256SUMS.txt").open("w") as f:
+              for path in sorted(source.glob("*.zip")):
+                  f.write(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\\n")
+          PY
+      - name: Publish converted pages as a separate release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create mushaf-hafs-svg-v2 dist/*.zip dist/SHA256SUMS.txt \
+            --title "Madinah Mushaf Hafs — SVG converted from official AI pages" \
+            --notes "604 pages converted from the official archive at https://github.com/b7rany/Qurani/releases/tag/mushaf-hafs. This release is generated for offline rendering in the Qurani Android app. Each ZIP is checked for page count and archive integrity."
