@@ -140,12 +140,7 @@ class MushafSvgStore {
       await zipPart.rename(zip.path);
 
       final input = InputFileStream(zip.path);
-      late final Archive decoded;
-      try {
-        decoded = ZipDecoder().decodeStream(input, verify: true);
-      } finally {
-        input.closeSync();
-      }
+      final decoded = ZipDecoder().decodeStream(input, verify: true);
 
       if (decoded.length != total) {
         throw FormatException(
@@ -192,6 +187,7 @@ class MushafSvgStore {
       if (seen.length != total || completed != total) {
         throw StateError('لم تكتمل صفحات الجزء $partNumber.');
       }
+      input.closeSync();
       await zip.delete();
       await _writeCompletionMarkerIfReady(dir);
     } catch (error) {
