@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --retry 5 --retry-all-errors --silent --show-error \
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs/mushaf-hafs-ai.zip" \
+            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-ai.zip" \
             -o "$RUNNER_TEMP/mushaf-hafs-ai.zip"
           python3 - <<'PY'
           import zipfile, os
