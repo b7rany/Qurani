@@ -58,6 +58,7 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
       }
 
       final matches = <Map<String, dynamic>>[];
+      final pageByAyah = <String, int>{};
       for (final item in decoded) {
         if (item is! Map) continue;
         final text = (item['aya_text'] ?? '').toString();
@@ -70,6 +71,8 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
           (item['page'] ?? '').toString().split('-').first.trim(),
         );
         if (surah == null || ayah == null) continue;
+        if (page != null) pageByAyah['$surah:$ayah'] = page;
+        if (!_normalize(text).contains(query)) continue;
         matches.add({
           'kind': 'quran',
           'source': 'القرآن الكريم',
@@ -86,7 +89,10 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
           query,
           limit: 100 - matches.length,
         );
-        matches.addAll(libraryMatches);
+        matches.addAll(libraryMatches.map((item) => {
+          ...item,
+          'page': pageByAyah['${item['sura']}:${item['aya']}'],
+        }));
       }
 
       if (!mounted) return;
