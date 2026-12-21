@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/quran/mushaf_svg_store.dart';
 import '../../core/theme/app_colors.dart';
 
-/// Displays the original Madinah Mushaf SVG page with pinch zoom.
+/// Displays locally downloaded Madinah Mushaf SVG pages with pinch zoom.
+/// Pages not downloaded yet continue to use the bundled Quran text fallback.
 class MushafSvgPageView extends StatefulWidget {
   const MushafSvgPageView({
     super.key,
@@ -24,9 +25,8 @@ class MushafSvgPageView extends StatefulWidget {
 }
 
 class _MushafSvgPageViewState extends State<MushafSvgPageView> {
-  PageController? _controller;
+  late final PageController _controller;
   File? _currentFile;
-  bool _ready = false;
   bool _busy = false;
   int _completed = 0;
   String? _error;
@@ -41,8 +41,11 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
   @override
   void didUpdateWidget(covariant MushafSvgPageView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.page != widget.page && _controller?.hasClients == true) {
-      _controller!.jumpToPage(widget.page - 1);
+    if (oldWidget.page != widget.page && _controller.hasClients) {
+      final current = _controller.page?.round();
+      if (current != widget.page - 1) {
+        _controller.jumpToPage(widget.page - 1);
+      }
       _loadPage(widget.page);
     }
   }
@@ -53,7 +56,6 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
     if (!mounted) return;
     setState(() {
       _completed = count;
-      _ready = count == MushafSvgStore.pageCount;
       _currentFile = file;
     });
   }
@@ -66,7 +68,10 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
 
   Future<void> _download() async {
     if (_busy) return;
-    setState(() { _busy = true; _error = null; });
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       await MushafSvgStore.download(onProgress: (done, total) {
         if (!mounted) return;
@@ -82,18 +87,21 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!_ready || _currentFile == null) {
-      return Column(children: [
-        _downloadBanner(context),
-        Expanded(child: widget.fallback),
-      ]);
+    if (_currentFile == null) {
+      return Column(
+        children: [
+          _downloadBanner(context),
+          Expanded(child: widget.fallback),
+        ],
+      );
     }
+
     return ColoredBox(
       color: const Color(0xFFF4EBD8),
       child: PageView.builder(
@@ -108,10 +116,11 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
           return FutureBuilder<File?>(
             future: MushafSvgStore.pageFile(page),
             builder: (context, snapshot) {
-              final file = snapshot.data;
-              if (file == null) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               }
+              final file = snapshot.data;
+              if (file == null) return widget.fallback;
               return InteractiveViewer(
                 minScale: 1,
                 maxScale: 5,
@@ -142,36 +151,56 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
       color: q.surfaceAlt,
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(Icons.auto_awesome, color: q.accent),
-            const SizedBox(width: 8),
-            Expanded(child: Text(
-              'صفحات مصحف المدينة الأصلية بصيغة SVG — 604 صفحة. '
-              'تُنزل مرة واحدة وتعمل بعدها دون إنترنت.',
-              style: TextStyle(color: q.textMuted, fontSize: 11, height: 1.5),
-            )),
-          ]),
-          const SizedBox(height: 8),
-          if (_busy) ...[
-            LinearProgressIndicator(value: _completed / MushafSvgStore.pageCount),
-            const SizedBox(height: 5),
-            Text('$_completed / ${MushafSvgStore.pageCount} صفحة',
-              style: TextStyle(color: q.textMuted, fontSize: 11)),
-          ] else
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _download,
-                icon: const Icon(Icons.download_rounded),
-                label: Text(_completed == 0
-                    ? 'تنزيل صفحات المصحف'
-                    : 'استكمال تنزيل الصفحات ($_completed/604)'),
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.auto_awesome, color: q.accent),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'صفحات مصحف المدينة بصيغة SVG — 604 صفحة. '
+                    'يمكن تنزيلها على أجزاء، وتعمل الصفحات المكتملة دون إنترنت.',
+                    style: TextStyle(
+                      color: q.textMuted,
+                      fontSize: 11,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          if (_error != null)
-            Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 11)),
-        ]),
+            const SizedBox(height: 8),
+            if (_busy) ...[
+              LinearProgressIndicator(
+                value: _completed / MushafSvgStore.pageCount,
+              ),
+              const SizedBox(height: 5),
+              Text(
+                '$_completed / ${MushafSvgStore.pageCount} صفحة',
+                style: TextStyle(color: q.textMuted, fontSize: 11),
+              ),
+            ] else
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _download,
+                  icon: const Icon(Icons.download_rounded),
+                  label: Text(
+                    _completed == 0
+                        ? 'تنزيل المصحف كاملاً'
+                        : 'استكمال تنزيل المصحف ($_completed/604)',
+                  ),
+                ),
+              ),
+            if (_error != null)
+              Text(
+                _error!,
+                style: const TextStyle(color: Colors.red, fontSize: 11),
+              ),
+          ],
+        ),
       ),
     );
   }
