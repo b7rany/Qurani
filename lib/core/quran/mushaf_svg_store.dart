@@ -191,6 +191,36 @@ class MushafSvgStore {
     onProgress?.call(await completedPages(), pageCount);
   }
 
+  /// Compatibility API used by the offline library screen. Its six ranges
+  /// map exactly to the six verified release ZIPs.
+  static Future<void> downloadRange({
+    required int startPage,
+    required int endPage,
+    MushafSvgProgress? onProgress,
+  }) async {
+    _validateRange(startPage, endPage);
+    final partIndex = List<int>.generate(_partStarts.length, (i) => i)
+        .where((i) => _partStarts[i] == startPage && _partEnds[i] == endPage)
+        .firstOrNull;
+    if (partIndex == null) {
+      throw ArgumentError('يجب تنزيل أحد أجزاء المصحف الستة المحددة.');
+    }
+    final before = await completedPagesInRange(1, startPage - 1 < 1 ? 1 : startPage - 1);
+    final after = endPage >= pageCount
+        ? 0
+        : await completedPagesInRange(endPage + 1, pageCount);
+    final outside = startPage == 1 ? after : before + after;
+    await downloadPart(
+      partIndex + 1,
+      onProgress: (done, total) =>
+          onProgress?.call((done - outside).clamp(0, total), endPage - startPage + 1),
+    );
+  }
+
+  /// Compatibility entry point for existing screens.
+  static Future<void> download({MushafSvgProgress? onProgress}) =>
+      downloadAllParts(onProgress: onProgress);
+
   /// Downloads all six parts sequentially to avoid memory and connection spikes.
   static Future<void> downloadAllParts({MushafSvgProgress? onProgress}) async {
     for (var part = 1; part <= _partUrls.length; part++) {
