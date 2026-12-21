@@ -199,21 +199,29 @@ class MushafSvgStore {
     MushafSvgProgress? onProgress,
   }) async {
     _validateRange(startPage, endPage);
-    final partIndex = List<int>.generate(_partStarts.length, (i) => i)
-        .where((i) => _partStarts[i] == startPage && _partEnds[i] == endPage)
-        .firstOrNull;
+    int? partIndex;
+    for (var i = 0; i < _partStarts.length; i++) {
+      if (_partStarts[i] == startPage && _partEnds[i] == endPage) {
+        partIndex = i;
+        break;
+      }
+    }
     if (partIndex == null) {
       throw ArgumentError('يجب تنزيل أحد أجزاء المصحف الستة المحددة.');
     }
-    final before = await completedPagesInRange(1, startPage - 1 < 1 ? 1 : startPage - 1);
+    final before = startPage == 1
+        ? 0
+        : await completedPagesInRange(1, startPage - 1);
     final after = endPage >= pageCount
         ? 0
         : await completedPagesInRange(endPage + 1, pageCount);
-    final outside = startPage == 1 ? after : before + after;
+    final outside = before + after;
     await downloadPart(
       partIndex + 1,
-      onProgress: (done, total) =>
-          onProgress?.call((done - outside).clamp(0, total), endPage - startPage + 1),
+      onProgress: (done, total) => onProgress?.call(
+        (done - outside).clamp(0, endPage - startPage + 1).toInt(),
+        endPage - startPage + 1,
+      ),
     );
   }
 
