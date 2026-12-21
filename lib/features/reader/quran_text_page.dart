@@ -277,68 +277,89 @@ class _QuranTextPageState extends State<QuranTextPage> {
     }
 
     final quranFont = _fontFamily(settings.riwayah);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(13, 14, 13, 18),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(18, 22, 18, 24),
-        decoration: BoxDecoration(
-          color: q.surface,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: q.gold.withValues(alpha: 0.8), width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.045),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Row(children: [
-              Expanded(child: Divider(color: q.gold.withValues(alpha: 0.65))),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  'المصحف الشريف',
-                  style: TextStyle(color: q.gold, fontWeight: FontWeight.w900),
+    // Fit the complete Mushaf page into the available phone viewport.
+    // FittedBox scales the page down when the system font scale or screen
+    // dimensions would otherwise make the reader scroll vertically.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final pageWidth = (constraints.maxWidth - 20).clamp(1.0, double.infinity);
+        return SizedBox(
+          width: constraints.maxWidth,
+          height: constraints.maxHeight,
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: pageWidth,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+                  decoration: BoxDecoration(
+                    color: q.surface,
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(
+                      color: q.gold.withValues(alpha: 0.8),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.045),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(children: [
+                        Expanded(child: Divider(color: q.gold.withValues(alpha: 0.65))),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(
+                            'المصحف الشريف',
+                            style: TextStyle(color: q.gold, fontWeight: FontWeight.w900),
+                          ),
+                        ),
+                        Expanded(child: Divider(color: q.gold.withValues(alpha: 0.65))),
+                      ]),
+                      const SizedBox(height: 12),
+                      Text.rich(
+                        TextSpan(children: spans),
+                        textDirection: TextDirection.rtl,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: quranFont,
+                          color: q.textStrong,
+                          fontSize: 22 * settings.fontScale,
+                          height: settings.lineHeight,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Divider(color: q.gold.withValues(alpha: 0.65)),
+                      Text(
+                        'صفحة ${toArabicDigits(widget.page)}',
+                        style: TextStyle(
+                          color: q.textMuted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'اضغط الآية للتفسير، مطولاً للعلامة، ومرتين لتسجيل الحفظ',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: q.textMuted, fontSize: 10),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              Expanded(child: Divider(color: q.gold.withValues(alpha: 0.65))),
-            ]),
-            const SizedBox(height: 15),
-            Text.rich(
-              TextSpan(children: spans),
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: quranFont,
-                color: q.textStrong,
-                fontSize: 22 * settings.fontScale,
-                height: settings.lineHeight,
-                fontWeight: FontWeight.w400,
-              ),
             ),
-            const SizedBox(height: 16),
-            Divider(color: q.gold.withValues(alpha: 0.65)),
-            Text(
-              'صفحة ${toArabicDigits(widget.page)}',
-              style: TextStyle(
-                color: q.textMuted,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              'اسحب لتقليب الصفحات · اضغط الآية للتفسير، مطولاً للعلامة، ومرتين لتسجيل الحفظ',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: q.textMuted, fontSize: 10),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
