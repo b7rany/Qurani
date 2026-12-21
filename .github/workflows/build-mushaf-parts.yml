@@ -57,10 +57,14 @@ jobs:
                   sums.write(f"{digest}  {path.name}\n")
           PY
 
-      - name: Publish versioned release assets
+      - name: Publish or refresh versioned release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create mushaf-hafs-v1 dist/*.zip dist/SHA256SUMS.txt \
-            --title "Madinah Mushaf Hafs — Download Parts v1" \
-            --notes "604 pinned Hafs Madinah Mushaf SVG pages, split into six independently downloadable ZIP archives. Source: yaqiin/quran-svg at e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab. Official digital-copy usage information: https://qurancomplex.gov.sa/mushaf-printing. SHA-256 checksums are included."
+          if gh release view mushaf-hafs-v1 >/dev/null 2>&1; then
+            gh release upload mushaf-hafs-v1 dist/*.zip dist/SHA256SUMS.txt --clobber
+          else
+            gh release create mushaf-hafs-v1 dist/*.zip dist/SHA256SUMS.txt \
+              --title "Madinah Mushaf Hafs — Download Parts v1" \
+              --notes "604 pinned Hafs Madinah Mushaf SVG pages, split into six independently downloadable ZIP archives. Source: yaqiin/quran-svg at e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab. Official digital-copy usage information: https://qurancomplex.gov.sa/mushaf-printing. SHA-256 checksums are included."
+          fi
