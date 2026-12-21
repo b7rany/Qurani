@@ -98,7 +98,7 @@ class QuranSciencesScreen extends StatelessWidget {
                   const SizedBox(height: 10),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text('مراجع مقترحة: ' + _topics[i].reference, style: TextStyle(color: q.textMuted, fontSize: 11, height: 1.5)),
+                    child: Text('مراجع مقترحة: ${_topics[i].reference}', style: TextStyle(color: q.textMuted, fontSize: 11, height: 1.5)),
                   ),
                 ],
               ),
