@@ -144,7 +144,6 @@ class OfflineContent {
     if (await temp.exists()) await temp.delete();
     // The tafsir database is bundled into the APK by CI. Copy it locally
     // on first use so reading and searching never depend on a network URL.
-    var copied = false;
     try {
       final bundled = await rootBundle.load('assets/quran/quran.db');
       final bytes = bundled.buffer.asUint8List(
@@ -156,13 +155,9 @@ class OfflineContent {
       await sink.flush();
       await sink.close();
       onProgress?.call(bytes.length, bytes.length);
-      copied = true;
     } catch (_) {
       if (await temp.exists()) await temp.delete();
       throw StateError('قاعدة القرآن والتفاسير وأسباب النزول غير مضمّنة في نسخة التطبيق.');
-    }
-    if (!copied) {
-      throw StateError('تعذر نسخ قاعدة المحتوى المضمّنة.');
     }
     Database? db;
     try {
