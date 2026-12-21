@@ -5,7 +5,6 @@ enum DrawerDestination {
   mushaf('المصحف الشريف', Icons.menu_book_rounded),
   tafsir('التفاسير وأسباب النزول', Icons.auto_stories_rounded),
   content('تنزيل المكتبة دون إنترنت', Icons.cloud_download_rounded),
-  tajweed('أحكام التجويد', Icons.palette_rounded),
   reciters('الاستماع للقراء', Icons.headphones_rounded),
   memorize('الحفظ والختمات', Icons.flag_rounded),
   bukhari('صحيح البخاري', Icons.verified_rounded),
