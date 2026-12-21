@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/quran/mushaf_svg_store.dart';
 import '../../core/theme/app_colors.dart';
 
-/// Displays locally downloaded Madinah Mushaf SVG pages with pinch zoom.
-/// Pages not downloaded yet continue to use the bundled Quran text fallback.
+/// Displays downloaded Madinah Mushaf pages and uses bundled Quran text for
+/// any page that has not been downloaded yet.
 class MushafSvgPageView extends StatefulWidget {
   const MushafSvgPageView({
     super.key,
@@ -26,7 +26,6 @@ class MushafSvgPageView extends StatefulWidget {
 
 class _MushafSvgPageViewState extends State<MushafSvgPageView> {
   late final PageController _controller;
-  File? _currentFile;
   bool _busy = false;
   int _completed = 0;
   String? _error;
@@ -46,24 +45,13 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
       if (current != widget.page - 1) {
         _controller.jumpToPage(widget.page - 1);
       }
-      _loadPage(widget.page);
     }
   }
 
   Future<void> _refresh() async {
     final count = await MushafSvgStore.completedPages();
-    final file = await MushafSvgStore.pageFile(widget.page);
     if (!mounted) return;
-    setState(() {
-      _completed = count;
-      _currentFile = file;
-    });
-  }
-
-  Future<void> _loadPage(int page) async {
-    final file = await MushafSvgStore.pageFile(page);
-    if (!mounted) return;
-    setState(() => _currentFile = file);
+    setState(() => _completed = count);
   }
 
   Future<void> _download() async {
@@ -80,6 +68,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
       await _refresh();
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
+      await _refresh();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -93,7 +82,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
 
   @override
   Widget build(BuildContext context) {
-    if (_currentFile == null) {
+    if (_completed == 0) {
       return Column(
         children: [
           _downloadBanner(context),
@@ -107,10 +96,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
       child: PageView.builder(
         controller: _controller,
         itemCount: MushafSvgStore.pageCount,
-        onPageChanged: (index) {
-          widget.onPageChanged(index + 1);
-          _loadPage(index + 1);
-        },
+        onPageChanged: widget.onPageChanged,
         itemBuilder: (context, index) {
           final page = index + 1;
           return FutureBuilder<File?>(
