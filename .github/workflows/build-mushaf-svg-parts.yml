@@ -72,7 +72,7 @@ jobs:
           with (out / "SHA256SUMS.txt").open("w") as sums:
               for path in sorted(out.glob("*.zip")):
                   digest = hashlib.sha256(path.read_bytes()).hexdigest()
-                  sums.write(f"{digest}  {path.name}\\n")
+                  sums.write(f"{digest}  {path.name}\n")
           PY
 
       - name: Publish verified archives to the existing v2 release
