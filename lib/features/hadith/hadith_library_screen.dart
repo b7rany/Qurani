@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/content/offline_content.dart';
-import '../content/content_library_screen.dart';
 
 class HadithLibraryScreen extends StatefulWidget {
   const HadithLibraryScreen({super.key, required this.collection});
@@ -17,6 +16,9 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
   bool _loading = false;
   bool _available = true;
   String? _error;
+  bool _installing = false;
+  double? _installProgress;
+  String _installStatus = '';
   int _offset = 0;
   static const _pageSize = 100;
 
@@ -58,11 +60,42 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
       if (mounted) {
         setState(() {
           _available = false;
-          _error = 'مكتبة الحديث غير منزّلة. افتح تنزيل المكتبة دون إنترنت.';
+          _error ??= 'مكتبة الحديث غير منزّلة. نزّلها مرة واحدة لتعمل دون إنترنت.';
         });
       }
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _install() async {
+    if (_installing) return;
+    setState(() {
+      _installing = true;
+      _installProgress = null;
+      _installStatus = 'جارٍ التنزيل...';
+      _error = null;
+    });
+    try {
+      await OfflineContent.downloadHadithLibrary(
+        onProgress: (received, total) {
+          if (!mounted) return;
+          setState(() => _installProgress =
+              total == null || total <= 0 ? null : (received / total).clamp(0.0, 1.0));
+        },
+        onStatus: (status) {
+          if (mounted) setState(() { _installStatus = status; _installProgress = null; });
+        },
+      );
+      if (!mounted) return;
+      setState(() => _installing = false);
+      await _load(reset: true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _installing = false;
+        _error = 'تعذر تنزيل الصحيحين: $error';
+      });
     }
   }
 
@@ -159,11 +192,16 @@ class _HadithLibraryScreenState extends State<HadithLibraryScreen> {
                     const SizedBox(height: 12),
                     Text(_error ?? 'المحتوى غير متاح', textAlign: TextAlign.center),
                     const SizedBox(height: 14),
-                    FilledButton(
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => const ContentLibraryScreen())),
-                      child: const Text('فتح تنزيل المكتبة'),
-                    ),
+                    if (_installing) ...[
+                      LinearProgressIndicator(value: _installProgress),
+                      const SizedBox(height: 8),
+                      Text(_installStatus, textAlign: TextAlign.center),
+                    ] else
+                      FilledButton.icon(
+                        onPressed: _install,
+                        icon: const Icon(Icons.download_rounded),
+                        label: const Text('تنزيل البخاري ومسلم مرة واحدة'),
+                      ),
                   ]),
                 ),
               ),

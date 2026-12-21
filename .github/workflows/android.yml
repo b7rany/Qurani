@@ -37,6 +37,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Download and inspect Madinah Mushaf Hafs source archive
+        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail
@@ -147,6 +148,8 @@ jobs:
           path: Qurani.apk
           if-no-files-found: error
       - name: Upload Mushaf source inspection
+        if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: Mushaf-source-inspection

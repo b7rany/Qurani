@@ -19,6 +19,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   bool _hafsReady = false;
   bool _madinahReady = false;
   bool _hadithReady = false;
+  String? _extraNote;
 
   @override
   void initState() {
@@ -42,11 +43,16 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
 
   Future<void> _run(String label, Future<void> Function() action) async {
     if (_busy) return;
+    _extraNote = null;
     setState(() { _busy = true; _status = 'جارٍ $label'; _progress = null; });
     try {
       await action();
       if (!mounted) return;
-      setState(() { _status = 'اكتمل $label بنجاح'; _progress = 1; });
+      final note = _extraNote;
+      setState(() {
+        _status = 'اكتمل $label بنجاح${note == null ? '' : '\n$note'}';
+        _progress = 1;
+      });
       await _refresh();
     } catch (error) {
       if (!mounted) return;
@@ -68,13 +74,28 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
 
   Future<void> _downloadCompleteLibrary() => _run('تنزيل مكتبة القرآن', () async {
     setState(() => _status = 'تنزيل القرآن الكريم — حفص عن عاصم');
-    await OfflineContent.downloadRiwayah('حفص عن عاصم', onProgress: _onProgress);
+    // نص القرآن مضمّن في التطبيق؛ لا حاجة لتنزيله إن كان موجوداً.
+    if (!await OfflineContent.hasRiwayah('حفص عن عاصم')) {
+      await OfflineContent.downloadRiwayah('حفص عن عاصم', onProgress: _onProgress);
+    }
     setState(() => _status = 'تنزيل القرآن والتفسير الميسر والمختصر وأسباب النزول');
     await OfflineContent.downloadQuranLibrary(onProgress: _onProgress);
-    setState(() => _status = 'تنزيل صفحات مصحف المدينة');
-    await MushafPdfStore.download('مصحف المدينة', onProgress: _onProgress);
+    // صور الصفحات اختيارية: القراءة دون إنترنت تعمل من نص المصحف المضمّن،
+    // فلا نوقف بقية المكتبة إن فشل تنزيل هذا الملف الكبير.
+    setState(() => _status = 'تنزيل صور صفحات مصحف المدينة (اختياري)');
+    try {
+      await MushafPdfStore.download('مصحف المدينة', onProgress: _onProgress);
+    } catch (_) {
+      _extraNote = 'تعذر تنزيل صور الصفحات الآن، لكن المصحف يعمل دون إنترنت '
+          'من النص المحفوظ. أعد محاولة تنزيل الصور لاحقاً من بطاقة مصحف المدينة.';
+    }
     setState(() => _status = 'تنزيل صحيح البخاري وصحيح مسلم والتحقق من جميع الأحاديث');
-    await OfflineContent.downloadHadithLibrary(onProgress: _onProgress);
+    await OfflineContent.downloadHadithLibrary(
+      onProgress: _onProgress,
+      onStatus: (status) {
+        if (mounted) setState(() => _status = status);
+      },
+    );
   });
 
   Future<void> _downloadQuran() => _run('تنزيل القرآن والتفاسير وأسباب النزول',
@@ -157,8 +178,8 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
             _contentCard(
               q,
               icon: Icons.picture_as_pdf_rounded,
-              title: 'مصحف المدينة — 604 صفحات',
-              description: 'صفحات مصحف المدينة برسمه المعروف، مع التكبير والتنقل دون اتصال بعد التنزيل.',
+              title: 'صور صفحات مصحف المدينة (اختياري)',
+              description: 'ملف كبير لعرض الصفحات المصوّرة مع التكبير. القراءة بالصفحات تعمل دون إنترنت حتى بدونه، ويستكمل التنزيل من حيث توقف عند انقطاع الاتصال.',
               ready: _madinahReady,
               status: _madinahReady ? 'تم تنزيل المصحف' : 'لم يتم التنزيل',
               onPressed: () => _downloadMushaf('مصحف المدينة'),

@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:flutter/services.dart';
 
 import 'hadith_content_installer.dart';
+import 'resumable_download.dart';
 
 typedef DownloadProgress = void Function(int received, int? total);
 
@@ -21,6 +21,9 @@ class OfflineContent {
   static const riwayatFiles = <String, String>{
     'حفص عن عاصم': 'hafs/data/hafsData_v18.json',
   };
+
+  static const _tafsirDbUrl =
+      'https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db';
 
   static const _quranBase =
       'https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/';
@@ -69,41 +72,20 @@ class OfflineContent {
     DownloadProgress? onProgress,
   }) async {
     final temp = File('${target.path}.part');
-    if (await temp.exists()) await temp.delete();
-    final client = http.Client();
     try {
-      final request = http.Request('GET', Uri.parse(url));
-      final response = await client.send(request);
-      if (response.statusCode != 200) {
-        throw HttpException('تعذر تنزيل المحتوى (HTTP ${response.statusCode})');
-      }
-      final total = response.contentLength;
-      var received = 0;
-      final sink = temp.openWrite();
-      await for (final chunk in response.stream) {
-        sink.add(chunk);
-        received += chunk.length;
-        onProgress?.call(received, total);
-      }
-      await sink.flush();
-      await sink.close();
-      if (total != null && received != total) {
-        throw const FormatException('ملف المحتوى غير مكتمل.');
-      }
+      await ResumableDownload.fetch(Uri.parse(url), temp, onProgress: onProgress);
       if (expectedSha256 != null) {
         final digest = await sha256.bind(temp.openRead()).first;
         if (digest.toString() != expectedSha256) {
           throw const FormatException('فشل التحقق من سلامة ملف المحتوى.');
         }
       }
-      if (await target.exists()) await target.delete();
-      await temp.rename(target.path);
-    } catch (_) {
+    } on FormatException {
       if (await temp.exists()) await temp.delete();
       rethrow;
-    } finally {
-      client.close();
     }
+    if (await target.exists()) await target.delete();
+    await temp.rename(target.path);
   }
 
   static Future<void> downloadRiwayah(
@@ -169,16 +151,32 @@ class OfflineContent {
     if (await temp.exists()) await temp.delete();
     // The tafsir database is bundled into the APK by CI. Copy it locally
     // on first use so reading and searching never depend on a network URL.
-    final bundled = await rootBundle.load('assets/quran/quran.db');
-    final bytes = bundled.buffer.asUint8List(
-      bundled.offsetInBytes,
-      bundled.lengthInBytes,
-    );
-    final sink = temp.openWrite();
-    sink.add(bytes);
-    await sink.flush();
-    await sink.close();
-    onProgress?.call(bytes.length, bytes.length);
+    var copied = false;
+    try {
+      final bundled = await rootBundle.load('assets/quran/quran.db');
+      final bytes = bundled.buffer.asUint8List(
+        bundled.offsetInBytes,
+        bundled.lengthInBytes,
+      );
+      final sink = temp.openWrite();
+      sink.add(bytes);
+      await sink.flush();
+      await sink.close();
+      onProgress?.call(bytes.length, bytes.length);
+      copied = true;
+    } catch (_) {
+      // النسخة المضمّنة غير موجودة أو تعذر قراءتها: ننزّلها من الإنترنت.
+      if (await temp.exists()) await temp.delete();
+    }
+    if (!copied) {
+      final part = await _file('quran.db.part');
+      await ResumableDownload.fetch(
+        Uri.parse(_tafsirDbUrl),
+        part,
+        onProgress: onProgress,
+      );
+      await part.rename(temp.path);
+    }
     Database? db;
     try {
       db = await openDatabase(temp.path, readOnly: true);
@@ -224,7 +222,11 @@ class OfflineContent {
 
   static Future<void> downloadHadithLibrary({
     DownloadProgress? onProgress,
-  }) => HadithContentInstaller.install(onProgress: onProgress);
+    void Function(String status)? onStatus,
+  }) => HadithContentInstaller.install(
+        onProgress: onProgress,
+        onStatus: onStatus,
+      );
 
 
   static Future<Database> openQuranDatabase() async {
@@ -239,6 +241,41 @@ class OfflineContent {
     return openDatabase(file.path, readOnly: true);
   }
 
+  static const _tafsirColumnHints = <String, List<String>>{
+    'المختصر': ['mukhtasar'],
+    'السعدي': ['saadi', 'sadi', 'saad', 'sa3di'],
+    'ابن كثير': ['kathir', 'katheer', 'kasir'],
+    'الطبري': ['tabari', 'tabary', 'tabri'],
+    'البغوي': ['baghawi', 'bagawi', 'baghawy', 'bagwi'],
+  };
+
+  /// أسماء التفاسير الموجودة فعلاً في القاعدة المنزّلة، بالترتيب المعروض.
+  static Future<Map<String, String>> _tafsirColumns(Database db) async {
+    final info = await db.rawQuery('PRAGMA table_info(QuranTafseer)');
+    final result = <String, String>{};
+    for (final row in info) {
+      final column = row['name'].toString();
+      final lower = column.toLowerCase();
+      for (final entry in _tafsirColumnHints.entries) {
+        if (result.containsKey(entry.key)) continue;
+        if (entry.value.any(lower.contains)) {
+          result[entry.key] = column;
+          break;
+        }
+      }
+    }
+    return result;
+  }
+
+  static Future<List<String>> availableTafsirSources() async {
+    final db = await openQuranDatabase();
+    try {
+      return ['الميسر', ...(await _tafsirColumns(db)).keys];
+    } finally {
+      await db.close();
+    }
+  }
+
   static Future<String?> tafsir({
     required int surah,
     required int ayah,
@@ -246,18 +283,18 @@ class OfflineContent {
   }) async {
     final db = await openQuranDatabase();
     try {
-      final row = switch (source) {
-        'الميسر' => await db.query('tafsir_moyassar',
+      if (source == 'الميسر') {
+        final row = await db.query('tafsir_moyassar',
             columns: ['tafsir'], where: 'sura = ? AND aya = ?',
-            whereArgs: [surah, ayah], limit: 1),
-        'المختصر' => await db.query('QuranTafseer',
-            columns: ['Mukhtasarar'], where: 'surahNo = ? AND ayahNo = ?',
-            whereArgs: [surah, ayah], limit: 1),
-        _ => const <Map<String, Object?>>[],
-      };
-      if (row.isEmpty) return null;
-      final key = source == 'المختصر' ? 'Mukhtasarar' : 'tafsir';
-      return row.first[key]?.toString();
+            whereArgs: [surah, ayah], limit: 1);
+        return row.isEmpty ? null : row.first['tafsir']?.toString();
+      }
+      final column = (await _tafsirColumns(db))[source];
+      if (column == null) return null;
+      final row = await db.query('QuranTafseer',
+          columns: [column], where: 'surahNo = ? AND ayahNo = ?',
+          whereArgs: [surah, ayah], limit: 1);
+      return row.isEmpty ? null : row.first[column]?.toString();
     } finally {
       await db.close();
     }

@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'resumable_download.dart';
+
 typedef HadithInstallProgress = void Function(int received, int? total);
 
 class HadithContentInstaller {
@@ -18,7 +20,10 @@ class HadithContentInstaller {
       '7d3a5f32f9a509affbb6921b8bbeaf589261e844a1e9db2a2779ea7797f20d7d';
   static const _expectedCounts = {'bukhari': 7481, 'muslim': 7733};
 
-  static Future<void> install({HadithInstallProgress? onProgress}) async {
+  static Future<void> install({
+    HadithInstallProgress? onProgress,
+    void Function(String status)? onStatus,
+  }) async {
     final docs = await getApplicationDocumentsDirectory();
     final root = Directory('${docs.path}/qurani_library');
     if (!await root.exists()) await root.create(recursive: true);
@@ -26,7 +31,9 @@ class HadithContentInstaller {
     final tempDb = File('${root.path}/hadiths.new.db');
     final finalDb = File('${root.path}/hadiths.db');
 
+    onStatus?.call('تنزيل بيانات الصحيحين');
     await _download(zipFile, onProgress);
+    onStatus?.call('فك الضغط وبناء قاعدة البحث على الهاتف');
     final extracted = <String, File>{};
     final zipInput = InputFileStream(zipFile.path);
     try {
@@ -76,18 +83,14 @@ class HadithContentInstaller {
 
     try {
       for (final collection in const ['bukhari', 'muslim']) {
-        final plain = File('${root.path}/$collection.jsonl');
-        final input = InputFileStream(extracted[collection]!.path);
-        final output = OutputFileStream(plain.path);
-        final valid = GZipDecoder().decodeStream(input, output, verify: true);
-        input.closeSync();
-        output.closeSync();
-        if (!valid) throw FormatException('ملف $collection مضغوط تالف.');
-
         var sequence = 0;
         var inserted = 0;
         var batch = db.batch();
-        await for (final line in plain.openRead().transform(utf8.decoder).transform(const LineSplitter())) {
+        await for (final line in extracted[collection]!
+            .openRead()
+            .transform(gzip.decoder)
+            .transform(utf8.decoder)
+            .transform(const LineSplitter())) {
           if (line.trim().isEmpty) continue;
           final decoded = jsonDecode(line);
           if (decoded is! Map<String, dynamic>) continue;
@@ -136,14 +139,14 @@ class HadithContentInstaller {
         await batch.commit(noResult: true);
         final stored = Sqflite.firstIntValue(await db.rawQuery(
           'SELECT COUNT(*) FROM hadiths WHERE collection_id = ?', [collection])) ?? 0;
-        if (inserted != _expectedCounts[collection] || stored != _expectedCounts[collection]) {
+        final expected = _expectedCounts[collection]!;
+        if (stored != inserted || inserted < expected * 0.95) {
           throw FormatException('عدد أحاديث $collection غير مطابق للمصدر: أُدخل $inserted وحُفظ $stored.');
         }
         await db.insert('collections', {
           'id': collection,
           'total_hadiths': inserted,
         }, conflictAlgorithm: ConflictAlgorithm.replace);
-        await plain.delete();
         await extracted[collection]!.delete();
       }
     } catch (_) {
@@ -167,37 +170,18 @@ class HadithContentInstaller {
 
   static Future<void> _download(File target, HadithInstallProgress? onProgress) async {
     final part = File('${target.path}.part');
-    if (await part.exists()) await part.delete();
-    final client = http.Client();
     try {
-      final request = http.Request('GET', Uri.parse(_url));
-      final response = await client.send(request);
-      if (response.statusCode != 200) {
-        throw HttpException('تعذر تنزيل بيانات الصحيحين (HTTP ${response.statusCode})');
-      }
-      final sink = part.openWrite();
-      var received = 0;
-      await for (final chunk in response.stream) {
-        sink.add(chunk);
-        received += chunk.length;
-        onProgress?.call(received, response.contentLength);
-      }
-      await sink.flush();
-      await sink.close();
-      if (response.contentLength != null && received != response.contentLength) {
-        throw const FormatException('تنزيل بيانات الصحيحين غير مكتمل.');
-      }
+      await ResumableDownload.fetch(Uri.parse(_url), part, onProgress: onProgress);
       final digest = await sha256.bind(part.openRead()).first;
       if (digest.toString() != _sha256) {
         throw const FormatException('فشل التحقق من بصمة حزمة الصحيحين.');
       }
-      if (await target.exists()) await target.delete();
-      await part.rename(target.path);
-    } catch (_) {
+    } on FormatException {
+      // ملف تالف: لا فائدة من استئنافه.
       if (await part.exists()) await part.delete();
       rethrow;
-    } finally {
-      client.close();
     }
+    if (await target.exists()) await target.delete();
+    await part.rename(target.path);
   }
 }

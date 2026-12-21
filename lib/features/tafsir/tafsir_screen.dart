@@ -20,6 +20,10 @@ class _TafsirScreenState extends State<TafsirScreen> {
   bool _loading = false;
   String? _error;
   String _source = 'الميسر';
+  List<String> _sources = const ['الميسر', 'المختصر'];
+  bool _missingLibrary = false;
+  bool _downloading = false;
+  double? _downloadProgress;
   List<String> _blocks = [];
 
   @override
@@ -27,11 +31,58 @@ class _TafsirScreenState extends State<TafsirScreen> {
     super.initState();
     _surah = widget.initialSurah.clamp(1, 114);
     _ayahController = TextEditingController(text: widget.initialAyah.toString());
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadTafsir());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _init());
   }
 
   @override
   void dispose() { _ayahController.dispose(); super.dispose(); }
+
+  Future<void> _init() async {
+    try {
+      final sources = await OfflineContent.availableTafsirSources();
+      if (!mounted) return;
+      setState(() {
+        _sources = sources;
+        _missingLibrary = false;
+        if (!sources.contains(_source)) _source = sources.first;
+      });
+      await _loadTafsir();
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _missingLibrary = true;
+          _error = 'قاعدة التفسير غير منزّلة بعد. نزّلها مرة واحدة لتعمل دون إنترنت.';
+        });
+      }
+    }
+  }
+
+  Future<void> _downloadLibrary() async {
+    if (_downloading) return;
+    setState(() {
+      _downloading = true;
+      _downloadProgress = null;
+      _error = null;
+    });
+    try {
+      await OfflineContent.downloadQuranLibrary(
+        onProgress: (received, total) {
+          if (!mounted) return;
+          setState(() => _downloadProgress =
+              total == null || total <= 0 ? null : (received / total).clamp(0.0, 1.0));
+        },
+      );
+      if (!mounted) return;
+      setState(() => _downloading = false);
+      await _init();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _downloading = false;
+        _error = 'تعذر تنزيل قاعدة التفسير: $error';
+      });
+    }
+  }
 
   Future<void> _loadTafsir() async {
     final ayah = int.tryParse(_ayahController.text.trim());
@@ -50,7 +101,12 @@ class _TafsirScreenState extends State<TafsirScreen> {
         if (tafsir == null) _error = 'تعذر العثور على نص التفسير. تأكد من تنزيل المكتبة.';
       });
     } catch (_) {
-      if (mounted) setState(() => _error = 'مكتبة المحتوى غير متاحة. نزّل قاعدة القرآن من المكتبة دون إنترنت.');
+      if (mounted) {
+        setState(() {
+          _missingLibrary = true;
+          _error = 'قاعدة التفسير غير منزّلة بعد. نزّلها مرة واحدة لتعمل دون إنترنت.';
+        });
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -93,18 +149,22 @@ class _TafsirScreenState extends State<TafsirScreen> {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: q.border)))),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
+          key: ValueKey(_sources.join('|')),
           initialValue: _source,
           decoration: InputDecoration(labelText: 'اختر التفسير', filled: true,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))),
-          items: const [
-            DropdownMenuItem(value: 'الميسر', child: Text('التفسير الميسر')),
-            DropdownMenuItem(value: 'المختصر', child: Text('المختصر في التفسير')),
+          items: [
+            for (final name in _sources)
+              DropdownMenuItem(
+                value: name,
+                child: Text(name == 'الميسر' ? 'التفسير الميسر' : name == 'المختصر' ? 'المختصر في التفسير' : 'تفسير $name'),
+              ),
           ],
           onChanged: (value) => setState(() { _source = value ?? 'الميسر'; _blocks = []; }),
         ),
         const SizedBox(height: 14),
         SizedBox(width: double.infinity, child: FilledButton.icon(
-          onPressed: _loading ? null : _loadTafsir,
+          onPressed: _loading || _downloading ? null : _init,
           icon: _loading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.search_rounded),
           label: Text(_loading ? 'جارٍ التحميل...' : 'عرض التفسير'),
           style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14),
@@ -113,6 +173,20 @@ class _TafsirScreenState extends State<TafsirScreen> {
         if (_error != null) ...[
           const SizedBox(height: 18),
           Text(_error!, style: TextStyle(color: q.textMuted), textAlign: TextAlign.center),
+        ],
+        if (_missingLibrary) ...[
+          const SizedBox(height: 12),
+          if (_downloading) ...[
+            LinearProgressIndicator(value: _downloadProgress),
+            const SizedBox(height: 6),
+            Text('جارٍ تجهيز قاعدة التفسير...',
+                textAlign: TextAlign.center, style: TextStyle(color: q.textMuted)),
+          ] else
+            OutlinedButton.icon(
+              onPressed: _downloadLibrary,
+              icon: const Icon(Icons.cloud_download_outlined),
+              label: const Text('تنزيل قاعدة التفسير للعمل دون إنترنت'),
+            ),
         ],
         for (final block in _blocks) ...[
           const SizedBox(height: 18),
