@@ -198,6 +198,7 @@ void main() {
     expect(find.text('موسوعة علوم القرآن'), findsOneWidget);
     expect(find.text('مدخل إلى علوم القرآن'), findsOneWidget);
     expect(find.text('جمع القرآن وكتابته'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('الوقف والابتداء'), 350);
     expect(find.text('الوقف والابتداء'), findsOneWidget);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
