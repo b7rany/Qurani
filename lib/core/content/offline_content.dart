@@ -209,12 +209,9 @@ class OfflineContent {
     return openDatabase(file.path, readOnly: true);
   }
 
+  // واجهة قرآني تعرض التفسير الميسر والمختصر فقط.
   static const _tafsirColumnHints = <String, List<String>>{
     'المختصر': ['mukhtasar'],
-    'السعدي': ['saadi', 'sadi', 'saad', 'sa3di'],
-    'ابن كثير': ['kathir', 'katheer', 'kasir'],
-    'الطبري': ['tabari', 'tabary', 'tabri'],
-    'البغوي': ['baghawi', 'bagawi', 'baghawy', 'bagwi'],
   };
 
   /// أسماء التفاسير الموجودة فعلاً في القاعدة المنزّلة، بالترتيب المعروض.
