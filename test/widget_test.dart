@@ -187,6 +187,22 @@ void main() {
     tester.view.resetDevicePixelRatio();
   });
 
+  testWidgets('Quran sciences index opens from the drawer and lists core topics', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
+    await tester.tap(find.byTooltip('القائمة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('علوم القرآن الكريم'));
+    await tester.pumpAndSettle();
+    expect(find.text('موسوعة علوم القرآن'), findsOneWidget);
+    expect(find.text('مدخل إلى علوم القرآن'), findsOneWidget);
+    expect(find.text('جمع القرآن وكتابته'), findsOneWidget);
+    expect(find.text('الوقف والابتداء'), findsOneWidget);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
 }
 
 class _FakeSource extends QuranSource {
