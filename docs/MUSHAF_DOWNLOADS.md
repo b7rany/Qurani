@@ -28,15 +28,24 @@
 - [أرشيف المصدر الكامل](https://github.com/yaqiin/quran-svg/archive/e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab.zip)
 - مثال الصفحة 001: https://raw.githubusercontent.com/yaqiin/quran-svg/e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab/hafs/001.svg
 
-## حزم التنزيل من إصدارات قرآني
+## روابط حزم التنزيل المنشورة
 
-أُضيف سير عمل GitHub Actions باسم **Build Mushaf Download Parts** لإنشاء ستة ملفات ZIP من المصدر المثبّت والتحقق من وجود جميع الصفحات. بعد دمج هذا التغيير في `main`، شغّل سير العمل يدوياً من تبويب Actions باختيار `workflow_dispatch`. عند نجاحه ينشئ إصداراً باسم `mushaf-hafs-v1` ويرفق ستة ملفات ZIP مستقلة، ملفاً لكل جزء.
+الإصدار المنشور: https://github.com/b7rany/Qurani/releases/tag/mushaf-hafs-v1
 
-لن نضع روابط تنزيل للأجزاء قبل نجاح سير العمل وظهور ملفات الإصدار فعلياً. لا يحتاج المستخدم إلى تنزيل الجزء الكامل إذا كان يريد جزءاً واحداً فقط.
+روابط ملفات ZIP المباشرة (كل رابط ينزّل جزءاً مستقلاً):
+
+1. [الجزء الأول — الصفحات 001–100](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-1.zip)
+2. [الجزء الثاني — الصفحات 101–200](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-2.zip)
+3. [الجزء الثالث — الصفحات 201–300](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-3.zip)
+4. [الجزء الرابع — الصفحات 301–400](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-4.zip)
+5. [الجزء الخامس — الصفحات 401–500](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-5.zip)
+6. [الجزء السادس — الصفحات 501–604](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-6.zip)
+
+ملف بصمات التحقق: https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/SHA256SUMS.txt
 
 ## سلوك التطبيق
 
-يستمر التطبيق في تنزيل النطاقات المطلوبة مباشرةً مع استكمال الملفات الجزئية وحفظها محلياً للقراءة دون إنترنت. حزم ZIP المنشورة خيار إضافي لمن يفضّل تنزيل الجزء من صفحة الإصدارات.
+ينزّل التطبيق الآن ملف ZIP الخاص بكل جزء من إصدار GitHub Releases، ثم يفك صفحات SVG مباشرة إلى مساحة التطبيق دون تحميل الصفحات الـ100 غير المضغوطة في الذاكرة دفعة واحدة. يتحقق من عدد الملفات وأسمائها وسلامة ZIP ومحتوى SVG قبل اعتماد الصفحة. يحتفظ بالصفحات الصحيحة ويعيد محاولة الجزء عند فشل الاتصال. بعد اكتمال التنزيل تبقى الصفحات محفوظة محلياً للقراءة دون إنترنت.
 
 ## التحقق
 
