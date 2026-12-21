@@ -1,0 +1,66 @@
+name: Build Mushaf Download Parts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Qurani
+        uses: actions/checkout@v4
+
+      - name: Download pinned Hafs SVG source
+        env:
+          SOURCE_COMMIT: e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab
+        run: |
+          git clone https://github.com/yaqiin/quran-svg.git mushaf-source
+          git -C mushaf-source checkout "$SOURCE_COMMIT"
+          test "$(find mushaf-source/hafs -maxdepth 1 -type f -name '*.svg' | wc -l)" -eq 604
+
+      - name: Build six verified ZIP parts
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import hashlib
+
+          source = Path("mushaf-source/hafs")
+          out = Path("dist")
+          out.mkdir(exist_ok=True)
+          ranges = [(1,100),(101,200),(201,300),(301,400),(401,500),(501,604)]
+          for index, (start, end) in enumerate(ranges, 1):
+              target = out / f"qurani-mushaf-hafs-part-{index}.zip"
+              with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as archive:
+                  for page in range(start, end + 1):
+                      name = f"{page:03}.svg"
+                      path = source / name
+                      if not path.is_file():
+                          raise SystemExit(f"Missing page: {name}")
+                      data = path.read_bytes()
+                      if b"<svg" not in data[:4096]:
+                          raise SystemExit(f"Invalid SVG header: {name}")
+                      archive.write(path, arcname=name)
+              with ZipFile(target) as archive:
+                  expected = [f"{page:03}.svg" for page in range(start, end + 1)]
+                  if archive.namelist() != expected:
+                      raise SystemExit(f"ZIP content mismatch: {target.name}")
+              digest = hashlib.sha256(target.read_bytes()).hexdigest()
+              print(f"{target.name} {target.stat().st_size} bytes sha256={digest}")
+
+          with (out / "SHA256SUMS.txt").open("w") as sums:
+              for path in sorted(out.glob("*.zip")):
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  sums.write(f"{digest}  {path.name}\n")
+          PY
+
+      - name: Publish versioned release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create mushaf-hafs-v1 dist/*.zip dist/SHA256SUMS.txt \
+            --title "Madinah Mushaf Hafs — Download Parts v1" \
+            --notes "604 pinned Hafs Madinah Mushaf SVG pages, split into six independently downloadable ZIP archives. Source: yaqiin/quran-svg at e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab. Official digital-copy usage information: https://qurancomplex.gov.sa/mushaf-printing. SHA-256 checksums are included."
