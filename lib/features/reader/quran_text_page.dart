@@ -277,10 +277,12 @@ class _QuranTextPageState extends State<QuranTextPage> {
     }
 
     final quranFont = _fontFamily(settings.riwayah);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(13, 14, 13, 18),
-      child: Container(
-        width: double.infinity,
+    return LayoutBuilder(
+      builder: (context, constraints) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.topCenter,
+        child: Container(
+          width: constraints.maxWidth - 26,
         padding: const EdgeInsets.fromLTRB(18, 22, 18, 24),
         decoration: BoxDecoration(
           color: q.surface,
@@ -338,6 +340,7 @@ class _QuranTextPageState extends State<QuranTextPage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
