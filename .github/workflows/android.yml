@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: qurani-android-${{ github.ref }}
+  group: qurani-android-${{ github.ref }}-mushaf-svg
   cancel-in-progress: false
 
 jobs:
