@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/format/arabic_numbers.dart';
@@ -49,31 +46,58 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
     try {
       final settings = SettingsScope.of(context);
       final relative = OfflineContent.riwayatFiles[settings.riwayah];
-      if (relative == null) throw const FormatException('الرواية المختارة غير مدعومة.');
-      final asset = 'assets/quran/${relative.split('/').last}';
-      final raw = await rootBundle.loadString(asset);
+      if (relative == null) {
+        throw const FormatException('الرواية المختارة غير مدعومة.');
+      }
+      final raw = await OfflineContent.loadRiwayahJson(settings.riwayah);
       final decoded = jsonDecode(raw);
-      if (decoded is! List) throw const FormatException('ملف المصحف غير صالح.');
+      if (decoded is! List) {
+        throw const FormatException('ملف المصحف غير صالح.');
+      }
+
       final matches = <Map<String, dynamic>>[];
       for (final item in decoded) {
         if (item is! Map) continue;
         final text = (item['aya_text'] ?? '').toString();
         if (!_normalize(text).contains(query)) continue;
-        final surah = int.tryParse((item['sora'] ?? item['sura_no'])?.toString() ?? '');
+        final surah = int.tryParse(
+          (item['sora'] ?? item['sura_no'])?.toString() ?? '',
+        );
         final ayah = int.tryParse(item['aya_no']?.toString() ?? '');
-        final page = int.tryParse((item['page'] ?? '').toString().split('-').first.trim());
+        final page = int.tryParse(
+          (item['page'] ?? '').toString().split('-').first.trim(),
+        );
         if (surah == null || ayah == null) continue;
-        matches.add({'sura': surah, 'aya': ayah, 'page': page, 'text': text});
+        matches.add({
+          'kind': 'quran',
+          'source': 'القرآن الكريم',
+          'sura': surah,
+          'aya': ayah,
+          'page': page,
+          'text': text,
+        });
         if (matches.length == 100) break;
       }
+
+      if (matches.length < 100 && await OfflineContent.hasQuranDatabase()) {
+        final libraryMatches = await OfflineContent.searchLibrary(
+          query,
+          limit: 100 - matches.length,
+        );
+        matches.addAll(libraryMatches);
+      }
+
       if (!mounted) return;
       setState(() {
         _results = matches;
-        _error = matches.isEmpty ? 'لم نعثر على آيات مطابقة في الرواية المختارة.' : null;
+        _error = matches.isEmpty
+            ? 'لم نعثر على نتائج. نزّل مكتبة التفسير وأسباب النزول للبحث فيها.'
+            : null;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'تعذر البحث. تحقق من توفر ملف الرواية ثم أعد المحاولة.');
+      setState(() => _error =
+          'تعذر البحث في المكتبة المحلية. تأكد من تنزيل المحتوى ثم أعد المحاولة.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -102,7 +126,7 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: q.background,
-        appBar: AppBar(title: const Text('البحث في القرآن')),
+        appBar: AppBar(title: const Text('البحث في القرآن وعلومه')),
         body: Column(
           children: [
             Padding(
@@ -113,7 +137,7 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                 onSubmitted: (_) => _search(),
                 style: TextStyle(color: q.textStrong),
                 decoration: InputDecoration(
-                  hintText: 'اكتب كلمة أو عبارة من آية',
+                  hintText: 'ابحث في الآيات والتفسير وأسباب النزول',
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: IconButton(icon: const Icon(Icons.clear_rounded), onPressed: () {
                     _controller.clear();
@@ -149,10 +173,14 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                   final item = _results[index];
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-                    title: Text(item['text'] as String, textAlign: TextAlign.right,
+                    title: Text(
+                      item['text'] as String,
+                      textAlign: TextAlign.right,
                       style: TextStyle(color: q.textStrong, height: 1.8, fontSize: 17)),
-                    subtitle: Text('السورة ${toArabicDigits(item['sura'] as int)} • الآية ${toArabicDigits(item['aya'] as int)}',
-                      style: TextStyle(color: q.textMuted)),
+                    subtitle: Text(
+                      '${item['source']} • السورة ${toArabicDigits(item['sura'] as int)} • الآية ${toArabicDigits(item['aya'] as int)}',
+                      style: TextStyle(color: q.textMuted),
+                    ),
                     trailing: Icon(Icons.chevron_left_rounded, color: q.accent),
                     onTap: () => _openResult(item),
                   );
