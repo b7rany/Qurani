@@ -24,6 +24,11 @@ class ResumableDownload {
         try {
           await _once(client, uri, temp, onProgress, idleTimeout);
           return;
+        } on SocketException catch (error) {
+          // DNS lookup failures are not transient HTTP failures. Preserve the
+          // partial file and stop retrying until connectivity is restored.
+          lastError = error;
+          break;
         } catch (error) {
           lastError = error;
           if (attempt < attempts) {
@@ -33,6 +38,14 @@ class ResumableDownload {
       }
     } finally {
       client.close();
+    }
+    if (lastError is SocketException) {
+      throw HttpException(
+        'تعذر الوصول إلى خادم التنزيل (' + uri.host + ') بسبب مشكلة DNS أو اتصال '
+        'بالشبكة. جرّب تغيير الشبكة أو تفعيل DNS خاص موثوق، ثم أعد المحاولة. '
+        'لم يُحذف الملف الجزئي وسيُستكمل التنزيل عند عودة الاتصال. '
+        'التفاصيل: $lastError',
+      );
     }
     throw HttpException(
       'تعذر إكمال التنزيل. تحقق من الاتصال ثم أعد المحاولة وسيكمل من حيث '
