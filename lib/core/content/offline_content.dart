@@ -34,8 +34,20 @@ class OfflineContent {
   static Future<File> _file(String name) async =>
       File('${(await _directory()).path}/$name');
 
-  static Future<bool> hasQuranDatabase() async =>
-      (await _file('quran.db')).exists();
+  static Future<bool> hasQuranDatabase() async {
+    if (await (await _file('quran.db')).exists()) return true;
+    try {
+      await rootBundle.load('assets/quran/quran.db');
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<void> ensureQuranDatabaseInstalled() async {
+    if (await (await _file('quran.db')).exists()) return;
+    await downloadQuranLibrary();
+  }
 
   static Future<bool> hasRiwayah(String riwayah) async {
     final slug = riwayatFiles[riwayah];
@@ -204,6 +216,7 @@ class OfflineContent {
 
 
   static Future<Database> openQuranDatabase() async {
+    await ensureQuranDatabaseInstalled();
     final file = await _file('quran.db');
     if (!await file.exists()) throw StateError('يجب تنزيل مكتبة القرآن أولاً.');
     return openDatabase(file.path, readOnly: true);
