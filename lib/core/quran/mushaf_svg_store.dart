@@ -140,9 +140,8 @@ class MushafSvgStore {
       await zipPart.rename(zip.path);
 
       final input = InputFileStream(zip.path);
-      final decoded = ZipDecoder().decodeStream(input, verify: true);
-
       try {
+        final decoded = ZipDecoder().decodeStream(input, verify: true);
         if (decoded.length != total) {
           throw FormatException(
             'عدد صفحات الجزء غير صحيح: ${decoded.length} بدلاً من $total.',
