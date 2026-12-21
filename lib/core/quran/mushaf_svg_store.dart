@@ -13,10 +13,7 @@ class MushafSvgStore {
   MushafSvgStore._();
 
   static const int pageCount = 604;
-  static const int _parallelDownloads = 4;
   static const String sourceCommit = 'e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab';
-  static const String _baseUrl =
-      'https://raw.githubusercontent.com/yaqiin/quran-svg/$sourceCommit/hafs';
 
   static Future<Directory> _directory() async {
     final root = await getApplicationDocumentsDirectory();
