@@ -44,6 +44,16 @@ class OfflineAudioStore {
     return await file.exists() && await file.length() > 1024;
   }
 
+  static Future<void> delete({
+    required String recitationCode,
+    required int surah,
+  }) async {
+    final file = await fileFor(recitationCode: recitationCode, surah: surah);
+    final partial = File('${file.path}.part');
+    if (await file.exists()) await file.delete();
+    if (await partial.exists()) await partial.delete();
+  }
+
   static Future<void> download({
     required String recitationCode,
     required int surah,
