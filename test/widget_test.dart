@@ -5,6 +5,7 @@ import 'package:qurani/app.dart';
 import 'package:qurani/core/quran/quran_source.dart';
 import 'package:qurani/core/reading/reading_controller.dart';
 import 'package:qurani/core/settings/settings_controller.dart';
+import 'package:qurani/features/reader/quran_text_page.dart';
 
 void main() {
   setUp(() {
@@ -160,6 +161,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(QuranTextPage),
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
 
     await tester.tap(find.byKey(const ValueKey('ayah-marker-1-1')));
     await tester.pump(const Duration(milliseconds: 500));
