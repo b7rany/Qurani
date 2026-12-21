@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../core/audio/mp3quran_api.dart';
+import '../../core/audio/offline_audio_store.dart';
 import '../../core/theme/app_colors.dart';
 
 const _surahNames = <String>[
@@ -37,6 +38,9 @@ class _RecitersScreenState extends State<RecitersScreen> {
   bool _loadingRecitations = false;
   bool _playing = false;
   bool _hasLoadedAudio = false;
+  bool _downloadingAudio = false;
+  bool _offlineAvailable = false;
+  double? _audioProgress;
   String? _error;
   String? _nowPlaying;
 
@@ -61,12 +65,20 @@ class _RecitersScreenState extends State<RecitersScreen> {
     }
   }
 
+  Future<void> _refreshOfflineState() async {
+    final code = _selectedRecitation;
+    if (code == null) return;
+    final ready = await OfflineAudioStore.isDownloaded(recitationCode: code, surah: _surah);
+    if (mounted) setState(() => _offlineAvailable = ready);
+  }
+
   Future<void> _chooseReciter(QuranReciter reciter) async {
     setState(() {
       _selectedReciter = reciter;
       _recitations = [];
       _selectedRecitation = null;
       _hasLoadedAudio = false;
+      _offlineAvailable = false;
       _nowPlaying = null;
       _loadingRecitations = true;
       _error = null;
@@ -80,9 +92,34 @@ class _RecitersScreenState extends State<RecitersScreen> {
         _selectedRecitation = _recitations.isEmpty ? null : _recitations.first.code;
         _loadingRecitations = false;
       });
+      await _refreshOfflineState();
     } catch (e) {
       if (!mounted) return;
       setState(() { _loadingRecitations = false; _error = e.toString(); });
+    }
+  }
+
+  Future<void> _downloadAudio() async {
+    final code = _selectedRecitation;
+    if (code == null || _downloadingAudio) return;
+    setState(() { _downloadingAudio = true; _audioProgress = null; _error = null; });
+    try {
+      final url = await Mp3QuranApi.surahAudioUrl(code, _surah);
+      await OfflineAudioStore.download(
+        recitationCode: code,
+        surah: _surah,
+        url: url,
+        onProgress: (received, total) {
+          if (!mounted) return;
+          setState(() => _audioProgress = total == null || total <= 0
+              ? null : (received / total).clamp(0.0, 1.0));
+        },
+      );
+      if (mounted) setState(() { _offlineAvailable = true; _hasLoadedAudio = false; });
+    } catch (e) {
+      if (mounted) setState(() => _error = 'تعذر تنزيل التلاوة: $e');
+    } finally {
+      if (mounted) setState(() { _downloadingAudio = false; _audioProgress = null; });
     }
   }
 
@@ -99,8 +136,13 @@ class _RecitersScreenState extends State<RecitersScreen> {
     }
     setState(() { _error = null; _nowPlaying = _surahNames[_surah - 1]; });
     try {
-      final url = await Mp3QuranApi.surahAudioUrl(code, _surah);
-      await _player.setUrl(url);
+      final local = await OfflineAudioStore.fileFor(recitationCode: code, surah: _surah);
+      if (await local.exists() && await local.length() > 1024) {
+        await _player.setFilePath(local.path);
+      } else {
+        final url = await Mp3QuranApi.surahAudioUrl(code, _surah);
+        await _player.setUrl(url);
+      }
       _hasLoadedAudio = true;
       await _player.play();
     } catch (e) {
@@ -203,13 +245,25 @@ class _RecitersScreenState extends State<RecitersScreen> {
             value: e.key + 1,
             child: Text('${e.key + 1} - ${e.value}'),
           )).toList(),
-          onChanged: (v) => setState(() {
-            _surah = v ?? 1;
-            _hasLoadedAudio = false;
-            _nowPlaying = null;
-          }),
+          onChanged: (v) {
+            setState(() { _surah = v ?? 1; _hasLoadedAudio = false; _offlineAvailable = false; _nowPlaying = null; });
+            _player.stop();
+            _refreshOfflineState();
+          },
         ),
         const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: _downloadingAudio || _offlineAvailable ? null : _downloadAudio,
+          icon: Icon(_offlineAvailable ? Icons.download_done_rounded : Icons.download_for_offline_rounded),
+          label: Text(_offlineAvailable ? 'محفوظة دون إنترنت' : 'تنزيل السورة للاستماع دون إنترنت'),
+        ),
+        if (_downloadingAudio) ...[
+          const SizedBox(height: 7),
+          LinearProgressIndicator(value: _audioProgress),
+          const SizedBox(height: 4),
+          Text('جارٍ تنزيل التلاوة...', textAlign: TextAlign.center, style: TextStyle(color: q.textMuted, fontSize: 11)),
+        ],
+        const SizedBox(height: 8),
         FilledButton.icon(
           onPressed: _play,
           icon: Icon(_playing ? Icons.pause_circle : Icons.play_circle),
@@ -225,7 +279,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
           child: Text(_error!, style: const TextStyle(color: Colors.red), textAlign: TextAlign.center),
         ),
       const SizedBox(height: 4),
-      Text('يحتاج الاتصال بالإنترنت لتشغيل الصوت. مصدر الفهرس والملفات: MP3Quran API.',
+      Text('يمكن تشغيل السورة عبر الإنترنت أو تنزيلها وحفظها على الهاتف للاستماع دون اتصال. مصدر الفهرس والملفات: MP3Quran API.',
         style: TextStyle(color: q.textMuted, fontSize: 11), textAlign: TextAlign.center),
     ]),
   );
