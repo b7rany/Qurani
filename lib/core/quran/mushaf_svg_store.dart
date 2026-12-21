@@ -125,6 +125,7 @@ class MushafSvgStore {
     onProgress?.call(completedBefore, pageCount);
 
     if (await completedPagesInRange(start, end) == end - start + 1) {
+      await _writeCompletionMarkerIfReady(pagesDir);
       return;
     }
 
@@ -149,7 +150,7 @@ class MushafSvgStore {
       throw FormatException('فشل التحقق من سلامة ملف الجزء $part (SHA-256).');
     }
 
-    final archive = ZipDecoder().decodeBytes(zipBytes);
+    final archive = ZipDecoder().decodeBytes(zipBytes, verify: true);
     final expectedNames = [
       for (var page = start; page <= end; page++)
         '${page.toString().padLeft(3, '0')}.svg',
