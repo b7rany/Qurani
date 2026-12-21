@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
+import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../content/resumable_download.dart';
@@ -91,6 +92,15 @@ class MushafSvgStore {
   static const String _releaseBase =
       'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1';
 
+  static const List<String> _partSha256 = [
+    'd700f20facf75970dfd023b8005d01c9183d060fba8bd188a4b5e6e3b06cd4b4',
+    '68a71285956bb6ff8d6e0723ea3ebf78fd6feb249287c4ad123e0d2abcb9263b',
+    '9430c525e80b90846fa43ab067ad71d90010f5e8aba366669a1cb9de28fcca19',
+    'e632cb066c4cacc7963f5246212409db27c064f8f2d8c2665cc9d168b5e7d117',
+    '495bf48a732bc8f42236ceb2883f586453b6c7b77708dd4ebacea11c42c206de',
+    '1522c501276bdb3b1458c5be1158e4a5fa996a2735813a3407ec33d295d32b91',
+  ];
+
   /// Downloads a verified ZIP release asset for the requested part, then
   /// extracts SVG pages directly to disk (without loading the 70 MB part into
   /// memory). Each extracted page is validated before it is marked complete.
@@ -138,6 +148,12 @@ class MushafSvgStore {
       }
       if (await zip.exists()) await zip.delete();
       await zipPart.rename(zip.path);
+
+      final digest = sha256.convert(await zip.readAsBytes()).toString();
+      if (digest != _partSha256[partIndex]) {
+        await zip.delete();
+        throw FormatException('فشل التحقق من بصمة SHA-256 للجزء $partNumber.');
+      }
 
       final input = InputFileStream(zip.path);
       try {
