@@ -63,12 +63,12 @@ jobs:
             "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-6.zip"
           )
           hashes=(
-            "1c1788e142d77bbf140a13e31f2d828c77cc4e01de01841808f3df833adbff1f"
-            "9420e44f53d1bc0a0b03f8a5a1a5133f0df1627d0d4cdba3806e6f324471785f"
-            "00026f65caea99eb7efa494d220d5bbc5fe3f111978dbe1a75bc0126f965db85"
-            "e35bc9c744383342d616649a47f833ff10f66e30186d45d1a2bb198ba0c821e5"
-            "c67070131247ad12ef6eb553a0ff90ab0e0e7bf32bcbb0cafac4a47d41824ec0"
-            "8f4e015fa3a9b499b961f027f2899b9344d5520b76069e684d7be74ef1448255"
+            "b2fee916e549adfe7b571520adf7c721c8364cee18cfe2114404f6c8750110ef"
+            "8897a72b650c954207a828b3a58cd148596956b219a502dabab00f1fdde156b3"
+            "1fbf514d227a6ff7995819bdc11f3da46c13e3473e6863afcf17c51603e6927b"
+            "048b4a13b0130f30115f3d0d343e9eb3498ce494c69edb6a9b7d5792225f24e6"
+            "1ae0528157013064dbdf1ad465b4bc831dc0e99f8a295ff94a095b07e02bafd8"
+            "88134cf0a185191e818f5a57a9ef8f11d06b293481b8c884f2efe5221c375bb5"
           )
           for i in 0 1 2 3 4 5; do
             file="$RUNNER_TEMP/mushaf-release-check/part-$((i+1)).zip"
