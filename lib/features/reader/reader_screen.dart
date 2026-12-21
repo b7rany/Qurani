@@ -87,41 +87,44 @@ class _PageBar extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              TextButton.icon(
+              IconButton(
+                tooltip: 'الصفحة السابقة',
                 onPressed: onPrevious,
                 icon: const Icon(Icons.arrow_forward_rounded),
-                label: const Text('السابقة'),
               ),
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: q.surface,
-                  border: Border.all(color: q.gold, width: 1.4),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Text(
-                      toArabicDigits(page),
-                      style: TextStyle(
-                        color: q.textStrong,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16,
+              Expanded(
+                child: Center(
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: q.surface,
+                      border: Border.all(color: q.gold, width: 1.4),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.all(5),
+                        child: Text(
+                          toArabicDigits(page),
+                          style: TextStyle(
+                            color: q.textStrong,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-              TextButton.icon(
+              IconButton(
+                tooltip: 'الصفحة التالية',
                 onPressed: onNext,
                 icon: const Icon(Icons.arrow_back_rounded),
-                label: const Text('التالية'),
               ),
             ],
           ),
