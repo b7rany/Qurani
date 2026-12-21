@@ -244,18 +244,26 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  InteractiveViewer(
-                    minScale: 1,
-                    maxScale: 5,
-                    boundaryMargin: const EdgeInsets.all(24),
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: SvgPicture.file(
-                          file,
-                          fit: BoxFit.contain,
-                          placeholderBuilder: (_) => const Center(
-                            child: CircularProgressIndicator(),
+                  LayoutBuilder(
+                    builder: (context, constraints) => InteractiveViewer(
+                      minScale: 1,
+                      maxScale: 5,
+                      constrained: true,
+                      boundaryMargin: const EdgeInsets.all(12),
+                      child: SizedBox(
+                        width: constraints.maxWidth,
+                        height: constraints.maxHeight,
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: SvgPicture.file(
+                            file,
+                            width: constraints.maxWidth - 8,
+                            height: constraints.maxHeight - 8,
+                            fit: BoxFit.contain,
+                            alignment: Alignment.center,
+                            placeholderBuilder: (_) => const Center(
+                              child: CircularProgressIndicator(),
+                            ),
                           ),
                         ),
                       ),
