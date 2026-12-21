@@ -192,9 +192,7 @@ class MushafSvgStore {
         onProgress?.call(completed, total);
       }
 
-      if (seen.length != total ||
-          completed != total ||
-          !await completedPagesInRange(startPage, endPage).then((v) => v == total)) {
+      if (seen.length != total || completed != total) {
         throw StateError('لم تكتمل صفحات الجزء $partNumber.');
       }
       await zip.delete();
@@ -208,13 +206,20 @@ class MushafSvgStore {
     }
   }
 
-  /// Compatibility entry point for the complete 604-page download.
-  static Future<void> download({MushafSvgProgress? onProgress}) =>
-      downloadRange(
-        startPage: 1,
-        endPage: pageCount,
-        onProgress: onProgress,
+  /// Downloads all six independently published parts in order.
+  static Future<void> download({MushafSvgProgress? onProgress}) async {
+    var completedBeforePart = 0;
+    for (final range in _downloadParts) {
+      await downloadRange(
+        startPage: range[0],
+        endPage: range[1],
+        onProgress: (done, total) {
+          onProgress?.call(completedBeforePart + done, pageCount);
+        },
       );
+      completedBeforePart += range[1] - range[0] + 1;
+    }
+  }
 
   static Future<void> _writeCompletionMarkerIfReady(Directory dir) async {
     final allComplete = await completedPagesInRange(1, pageCount) == pageCount;
