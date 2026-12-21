@@ -1,0 +1,90 @@
+name: Build and Publish Mushaf SVG Parts
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/build-mushaf-svg-parts.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qurani-mushaf-svg-v2
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Qurani
+        uses: actions/checkout@v4
+
+      - name: Download and verify pinned Hafs SVG source
+        env:
+          SOURCE_COMMIT: e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab
+        run: |
+          set -euo pipefail
+          git clone --quiet https://github.com/yaqiin/quran-svg.git mushaf-source
+          git -C mushaf-source checkout --quiet "$SOURCE_COMMIT"
+          test "$(find mushaf-source/hafs -maxdepth 1 -type f -name '*.svg' | wc -l)" -eq 604
+          for page in $(seq -w 1 604); do
+            file="mushaf-source/hafs/$page.svg"
+            test -s "$file"
+            grep -qi '<svg' "$file"
+            grep -qi '</svg>' "$file"
+          done
+
+      - name: Build and verify six SVG ZIP archives
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import hashlib
+
+          source = Path("mushaf-source/hafs")
+          out = Path("dist")
+          out.mkdir(exist_ok=True)
+          ranges = [(1,100),(101,200),(201,300),(301,400),(401,500),(501,604)]
+          for index, (start, end) in enumerate(ranges, 1):
+              target = out / f"mushaf-hafs-part-{index}.zip"
+              with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as archive:
+                  for page in range(start, end + 1):
+                      name = f"{page:03}.svg"
+                      path = source / name
+                      data = path.read_bytes()
+                      if b"<svg" not in data[:4096] or b"</svg>" not in data[-4096:]:
+                          raise SystemExit(f"Invalid SVG: {name}")
+                      archive.write(path, arcname=name)
+              with ZipFile(target) as archive:
+                  expected = [f"{page:03}.svg" for page in range(start, end + 1)]
+                  if archive.namelist() != expected:
+                      raise SystemExit(f"ZIP content mismatch: {target.name}")
+                  for name in expected:
+                      data = archive.read(name)
+                      if b"<svg" not in data[:4096] or b"</svg>" not in data[-4096:]:
+                          raise SystemExit(f"Invalid archived SVG: {name}")
+              digest = hashlib.sha256(target.read_bytes()).hexdigest()
+              print(f"{target.name} {target.stat().st_size} bytes sha256={digest}")
+
+          with (out / "SHA256SUMS.txt").open("w") as sums:
+              for path in sorted(out.glob("*.zip")):
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  sums.write(f"{digest}  {path.name}\\n")
+          PY
+
+      - name: Publish verified archives to the existing v2 release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="mushaf-hafs-svg-v2"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.zip dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$tag" dist/*.zip dist/SHA256SUMS.txt \\
+              --title "Madinah Mushaf Hafs SVG — Download Parts v2" \\
+              --notes "604 verified Hafs Madinah Mushaf SVG pages, split into six ZIP archives. Source: yaqiin/quran-svg at e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab. SHA-256 checksums are included."
+          fi
