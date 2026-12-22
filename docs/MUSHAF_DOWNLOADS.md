@@ -28,24 +28,13 @@
 - [أرشيف المصدر الكامل](https://github.com/yaqiin/quran-svg/archive/e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab.zip)
 - مثال الصفحة 001: https://raw.githubusercontent.com/yaqiin/quran-svg/e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab/hafs/001.svg
 
-## حزم التنزيل المنشورة فعلياً
+## آلية التنزيل (الإصدار 1.3.0)
 
-تم التحقق عبر GitHub Releases API من وجود الملفات الستة في الإصدار `mushaf-hafs-v1`، وحالة كل ملف `uploaded`. روابط التنزيل المباشرة:
-
-1. [الجزء الأول — الصفحات 001–100](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-1.zip)
-2. [الجزء الثاني — الصفحات 101–200](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-2.zip)
-3. [الجزء الثالث — الصفحات 201–300](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-3.zip)
-4. [الجزء الرابع — الصفحات 301–400](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-4.zip)
-5. [الجزء الخامس — الصفحات 401–500](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-5.zip)
-6. [الجزء السادس — الصفحات 501–604](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/qurani-mushaf-hafs-part-6.zip)
-- [ملف بصمات SHA-256](https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-v1/SHA256SUMS.txt)
-- [صفحة الإصدار](https://github.com/b7rany/Qurani/releases/tag/mushaf-hafs-v1)
-
-إذا تعذر فتح روابط التنزيل المباشرة في متصفح أو شبكة معينة، يمكن تنزيل الأجزاء من داخل التطبيق بعد دمج إصلاح التنزيل الجديد؛ التطبيق يتحقق من SHA-256 ثم يستخرج الصفحات ويحفظها محلياً.
-
-## سلوك التطبيق
-
-يستمر التطبيق في تنزيل النطاقات المطلوبة مباشرةً مع استكمال الملفات الجزئية وحفظها محلياً للقراءة دون إنترنت. حزم ZIP المنشورة خيار إضافي لمن يفضّل تنزيل الجزء من صفحة الإصدارات.
+- يُنزّل التطبيق كل صفحة مباشرةً من المصدر المثبّت على نسخة محددة (commit)، بأربع صفحات متزامنة.
+- لكل صفحة خمسة مصادر بديلة بالترتيب: `cdn.jsdelivr.net` ثم `fastly.jsdelivr.net` ثم `gcore.jsdelivr.net` ثم `raw.githubusercontent.com` ثم `github.com/.../raw`. يتذكر التطبيق آخر مصدر نجح ويبدأ به.
+- يُتحقق من كل صفحة (وجود `<svg` و`</svg>` وحجم معقول) قبل حفظها، ولا تُعاد الصفحات المنزّلة سابقاً عند الاستكمال.
+- حزم ZIP في صفحة الإصدارات `mushaf-hafs-svg-v2` خيار أخير فقط لأي صفحات ناقصة، وتُتحقق ببصمة SHA-256؛ فعدم وجودها لا يوقف التنزيل.
+- زر «اختبار» في شاشة المكتبة يفحص كل المصادر ويعرض العامل منها وزمن الاستجابة.
 
 ## التحقق
 

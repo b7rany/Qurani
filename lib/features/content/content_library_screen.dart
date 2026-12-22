@@ -30,6 +30,8 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   List<int> _chunkCompleted = List<int>.filled(6, 0);
   int? _activeChunk;
   double? _chunkProgress;
+  bool _testingMirrors = false;
+  List<MushafMirrorStatus>? _mirrorResults;
 
   @override
   void initState() {
@@ -135,6 +137,110 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
     }
   }
 
+  Future<void> _testMirrors() async {
+    if (_testingMirrors) return;
+    setState(() {
+      _testingMirrors = true;
+      _mirrorResults = null;
+    });
+    final results = await MushafSvgStore.testMirrors();
+    if (!mounted) return;
+    setState(() {
+      _mirrorResults = results;
+      _testingMirrors = false;
+    });
+  }
+
+  Widget _mirrorsCard(QuraniColors q) {
+    final results = _mirrorResults;
+    final working = results?.where((r) => r.ok).length ?? 0;
+    return Card(
+      elevation: 0,
+      color: q.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: q.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              CircleAvatar(
+                backgroundColor: q.tintA,
+                child: Icon(Icons.hub_rounded, color: q.accent),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'مصادر التنزيل',
+                  style: TextStyle(
+                    color: q.textStrong,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: _testingMirrors || _busy ? null : _testMirrors,
+                icon: _testingMirrors
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.network_check_rounded, size: 18),
+                label: const Text('اختبار'),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            Text(
+              'يجرّب التطبيق عدة مصادر تلقائياً لكل صفحة، فإذا تعطّل مصدر انتقل إلى التالي دون تدخل منك.',
+              style: TextStyle(color: q.textMuted, height: 1.6, fontSize: 12),
+            ),
+            if (results != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                working == 0
+                    ? 'لا يوجد مصدر متاح الآن — غيّر الشبكة أو فعّل DNS خاصاً ثم أعد الاختبار'
+                    : 'المصادر العاملة: $working من ${results.length}',
+                style: TextStyle(
+                  color: working == 0 ? Colors.red : Colors.green,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
+              ),
+              for (final r in results)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(children: [
+                    Icon(
+                      r.ok ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                      size: 16,
+                      color: r.ok ? Colors.green : Colors.red,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        r.host,
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(color: q.textStrong, fontSize: 12),
+                      ),
+                    ),
+                    Text(
+                      r.ok ? '${r.millis} م.ث' : 'متعذر',
+                      style: TextStyle(color: q.textMuted, fontSize: 11),
+                    ),
+                  ]),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final q = context.q;
@@ -175,7 +281,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'القرآن الكريم برواية حفص، والتفسير الميسر والمختصر، وأسباب النزول مدمجة في التطبيق وتعمل دون إنترنت. صفحات مصحف المدينة تُنزّل من الأجزاء الستة أدناه.',
+                    'القرآن الكريم برواية حفص، والتفسير الميسر والمختصر، وأسباب النزول مدمجة في التطبيق وتعمل دون إنترنت. صفحات مصحف المدينة تُنزّل صفحةً بصفحة من عدة مصادر بديلة مع الاستكمال التلقائي.',
                     style: TextStyle(
                       color: Color(0xFFE8D9B8),
                       height: 1.7,
@@ -201,6 +307,8 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                 ),
               ),
             ),
+            const SizedBox(height: 12),
+            _mirrorsCard(q),
             const SizedBox(height: 14),
             _contentCard(
               q,

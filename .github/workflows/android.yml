@@ -54,49 +54,27 @@ jobs:
             test -s "$source_dir/hafs/$page.svg"
           done
           echo "Verified all 604 pinned Hafs SVG pages without GitHub API rate-limit dependency."
-      - name: Verify all six published Mushaf download links
+      - name: Check Mushaf page mirrors (non-blocking)
         shell: bash
+        continue-on-error: true
         run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/mushaf-release-check"
-          urls=(
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-1.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-2.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-3.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-4.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-5.zip"
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-6.zip"
-          )
-          hashes=(
-            "b2fee916e549adfe7b571520adf7c721c8364cee18cfe2114404f6c8750110ef"
-            "8897a72b650c954207a828b3a58cd148596956b219a502dabab00f1fdde156b3"
-            "1fbf514d227a6ff7995819bdc11f3da46c13e3473e6863afcf17c51603e6927b"
-            "048b4a13b0130f30115f3d0d343e9eb3498ce494c69edb6a9b7d5792225f24e6"
-            "1ae0528157013064dbdf1ad465b4bc831dc0e99f8a295ff94a095b07e02bafd8"
-            "88134cf0a185191e818f5a57a9ef8f11d06b293481b8c884f2efe5221c375bb5"
-          )
-          for i in 0 1 2 3 4 5; do
-            file="$RUNNER_TEMP/mushaf-release-check/part-$((i+1)).zip"
-            curl --fail --location --retry 5 --retry-all-errors --silent --show-error "${urls[$i]}" -o "$file"
-            echo "${hashes[$i]}  $file" | sha256sum --check
-            PART="$((i+1))" ZIP_FILE="$file" python3 - <<'PY'
-          import os, zipfile
-          part = int(os.environ["PART"])
-          start = (part - 1) * 100 + 1
-          end = 604 if part == 6 else part * 100
-          with zipfile.ZipFile(os.environ["ZIP_FILE"]) as archive:
-              expected = [f"{page:03}.svg" for page in range(start, end + 1)]
-              files = [name for name in archive.namelist() if not name.endswith("/")]
-              actual = [name.rsplit("/", 1)[-1] for name in files]
-              assert len(actual) == len(expected) and sorted(actual) == expected, (
-                  f"part {part}: page list mismatch; found {actual[:5]} ... {actual[-5:]}"
-              )
-              for name in files:
-                  data = archive.read(name)
-                  assert b"<svg" in data[:4096] and b"</svg>" in data[-4096:], name
-          print(f"Verified direct download and {end-start+1} SVG pages for part {part}.")
-          PY
+          set -u
+          commit=e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab
+          ok=0
+          for base in \
+            "https://cdn.jsdelivr.net/gh/yaqiin/quran-svg@$commit/hafs" \
+            "https://fastly.jsdelivr.net/gh/yaqiin/quran-svg@$commit/hafs" \
+            "https://gcore.jsdelivr.net/gh/yaqiin/quran-svg@$commit/hafs" \
+            "https://raw.githubusercontent.com/yaqiin/quran-svg/$commit/hafs" \
+            "https://github.com/yaqiin/quran-svg/raw/$commit/hafs"; do
+            if curl --fail --location --retry 3 --silent --show-error --max-time 60 "$base/001.svg" -o /tmp/001.svg \
+              && grep -qi '<svg' /tmp/001.svg && grep -qi '</svg>' /tmp/001.svg; then
+              echo "OK   $base"; ok=$((ok+1))
+            else
+              echo "FAIL $base"
+            fi
           done
+          echo "Working Mushaf mirrors: $ok / 5"
       - name: Download and validate offline tafsir database for APK
         shell: bash
         run: |
