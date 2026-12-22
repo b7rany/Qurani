@@ -1,12 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:archive/archive.dart';
-import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
-
-import '../content/resumable_download.dart';
 
 typedef MushafSvgProgress = void Function(int completed, int total);
 
@@ -23,7 +19,6 @@ class MushafMirrorStatus {
 ///
 /// التنزيل الأساسي صفحةً بصفحة من عدة مرايا CDN مثبّتة على نسخة (commit) محددة،
 /// فإذا تعذّر مصدر انتقل التطبيق تلقائياً إلى التالي.
-/// مسار ZIP من GitHub معطّل لأن github.com قد يكون محجوباً في بعض الشبكات.
 class MushafSvgStore {
   MushafSvgStore._();
 
@@ -45,25 +40,6 @@ class MushafSvgStore {
     'https://gcore.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
     'https://testingcf.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
     'https://cdn.statically.io/gh/$sourceRepo/$sourceCommit/hafs/{p}.svg',
-  ];
-
-  /// حزم ZIP (خيار أخير، تُتحقق ببصمة SHA-256).
-  /// ملاحظة: مسار ZIP من github.com معطّل حالياً لأن github.com قد يكون محجوباً.
-  static const List<String> _partUrls = [
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-1.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-2.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-3.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-4.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-5.zip',
-    'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-6.zip',
-  ];
-  static const List<String> _partSha256 = [
-    'b2fee916e549adfe7b571520adf7c721c8364cee18cfe2114404f6c8750110ef',
-    '8897a72b650c954207a828b3a58cd148596956b219a502dabab00f1fdde156b3',
-    '1fbf514d227a6ff7995819bdc11f3da46c13e3473e6863afcf17c51603e6927b',
-    '048b4a13b0130f30115f3d0d343e9eb3498ce494c69edb6a9b7d5792225f24e6',
-    '1ae0528157013064dbdf1ad465b4bc831dc0e99f8a295ff94a095b07e02bafd8',
-    '88134cf0a185191e818f5a57a9ef8f11d06b293481b8c884f2efe5221c375bb5',
   ];
 
   /// آخر مرآة نجحت؛ تُجرَّب أولاً في الصفحات التالية لتسريع التنزيل.
@@ -261,23 +237,6 @@ class MushafSvgStore {
       client.close();
     }
 
-    // ملاحظة: مسار ZIP من GitHub معطّل لأن github.com قد يكون محجوباً.
-    // إذا أردت إعادة تفعيله، أزل التعليق عن الكتلة التالية.
-    /*
-    if (failed.isNotEmpty) {
-      for (var part = 1; part <= _partUrls.length; part++) {
-        final overlaps = failed.any(
-            (p) => p >= _partStarts[part - 1] && p <= _partEnds[part - 1]);
-        if (!overlaps) continue;
-        try {
-          await _downloadPartZip(part);
-        } catch (error) {
-          lastError = error;
-        }
-      }
-    }
-    */
-
     final after = await completedPagesInRange(startPage, endPage);
     onProgress?.call(after, total);
     await _writeCompletionMarkerIfReady(dir);
@@ -294,7 +253,7 @@ class MushafSvgStore {
     int part, {
     MushafSvgProgress? onProgress,
   }) {
-    if (part < 1 || part > _partUrls.length) {
+    if (part < 1 || part > _partStarts.length) {
       throw RangeError('Invalid Mushaf part: $part');
     }
     return downloadRange(
@@ -310,71 +269,6 @@ class MushafSvgStore {
 
   static Future<void> downloadAllParts({MushafSvgProgress? onProgress}) =>
       download(onProgress: onProgress);
-
-  /// خيار أخير: حزمة ZIP من صفحة الإصدارات مع التحقق من SHA-256.
-  /// (غير مستدعاة حالياً لأن github.com قد يكون محجوباً).
-  static Future<void> _downloadPartZip(int part) async {
-    final index = part - 1;
-    final start = _partStarts[index];
-    final end = _partEnds[index];
-    final pagesDir = await _directory();
-    final downloadsDir = await _downloadsDirectory();
-    final zipFile = File('${downloadsDir.path}/part-$part.zip');
-
-    var zipIsValid = false;
-    if (await zipFile.exists()) {
-      final existing = await zipFile.readAsBytes();
-      zipIsValid = sha256.convert(existing).toString() == _partSha256[index];
-      if (!zipIsValid) await zipFile.delete();
-    }
-    if (!zipIsValid) {
-      await ResumableDownload.fetch(
-        Uri.parse(_partUrls[index]),
-        zipFile,
-        attempts: 3,
-      );
-    }
-
-    final zipBytes = await zipFile.readAsBytes();
-    final digest = sha256.convert(zipBytes).toString();
-    if (digest != _partSha256[index]) {
-      await zipFile.delete();
-      throw FormatException('فشل التحقق من سلامة ملف الجزء $part (SHA-256).');
-    }
-
-    final archive = ZipDecoder().decodeBytes(zipBytes, verify: true);
-    final expectedNames = [
-      for (var page = start; page <= end; page++) '${_pageName(page)}.svg',
-    ];
-    final files = archive.files.where((file) => file.isFile).toList()
-      ..sort((a, b) => a.name.split('/').last.compareTo(b.name.split('/').last));
-    final actualNames = files.map((file) => file.name.split('/').last).toList();
-    if (actualNames.length != expectedNames.length) {
-      throw FormatException('عدد صفحات الجزء $part غير مطابق.');
-    }
-    for (var i = 0; i < expectedNames.length; i++) {
-      if (actualNames[i] != expectedNames[i]) {
-        throw FormatException('ملف صفحة غير متوقع في الجزء $part: ${actualNames[i]}');
-      }
-    }
-
-    for (final entry in files) {
-      final pageName = entry.name.split('/').last;
-      final page = int.parse(pageName.substring(0, 3));
-      final target = _pageFile(pagesDir, page);
-      if (await _validSvg(target)) continue;
-      final bytes = entry.content as List<int>;
-      final temporary = File('${target.path}.part');
-      await temporary.writeAsBytes(bytes, flush: true);
-      if (!await _validSvg(temporary)) {
-        if (await temporary.exists()) await temporary.delete();
-        throw FormatException('تعذر التحقق من صفحة المصحف $page.');
-      }
-      if (await target.exists()) await target.delete();
-      await temporary.rename(target.path);
-    }
-    await zipFile.delete();
-  }
 
   /// يحذف الصفحات المنزّلة لتحرير المساحة.
   static Future<void> deleteAll() async {
