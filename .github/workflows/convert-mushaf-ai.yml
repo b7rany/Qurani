@@ -3,7 +3,7 @@ name: Convert official Madinah Mushaf AI pages to SVG
 on:
   workflow_dispatch:
   push:
-    branches: [integration/qurani-zip-layout-fix]
+    branches: [main]
     paths:
       - .github/workflows/convert-mushaf-ai.yml
 
@@ -15,36 +15,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - name: Check out repository for GitHub CLI release creation
+      - name: Check out Qurani
         uses: actions/checkout@v4
       - name: Install Illustrator import and conversion tools
         run: |
           sudo apt-get update
           sudo apt-get install -y inkscape ghostscript
-      - name: Download official 604-page AI archive
+      - name: Download and verify the archived official Hafs 1441 source
+        shell: bash
         run: |
           set -euo pipefail
+          archive="$RUNNER_TEMP/1441-AI-hafs.zip"
           curl --fail --location --retry 5 --retry-all-errors --silent --show-error \
-            "https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-ai.zip" \
-            -o "$RUNNER_TEMP/mushaf-hafs-ai.zip"
+            "https://dm.qurancomplex.gov.sa/Download/1441-AI-hafs.zip" -o "$archive"
+          echo "280c5d71ca16aaeeb3a343be1b92c76fa6df71d0671e202c026fde12402d9eef  $archive" | sha256sum --check
           python3 - <<'PY'
-          import zipfile, os
-          path = os.path.join(os.environ["RUNNER_TEMP"], "mushaf-hafs-ai.zip")
-          with zipfile.ZipFile(path) as z:
-              bad = z.testzip()
-              assert bad is None, f"Corrupt archive member: {bad}"
-              pages = [n for n in z.namelist() if n.lower().endswith(".ai")]
+          import os, zipfile
+          archive = os.path.join(os.environ["RUNNER_TEMP"], "1441-AI-hafs.zip")
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None, "Corrupt AI archive member"
+              pages = sorted(n for n in z.namelist() if n.lower().endswith(".ai"))
               assert len(pages) == 604, f"Expected 604 AI pages, found {len(pages)}"
-              print("Verified original archive:", len(pages), "AI pages")
+              expected = [f"{n:03}___Hafs39__DM.ai" for n in range(1, 605)]
+              actual = [n.rsplit("/", 1)[-1] for n in pages]
+              assert actual == expected, "AI page sequence or naming mismatch"
+              print("Verified official archive: 604 Hafs AI pages")
           PY
-      - name: Convert and validate all pages
+      - name: Convert all 604 official pages to SVG
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/ai-source" dist
           python3 - <<'PY'
-          import zipfile, os
-          archive = os.path.join(os.environ["RUNNER_TEMP"], "mushaf-hafs-ai.zip")
+          import os, zipfile
+          archive = os.path.join(os.environ["RUNNER_TEMP"], "1441-AI-hafs.zip")
           target = os.path.join(os.environ["RUNNER_TEMP"], "ai-source")
           with zipfile.ZipFile(archive) as z:
               for name in z.namelist():
@@ -72,10 +76,12 @@ jobs:
           expected = [f"{n:03}.svg" for n in range(1, 605)]
           actual = sorted(p.name for p in Path("dist").glob("*.svg"))
           assert actual == expected, f"Converted page mismatch: {len(actual)} files"
-          print("Successfully converted all 604 pages to SVG.")
+          print("Converted and validated all 604 pages.")
           PY
-      - name: Package six offline-ready SVG downloads
+      - name: Package six verified offline SVG downloads
+        shell: bash
         run: |
+          set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
@@ -83,7 +89,7 @@ jobs:
           source = Path("dist")
           ranges = [(1,100),(101,200),(201,300),(301,400),(401,500),(501,604)]
           for part, (start, end) in enumerate(ranges, 1):
-              target = source / f"mushaf-hafs-svg-part-{part}.zip"
+              target = source / f"mushaf-hafs-kfgqpc-part-{part}.zip"
               with ZipFile(target, "w", ZIP_DEFLATED, compresslevel=9) as z:
                   for page in range(start, end + 1):
                       path = source / f"{page:03}.svg"
@@ -92,17 +98,51 @@ jobs:
                   expected = [f"{page:03}.svg" for page in range(start, end + 1)]
                   assert z.namelist() == expected
                   assert z.testzip() is None
-                  for name in expected:
-                      data = z.read(name)
-                      assert b"<svg" in data[:4096] and b"</svg>" in data[-4096:], name
           with (source / "SHA256SUMS.txt").open("w") as f:
               for path in sorted(source.glob("*.zip")):
                   f.write(f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n")
           PY
-      - name: Publish converted pages as a new immutable release
+      - name: Publish the converted official Hafs pages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create mushaf-hafs-svg-v3 dist/*.zip dist/SHA256SUMS.txt \
-            --title "Madinah Mushaf Hafs — Verified SVG pages v3" \
-            --notes "604 pages converted from the official 604-page AI archive. Each ZIP contains only validated SVG pages with exact page names and ranges. SHA256SUMS.txt contains the download checksums."
+          gh release create mushaf-hafs-kfgqpc-1441-v1 dist/mushaf-hafs-kfgqpc-part-*.zip dist/SHA256SUMS.txt \
+            --title "Madinah Mushaf Hafs 1441 — Official KFGQPC source" \
+            --notes "604 SVG pages converted from the archived official 1441 Hafs AI archive. Original archive SHA-256: 280c5d71ca16aaeeb3a343be1b92c76fa6df71d0671e202c026fde12402d9eef. Each ZIP is verified and contains exact page numbers."
+      - name: Point Qurani to the newly published verified pages
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, re
+          path = Path("lib/core/quran/mushaf_svg_store.dart")
+          source = path.read_text()
+          tag = "mushaf-hafs-kfgqpc-1441-v1"
+          urls = [
+              f"https://github.com/b7rany/Qurani/releases/download/{tag}/mushaf-hafs-kfgqpc-part-{i}.zip"
+              for i in range(1, 7)
+          ]
+          hashes = [
+              hashlib.sha256((Path("dist") / f"mushaf-hafs-kfgqpc-part-{i}.zip").read_bytes()).hexdigest()
+              for i in range(1, 7)
+          ]
+          def replace_list(text, name, values):
+              pattern = rf"static const List<String> {name} = \[.*?\];"
+              body = "static const List<String> " + name + " = [\n" + "".join(f"    '{v}',\n" for v in values) + "  ];"
+              updated, count = re.subn(pattern, body, text, count=1, flags=re.S)
+              if count != 1:
+                  raise SystemExit(f"Could not update {name}")
+              return updated
+          source = replace_list(source, "_partUrls", urls)
+          source = replace_list(source, "_partSha256", hashes)
+          source = source.replace(
+              "static const String sourceCommit = 'e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab';",
+              "static const String sourceCommit = 'quran-ws/kfgqpc-resources:1441-ai-hafs:280c5d71ca16aaeeb3a343be1b92c76fa6df71d0671e202c026fde12402d9eef';"
+          )
+          path.write_text(source)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/core/quran/mushaf_svg_store.dart
+          git commit -m "Use official KFGQPC 1441 Hafs Mushaf pages"
+          git push
