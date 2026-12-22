@@ -32,7 +32,8 @@ text = gradle.read_text(encoding="utf-8")
 
 if is_kts:
     loader = (
-        "val keystoreProperties = java.util.Properties()\n"
+        "import java.util.Properties\n"
+        "val keystoreProperties = Properties()\n"
         'val keystorePropertiesFile = rootProject.file("key.properties")\n'
         "if (keystorePropertiesFile.exists()) {\n"
         "    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }\n"
