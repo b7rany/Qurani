@@ -1,82 +1,36 @@
-class QuranDownloader {
-  // ترتيب المصادر: نبدأ بـ raw.githubusercontent لأنه يتجاوز مشاكل DNS للـ CDN
-  static const List<String> _sources = [
-    'https://raw.githubusercontent.com/yaqiin/quran-svg/main/hafs',
-    'https://cdn.jsdelivr.net/gh/yaqiin/quran-svg@main/hafs',
-    'https://fastly.jsdelivr.net/gh/yaqiin/quran-svg@main/hafs',
-    'https://gcore.jsdelivr.net/gh/yaqiin/quran-svg@main/hafs',
-    'https://cdn.statically.io/gh/yaqiin/quran-svg/main/hafs',
-  ];
-
-  /// تنزيل صفحة واحدة مع إعادة المحاولة والتبديل التلقائي بين المصادر
-  Future<List<int>?> downloadPage(int pageNumber, {int maxRetries = 3}) async {
-    final pageStr = pageNumber.toString().padLeft(3, '0');
-
-    for (final baseUrl in _sources) {
-      final url = Uri.parse('$baseUrl/$pageStr.svg');
-
-      for (int attempt = 0; attempt < maxRetries; attempt++) {
-        try {
-          final client = HttpClient()
-            ..connectionTimeout = const Duration(seconds: 15)
-            ..idleTimeout = const Duration(seconds: 15);
-
-          // محاولة تحليل الدومين مع مهلة
-          final request = await client.getUrl(url).timeout(
-            const Duration(seconds: 15),
-          );
-
-          final response = await request.close().timeout(
-            const Duration(seconds: 20),
-          );
-
-          if (response.statusCode == 200) {
-            final bytes = await response.fold<List<int>>(
-              <int>[],
-              (prev, element) => prev..addAll(element),
-            );
-            client.close();
-            return bytes;
-          }
-
-          client.close();
-
-          // إذا كان الخطأ 4xx (مثلاً الصفحة غير موجودة)، لا تعد المحاولة، انتقل لمصدر آخر
-          if (response.statusCode >= 400 && response.statusCode < 500) {
-            break;
-          }
-        } on SocketException catch (e) {
-          // خطأ DNS (Failed host lookup) أو انقطاع الشبكة
-          print('SocketException على $baseUrl (محاولة $attempt): $e');
-          await Future.delayed(Duration(milliseconds: 500 * (attempt + 1)));
-        } on TimeoutException {
-          print('Timeout على $baseUrl (محاولة $attempt)');
-          await Future.delayed(Duration(milliseconds: 500 * (attempt + 1)));
-        } catch (e) {
-          print('خطأ غير متوقع على $baseUrl: $e');
-          break; // انتقل للمصدر التالي
-        }
-      }
-    }
-
-    return null; // فشلت كل المصادر
-  }
-
-  /// اختبار المصادر (زر "اختبار" في الصورة)
-  Future<Map<String, bool>> testSources() async {
-    final results = <String, bool>{};
-    for (final baseUrl in _sources) {
-      try {
-        final url = Uri.parse('$baseUrl/001.svg');
-        final client = HttpClient()..connectionTimeout = const Duration(seconds: 8);
-        final request = await client.getUrl(url).timeout(const Duration(seconds: 8));
-        final response = await request.close().timeout(const Duration(seconds: 8));
-        client.close();
-        results[baseUrl] = response.statusCode == 200;
-      } catch (e) {
-        results[baseUrl] = false;
-      }
-    }
-    return results;
-  }
-}
+name: qurani
+description: تطبيق قرآني للقراءة والتدبر والاستماع
+publish_to: 'none'
+version: 1.3.0+8
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.0.0
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.3.0
+  archive: ^4.7.1
+  crypto: ^3.0.6
+  http: ^1.3.0
+  path_provider: ^2.1.5
+  flutter_svg: ^2.2.3
+  just_audio: ^0.10.5
+  sqflite: ^2.4.1
+  flutter_local_notifications: ^19.4.2
+  timezone: ^0.10.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/quran/hafsData_v18.json
+    - assets/quran/quran.db
+  fonts:
+    - family: QuranHafs
+      fonts:
+        - asset: assets/fonts/hafs.18.ttf
