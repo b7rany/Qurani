@@ -21,9 +21,9 @@ class MushafMirrorStatus {
 
 /// مخزن صفحات مصحف المدينة (604 صفحة SVG) للقراءة دون إنترنت.
 ///
-/// التنزيل الأساسي صفحةً بصفحة من عدة مرايا مثبّتة على نسخة (commit) محددة،
-/// فإذا تعذّر مصدر انتقل التطبيق تلقائياً إلى التالي. حزم ZIP في صفحة
-/// الإصدارات خيار أخير فقط، فلا يتوقف التنزيل إذا لم تكن موجودة.
+/// التنزيل الأساسي صفحةً بصفحة من عدة مرايا CDN مثبّتة على نسخة (commit) محددة،
+/// فإذا تعذّر مصدر انتقل التطبيق تلقائياً إلى التالي.
+/// مسار ZIP من GitHub معطّل لأن github.com قد يكون محجوباً في بعض الشبكات.
 class MushafSvgStore {
   MushafSvgStore._();
 
@@ -32,21 +32,23 @@ class MushafSvgStore {
   static const String sourceCommit = 'e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab';
 
   /// عدد الصفحات المتزامنة. قيمة معتدلة تحمي الذاكرة والشبكة الضعيفة.
-  static const int _concurrency = 4;
+  static const int _concurrency = 6;
 
   static const List<int> _partStarts = [1, 101, 201, 301, 401, 501];
   static const List<int> _partEnds = [100, 200, 300, 400, 500, 604];
 
   /// قوالب روابط الصفحات؛ `{p}` تُستبدل برقم الصفحة بثلاث خانات (001..604).
+  /// تمت إزالة github.com و raw.githubusercontent.com لأنها قد تكون محجوبة.
   static const List<String> _pageMirrors = [
     'https://cdn.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
     'https://fastly.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
     'https://gcore.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
-    'https://raw.githubusercontent.com/$sourceRepo/$sourceCommit/hafs/{p}.svg',
-    'https://github.com/$sourceRepo/raw/$sourceCommit/hafs/{p}.svg',
+    'https://testingcf.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
+    'https://cdn.statically.io/gh/$sourceRepo/$sourceCommit/hafs/{p}.svg',
   ];
 
   /// حزم ZIP (خيار أخير، تُتحقق ببصمة SHA-256).
+  /// ملاحظة: مسار ZIP من github.com معطّل حالياً لأن github.com قد يكون محجوباً.
   static const List<String> _partUrls = [
     'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-1.zip',
     'https://github.com/b7rany/Qurani/releases/download/mushaf-hafs-svg-v2/mushaf-hafs-part-2.zip',
@@ -202,6 +204,9 @@ class MushafSvgStore {
       } catch (error) {
         lastError = error;
         if (await temp.exists()) await temp.delete();
+        if (error is SocketException) {
+          await Future.delayed(const Duration(milliseconds: 300));
+        }
       }
     }
     throw HttpException('تعذر تنزيل الصفحة $page من كل المصادر: $lastError');
@@ -256,8 +261,10 @@ class MushafSvgStore {
       client.close();
     }
 
+    // ملاحظة: مسار ZIP من GitHub معطّل لأن github.com قد يكون محجوباً.
+    // إذا أردت إعادة تفعيله، أزل التعليق عن الكتلة التالية.
+    /*
     if (failed.isNotEmpty) {
-      // خيار أخير: حزم ZIP الموثّقة للأجزاء التي بقيت فيها صفحات ناقصة.
       for (var part = 1; part <= _partUrls.length; part++) {
         final overlaps = failed.any(
             (p) => p >= _partStarts[part - 1] && p <= _partEnds[part - 1]);
@@ -269,6 +276,7 @@ class MushafSvgStore {
         }
       }
     }
+    */
 
     final after = await completedPagesInRange(startPage, endPage);
     onProgress?.call(after, total);
@@ -304,6 +312,7 @@ class MushafSvgStore {
       download(onProgress: onProgress);
 
   /// خيار أخير: حزمة ZIP من صفحة الإصدارات مع التحقق من SHA-256.
+  /// (غير مستدعاة حالياً لأن github.com قد يكون محجوباً).
   static Future<void> _downloadPartZip(int part) async {
     final index = part - 1;
     final start = _partStarts[index];
