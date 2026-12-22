@@ -16,34 +16,88 @@ class MushafMirrorStatus {
 }
 
 /// مخزن صفحات مصحف المدينة (604 صفحة SVG) للقراءة دون إنترنت.
-///
-/// التنزيل الأساسي صفحةً بصفحة من عدة مرايا CDN مثبّتة على نسخة (commit) محددة،
-/// فإذا تعذّر مصدر انتقل التطبيق تلقائياً إلى التالي.
 class MushafSvgStore {
   MushafSvgStore._();
 
   static const int pageCount = 604;
   static const String sourceRepo = 'yaqiin/quran-svg';
   static const String sourceCommit = 'e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab';
-
-  /// عدد الصفحات المتزامنة. قيمة معتدلة تحمي الذاكرة والشبكة الضعيفة.
   static const int _concurrency = 6;
 
   static const List<int> _partStarts = [1, 101, 201, 301, 401, 501];
   static const List<int> _partEnds = [100, 200, 300, 400, 500, 604];
 
-  /// قوالب روابط الصفحات؛ `{p}` تُستبدل برقم الصفحة بثلاث خانات (001..604).
-  /// تمت إزالة github.com و raw.githubusercontent.com لأنها قد تكون محجوبة.
+  /// قوالب روابط الصفحات؛ {p} تُستبدل برقم الصفحة (001..604).
   static const List<String> _pageMirrors = [
     'https://cdn.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
     'https://fastly.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
     'https://gcore.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
     'https://testingcf.jsdelivr.net/gh/$sourceRepo@$sourceCommit/hafs/{p}.svg',
+    'https://raw.githubusercontent.com/$sourceRepo/$sourceCommit/hafs/{p}.svg',
     'https://cdn.statically.io/gh/$sourceRepo/$sourceCommit/hafs/{p}.svg',
   ];
 
-  /// آخر مرآة نجحت؛ تُجرَّب أولاً في الصفحات التالية لتسريع التنزيل.
   static int _preferredMirror = 0;
+
+  // ---------------------------------------------------------
+  // DNS احتياطي عبر Google DNS-over-HTTPS (يتجاوز DNS النظام)
+  // ---------------------------------------------------------
+  static Future<String?> _resolveViaDoH(String host) async {
+    try {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 10);
+      final uri = Uri.parse('https://dns.google/resolve?name=$host&type=A');
+      final req = await client.getUrl(uri);
+      req.headers.set('accept', 'application/json');
+      final res = await req.close().timeout(const Duration(seconds: 10));
+      if (res.statusCode != 200) {
+        client.close();
+        return null;
+      }
+      final body = await res.transform(utf8.decoder).join();
+      client.close();
+      final json = jsonDecode(body) as Map<String, dynamic>;
+      final answers = json['Answer'] as List<dynamic>?;
+      if (answers == null || answers.isEmpty) return null;
+      for (final a in answers) {
+        final data = (a as Map<String, dynamic>)['data'] as String?;
+        if (data != null && data.contains('.')) return data;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// عميل HTTP مخصص يحاول DNS النظام أولاً، وإذا فشل يستخدم DoH.
+  static HttpClient _createResilientClient() {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 20)
+      ..idleTimeout = const Duration(seconds: 20);
+
+    client.connectionFactory = (Uri uri, String? proxyHost, int? proxyPort) async {
+      Socket socket;
+      try {
+        // جرّب النظام أولاً
+        final addresses = await InternetAddress.lookup(uri.host)
+            .timeout(const Duration(seconds: 8));
+        if (addresses.isEmpty) throw const SocketException('No address');
+        socket = await Socket.connect(addresses.first, uri.port,
+            timeout: const Duration(seconds: 12));
+      } catch (_) {
+        // فشل DNS النظام -> استخدم DoH
+        final ip = await _resolveViaDoH(uri.host);
+        if (ip == null) {
+          throw SocketException('Failed host lookup: ${uri.host}');
+        }
+        socket = await Socket.connect(InternetAddress(ip), uri.port,
+            timeout: const Duration(seconds: 12));
+      }
+      return ConnectionTask.fromSocket(Future.value(socket), () {});
+    };
+
+    return client;
+  }
 
   static Future<Directory> _directory() async {
     final root = await getApplicationDocumentsDirectory();
@@ -59,9 +113,7 @@ class MushafSvgStore {
     return dir;
   }
 
-  static File _pageFile(Directory dir, int page) =>
-      File('${dir.path}/$page.svg');
-
+  static File _pageFile(Directory dir, int page) => File('${dir.path}/$page.svg');
   static String _pageName(int page) => page.toString().padLeft(3, '0');
 
   static Future<bool> _validSvg(File file) async {
@@ -106,11 +158,8 @@ class MushafSvgStore {
     return count;
   }
 
-  static Future<int> completedPages() =>
-      completedPagesInRange(1, pageCount);
-
-  static Future<bool> isReady() async =>
-      await completedPages() == pageCount;
+  static Future<int> completedPages() => completedPagesInRange(1, pageCount);
+  static Future<bool> isReady() async => await completedPages() == pageCount;
 
   static void _validateRange(int startPage, int endPage) {
     if (startPage < 1 || endPage > pageCount || startPage > endPage) {
@@ -118,77 +167,71 @@ class MushafSvgStore {
     }
   }
 
-  /// اختبار سريع لكل مصادر التنزيل (يجلب أول 1 كيلوبايت من الصفحة 001).
+  /// اختبار سريع لكل مصادر التنزيل.
   static Future<List<MushafMirrorStatus>> testMirrors() async {
-    final client = http.Client();
-    try {
-      final results = await Future.wait(_pageMirrors.map((template) async {
-        final uri = Uri.parse(template.replaceAll('{p}', '001'));
-        final watch = Stopwatch()..start();
-        try {
-          final response = await client
-              .get(uri, headers: const {
-                'User-Agent': 'Qurani Android App',
-                'Range': 'bytes=0-1023',
-              })
-              .timeout(const Duration(seconds: 12));
-          final ok = (response.statusCode == 200 || response.statusCode == 206) &&
-              utf8
-                  .decode(response.bodyBytes, allowMalformed: true)
-                  .contains('<svg');
-          return MushafMirrorStatus(uri.host, ok, watch.elapsedMilliseconds,
-              ok ? null : 'HTTP ${response.statusCode}');
-        } catch (error) {
-          return MushafMirrorStatus(
-              uri.host, false, watch.elapsedMilliseconds, error.toString());
-        }
-      }));
-      return results;
-    } finally {
-      client.close();
+    final results = <MushafMirrorStatus>[];
+    for (final template in _pageMirrors) {
+      final uri = Uri.parse(template.replaceAll('{p}', '001'));
+      final watch = Stopwatch()..start();
+      final client = _createResilientClient();
+      try {
+        final req = await client.getUrl(uri).timeout(const Duration(seconds: 10));
+        req.headers.set('User-Agent', 'Qurani Android App');
+        req.headers.set('Range', 'bytes=0-1023');
+        final res = await req.close().timeout(const Duration(seconds: 10));
+        final body = await res.transform(utf8.decoder).join();
+        final ok = (res.statusCode == 200 || res.statusCode == 206) && body.contains('<svg');
+        results.add(MushafMirrorStatus(
+            uri.host, ok, watch.elapsedMilliseconds, ok ? null : 'HTTP ${res.statusCode}'));
+      } catch (e) {
+        results.add(MushafMirrorStatus(uri.host, false, watch.elapsedMilliseconds, e.toString()));
+      } finally {
+        client.close();
+      }
     }
+    return results;
   }
 
-  /// تنزيل صفحة واحدة مع التنقل بين المرايا حتى تنجح إحداها.
-  static Future<void> _downloadPage(
-    http.Client client,
-    Directory dir,
-    int page,
-  ) async {
+  /// تنزيل صفحة واحدة مع إعادة المحاولة والتنقل بين المرايا.
+  static Future<void> _downloadPage(Directory dir, int page) async {
     final target = _pageFile(dir, page);
     final temp = File('${target.path}.part');
     Object? lastError;
+
     for (var step = 0; step < _pageMirrors.length; step++) {
       final index = (_preferredMirror + step) % _pageMirrors.length;
-      final uri =
-          Uri.parse(_pageMirrors[index].replaceAll('{p}', _pageName(page)));
-      try {
-        final response = await client
-            .get(uri, headers: const {'User-Agent': 'Qurani Android App'})
-            .timeout(const Duration(seconds: 60));
-        if (response.statusCode != 200) {
-          throw HttpException('HTTP ${response.statusCode} (${uri.host})');
-        }
-        await temp.writeAsBytes(response.bodyBytes, flush: true);
-        if (!await _validSvg(temp)) {
-          throw FormatException('صفحة غير صالحة من ${uri.host}');
-        }
-        if (await target.exists()) await target.delete();
-        await temp.rename(target.path);
-        _preferredMirror = index;
-        return;
-      } catch (error) {
-        lastError = error;
-        if (await temp.exists()) await temp.delete();
-        if (error is SocketException) {
-          await Future.delayed(const Duration(milliseconds: 300));
+      final uri = Uri.parse(_pageMirrors[index].replaceAll('{p}', _pageName(page)));
+
+      for (var attempt = 0; attempt < 2; attempt++) {
+        final client = _createResilientClient();
+        try {
+          final req = await client.getUrl(uri).timeout(const Duration(seconds: 20));
+          req.headers.set('User-Agent', 'Qurani Android App');
+          final res = await req.close().timeout(const Duration(seconds: 45));
+          if (res.statusCode != 200) {
+            throw HttpException('HTTP ${res.statusCode} (${uri.host})');
+          }
+          final bytes = await res.fold<List<int>>(<int>[], (p, e) => p..addAll(e));
+          await temp.writeAsBytes(bytes, flush: true);
+          if (!await _validSvg(temp)) {
+            throw FormatException('صفحة غير صالحة من ${uri.host}');
+          }
+          if (await target.exists()) await target.delete();
+          await temp.rename(target.path);
+          _preferredMirror = index;
+          client.close();
+          return;
+        } catch (error) {
+          lastError = error;
+          client.close();
+          if (await temp.exists()) await temp.delete();
+          await Future.delayed(Duration(milliseconds: 400 * (attempt + 1)));
         }
       }
     }
     throw HttpException('تعذر تنزيل الصفحة $page من كل المصادر: $lastError');
   }
 
-  /// تنزيل نطاق صفحات (1–604) بالتوازي مع الاستكمال: لا يُعاد ما نُزّل سابقاً.
   static Future<void> downloadRange({
     required int startPage,
     required int endPage,
@@ -199,6 +242,7 @@ class MushafSvgStore {
     final total = endPage - startPage + 1;
     final missing = <int>[];
     var done = 0;
+
     for (var page = startPage; page <= endPage; page++) {
       if (await _validSvg(_pageFile(dir, page))) {
         done++;
@@ -212,7 +256,6 @@ class MushafSvgStore {
       return;
     }
 
-    final client = http.Client();
     final failed = <int>[];
     Object? lastError;
     var cursor = 0;
@@ -221,7 +264,7 @@ class MushafSvgStore {
       while (cursor < missing.length) {
         final page = missing[cursor++];
         try {
-          await _downloadPage(client, dir, page);
+          await _downloadPage(dir, page);
           done++;
           onProgress?.call(done, total);
         } catch (error) {
@@ -231,11 +274,7 @@ class MushafSvgStore {
       }
     }
 
-    try {
-      await Future.wait([for (var i = 0; i < _concurrency; i++) worker()]);
-    } finally {
-      client.close();
-    }
+    await Future.wait([for (var i = 0; i < _concurrency; i++) worker()]);
 
     final after = await completedPagesInRange(startPage, endPage);
     onProgress?.call(after, total);
@@ -248,29 +287,22 @@ class MushafSvgStore {
     }
   }
 
-  /// تنزيل أحد الأجزاء الستة (1–6).
-  static Future<void> downloadPart(
-    int part, {
-    MushafSvgProgress? onProgress,
-  }) {
+  static Future<void> downloadPart(int part, {MushafSvgProgress? onProgress}) {
     if (part < 1 || part > _partStarts.length) {
       throw RangeError('Invalid Mushaf part: $part');
     }
     return downloadRange(
-      startPage: _partStarts[part - 1],
-      endPage: _partEnds[part - 1],
-      onProgress: onProgress,
-    );
+        startPage: _partStarts[part - 1],
+        endPage: _partEnds[part - 1],
+        onProgress: onProgress);
   }
 
-  /// للتوافق مع الشاشات الحالية.
   static Future<void> download({MushafSvgProgress? onProgress}) =>
       downloadRange(startPage: 1, endPage: pageCount, onProgress: onProgress);
 
   static Future<void> downloadAllParts({MushafSvgProgress? onProgress}) =>
       download(onProgress: onProgress);
 
-  /// يحذف الصفحات المنزّلة لتحرير المساحة.
   static Future<void> deleteAll() async {
     final dir = await _directory();
     if (await dir.exists()) await dir.delete(recursive: true);
