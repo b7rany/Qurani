@@ -28,7 +28,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: qurani-android-${{ github.ref }}-mushaf-svg
@@ -166,3 +166,17 @@ jobs:
           name: Qurani-apk
           path: Qurani.apk
           if-no-files-found: error
+
+      - name: Publish APK download Release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: build-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          APK='Qurani.apk'
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "APK build ${{ github.run_number }}" --notes "Automated APK build from main."
+          fi
