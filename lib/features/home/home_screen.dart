@@ -5,7 +5,6 @@ import '../../core/reading/reading_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/quran_drawer.dart';
 import '../bookmarks/bookmarks_screen.dart';
-import '../progress/progress_screen.dart';
 import '../explore/explore_screen.dart';
 import '../search/quran_search_screen.dart';
 import '../content/content_library_screen.dart';
