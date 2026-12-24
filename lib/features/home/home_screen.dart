@@ -1,20 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/format/arabic_numbers.dart';
-import '../../core/reading/reading_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/quran_drawer.dart';
-import '../bookmarks/bookmarks_screen.dart';
-import '../explore/explore_screen.dart';
-import '../search/quran_search_screen.dart';
 import '../content/content_library_screen.dart';
-import '../mushaf/mushaf_screen.dart';
 import '../memorization/memorized_screen.dart';
+import '../mushaf/mushaf_screen.dart';
 import '../reader/reader_screen.dart';
 import '../reciters/reciters_screen.dart';
+import '../search/quran_search_screen.dart';
 import '../settings/settings_screen.dart';
-import '../tafsir/tafsir_screen.dart';
 import '../sciences/quran_sciences_screen.dart';
+import '../tafsir/tafsir_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -25,63 +21,52 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  int _selectedIndex = 0;
 
-  static const _items = <_NavItem>[
-    _NavItem('الرئيسية', Icons.home_rounded),
-    _NavItem('القرآن', Icons.menu_book_rounded),
-    _NavItem('استكشف', Icons.grid_view_rounded),
-    _NavItem('المحفوظات', Icons.bookmark_rounded),
-    _NavItem('الإعدادات', Icons.settings_rounded),
-  ];
-
-  void _openMenu() => _scaffoldKey.currentState?.openDrawer();
-
-  void _goTo(int index) => setState(() => _selectedIndex = index);
-
-  void _openReader() {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReaderScreen()));
+  void _open(Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
-  void _openTafsir() {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const TafsirScreen()));
-  }
+  void _openReader() => _open(const ReaderScreen());
 
+  void _openSearch() => _open(QuranSearchScreen(onOpenReader: _openReader));
+
+  void _openMemorized() => _open(MemorizedScreen(onOpenReader: _openReader));
+
+  void _openMushaf() => _open(MushafScreen(
+        onOpenMenu: () => _scaffoldKey.currentState?.openDrawer(),
+        onOpenSettings: () => _open(const SettingsScreen()),
+      ));
 
   void _onDrawerSelected(DrawerDestination destination) {
     switch (destination) {
       case DrawerDestination.mushaf:
-        _goTo(1);
+        _openMushaf();
+        break;
       case DrawerDestination.content:
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen()));
+        _open(const ContentLibraryScreen());
+        break;
       case DrawerDestination.settings:
-        _goTo(4);
+        _open(const SettingsScreen());
+        break;
       case DrawerDestination.sources:
         showSourcesDialog(context);
+        break;
       case DrawerDestination.tafsir:
-        _openTafsir();
+        _open(const TafsirScreen());
         break;
       case DrawerDestination.sciences:
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QuranSciencesScreen()));
+        _open(const QuranSciencesScreen());
         break;
       case DrawerDestination.reciters:
-        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RecitersScreen()));
+        _open(const RecitersScreen());
         break;
       case DrawerDestination.memorize:
-        Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => MemorizedScreen(onOpenReader: _openReader),
-        ));
+        _openMemorized();
         break;
       case DrawerDestination.search:
         _openSearch();
         break;
     }
-  }
-
-  void _openSearch() {
-    Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => QuranSearchScreen(onOpenReader: _openReader),
-    ));
   }
 
   @override
@@ -93,361 +78,206 @@ class _HomeScreenState extends State<HomeScreen> {
         key: _scaffoldKey,
         backgroundColor: q.background,
         drawer: QuraniDrawer(onSelected: _onDrawerSelected),
-        body: SafeArea(child: _page),
-        bottomNavigationBar: _ArabicNavigation(
-          items: _items,
-          selectedIndex: _selectedIndex,
-          onSelected: _goTo,
-        ),
-      ),
-    );
-  }
-
-  Widget get _page {
-    switch (_selectedIndex) {
-      case 1:
-        return MushafScreen(onOpenMenu: _openMenu, onOpenSettings: () => _goTo(4));
-      case 2:
-        return const ExploreScreen();
-      case 3:
-        return BookmarksScreen(onOpenReader: _openReader);
-      case 4:
-        return const SettingsScreen();
-      default:
-        return _homePage;
-    }
-  }
-
-  Widget get _homePage {
-    final q = context.q;
-    final colors = Theme.of(context).colorScheme;
-    final reading = ReadingScope.of(context);
-    final last = reading.lastPosition;
-    final bookmarkCount = reading.bookmarks.length;
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 18, 20, 8),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Image.asset(
-                    'assets/images/qurani_icon.jpg',
-                    width: 46,
-                    height: 46,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  tooltip: 'القائمة',
-                  onPressed: _openMenu,
-                  icon: Icon(Icons.menu_rounded, color: q.textStrong, size: 28),
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('السلام عليكم', style: TextStyle(color: q.textMuted, fontSize: 14)),
-                      const SizedBox(height: 5),
-                      Text('قرآني', style: TextStyle(color: q.textStrong, fontSize: 30, fontWeight: FontWeight.w800)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: q.surfaceAlt,
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: q.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('ورد اليوم', style: TextStyle(color: q.accent, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 9),
-                Text('لم تبدأ وردك بعد', style: TextStyle(color: q.textStrong, fontSize: 25, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 6),
-                Text('ابدأ القراءة وسيُسجَّل تقدمك هنا.', style: TextStyle(color: q.textMuted, height: 1.5)),
-                const SizedBox(height: 17),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () => _goTo(1),
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    label: const Text('ابدأ الورد', style: TextStyle(fontWeight: FontWeight.w800)),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: colors.onPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        body: SafeArea(
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: _header(q)),
+              SliverToBoxAdapter(child: _hero(q)),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(14, 18, 14, 24),
+                sliver: SliverGrid(
+                  delegate: SliverChildListDelegate([
+                    _SectionTile(
+                      title: 'القرآن الكريم قراءة',
+                      icon: Icons.menu_book_rounded,
+                      onTap: _openMushaf,
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
-            child: Text(
-              'متابعة سريعة',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, color: q.textStrong),
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverGrid(
-            delegate: SliverChildListDelegate([
-              _QuickCard(
-                icon: Icons.menu_book_rounded,
-                title: 'آخر موضع',
-                value: last == null ? 'لا يوجد بعد' : 'السورة ${toArabicDigits(last.sura)}',
-                detail: last == null ? 'يُحفظ بعد أول قراءة' : 'الآية ${toArabicDigits(last.aya)}',
-                color: q.tintA,
-                onTap: last == null ? () => _goTo(1) : _openReader,
-              ),
-              _QuickCard(icon: Icons.auto_awesome_rounded, title: 'الختمة الحالية', value: 'لم تبدأ', detail: 'تابع تقدمك هنا', color: q.tintB, onTap: () => _goTo(2)),
-              _QuickCard(
-                icon: Icons.bookmark_rounded,
-                title: 'العلامات المرجعية',
-                value: bookmarkCount == 0 ? 'لا يوجد' : '${toArabicDigits(bookmarkCount)} علامة',
-                detail: 'اضغط مطولاً على الآية',
-                color: q.tintC,
-                onTap: () => _goTo(3),
-              ),
-            ]),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.32),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
-            child: Row(
-              children: [
-                Expanded(child: Text('اكتشف محتوى قرآني', style: TextStyle(color: q.textStrong, fontSize: 18, fontWeight: FontWeight.w900))),
-                TextButton(onPressed: () => _goTo(2), child: const Text('عرض الكل')),
-              ],
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverGrid(
-            delegate: SliverChildListDelegate([
-              _QuickCard(icon: Icons.auto_stories_rounded, title: 'التفسير', value: 'الميسر والمختصر', detail: 'تدبّر معاني الآيات', color: q.tintA, onTap: _openTafsir),
-              _QuickCard(icon: Icons.school_rounded, title: 'علوم القرآن', value: 'المعرفة والتجويد', detail: 'موضوعات قرآنية', color: q.tintB, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QuranSciencesScreen()))),
-              _QuickCard(icon: Icons.search_rounded, title: 'البحث والفهارس', value: 'ابحث في القرآن', detail: 'آيات وموضوعات', color: q.tintC, onTap: _openSearch),
-              _QuickCard(icon: Icons.cloud_download_rounded, title: 'المكتبة دون إنترنت', value: 'المصاحف والمحتوى', detail: 'إدارة التنزيلات', color: q.tintA, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen()))),
-            ]),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.32),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 22, 16, 0),
-            child: Card(
-              elevation: 0,
-              color: q.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: q.border)),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: _openTafsir,
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(children: [
-                    Container(width: 48, height: 48,
-                      decoration: BoxDecoration(color: q.tintA, borderRadius: BorderRadius.circular(15)),
-                      child: Icon(Icons.auto_stories_rounded, color: q.accent, size: 25)),
-                    const SizedBox(width: 13),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('التفسير الميسر', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w900, fontSize: 15)),
-                      const SizedBox(height: 4),
-                      Text('افهم معاني الآيات من مصدر موثوق', style: TextStyle(color: q.textMuted, fontSize: 11)),
-                    ])),
-                    Icon(Icons.chevron_left_rounded, color: q.textMuted),
+                    _SectionTile(
+                      title: 'القرآن الكريم استماع',
+                      icon: Icons.headphones_rounded,
+                      onTap: () => _open(const RecitersScreen()),
+                    ),
+                    _SectionTile(
+                      title: 'التفسير',
+                      icon: Icons.auto_stories_rounded,
+                      onTap: () => _open(const TafsirScreen()),
+                    ),
+                    _SectionTile(
+                      title: 'أسباب النزول',
+                      icon: Icons.edit_note_rounded,
+                      onTap: () => _open(const TafsirScreen()),
+                    ),
+                    _SectionTile(
+                      title: 'علوم القرآن',
+                      icon: Icons.account_balance_rounded,
+                      onTap: () => _open(const QuranSciencesScreen()),
+                    ),
+                    _SectionTile(
+                      title: 'المؤشرات والفهارس',
+                      icon: Icons.library_books_rounded,
+                      onTap: _openSearch,
+                    ),
+                    _SectionTile(
+                      title: 'البحث القرآني',
+                      icon: Icons.search_rounded,
+                      onTap: _openSearch,
+                    ),
+                    _SectionTile(
+                      title: 'الحفظ والمحفوظات',
+                      icon: Icons.bookmark_rounded,
+                      onTap: _openMemorized,
+                    ),
+                    _SectionTile(
+                      title: 'الإعدادات',
+                      icon: Icons.settings_rounded,
+                      onTap: () => _open(const SettingsScreen()),
+                    ),
                   ]),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    childAspectRatio: .88,
+                  ),
                 ),
               ),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-            child: TextField(
-              readOnly: true,
-              onTap: _openSearch,
-              decoration: InputDecoration(
-                hintText: 'ابحث في القرآن',
-                prefixIcon: const Icon(Icons.search_rounded),
-                filled: true,
-                fillColor: q.surface,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
-                contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
-              ),
-            ),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
-            child: Card(
-              elevation: 0,
-              color: q.surface,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Row(
-                  children: [
-                    CircleAvatar(radius: 25, backgroundColor: q.tintA, child: Icon(Icons.spa_outlined, color: q.textStrong)),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('اقرأ بترتيل', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800, fontSize: 16)),
-                          const SizedBox(height: 5),
-                          Text('اجعل وردك اليومي مساحة للتدبر والسكينة', style: TextStyle(color: q.textMuted, height: 1.4, fontSize: 12)),
-                        ],
-                      ),
-                    ),
-                    TextButton(onPressed: () => _goTo(1), child: const Text('ابدأ الآن')),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _ArabicNavigation extends StatelessWidget {
-  const _ArabicNavigation({required this.items, required this.selectedIndex, required this.onSelected});
-
-  final List<_NavItem> items;
-  final int selectedIndex;
-  final ValueChanged<int> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: context.q.surface,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-          child: Row(
-            textDirection: TextDirection.rtl,
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(child: _NavButton(item: items[i], selected: i == selectedIndex, onTap: () => onSelected(i))),
             ],
           ),
         ),
       ),
     );
   }
-}
 
-class _NavButton extends StatelessWidget {
-  const _NavButton({required this.item, required this.selected, required this.onTap});
+  Widget _header(QuraniColors q) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: 'الإعدادات',
+            onPressed: () => _open(const SettingsScreen()),
+            icon: Icon(Icons.settings_rounded, color: q.accent, size: 27),
+          ),
+          const Spacer(),
+          Column(
+            children: [
+              Text(
+                'قرآني',
+                style: TextStyle(
+                  color: q.textStrong,
+                  fontSize: 29,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              Text(
+                'رفيق التلاوة والتدبّر',
+                style: TextStyle(color: q.textMuted, fontSize: 11),
+              ),
+            ],
+          ),
+          const Spacer(),
+          IconButton(
+            tooltip: 'البحث القرآني',
+            onPressed: _openSearch,
+            icon: Icon(Icons.search_rounded, color: q.accent, size: 28),
+          ),
+        ],
+      ),
+    );
+  }
 
-  final _NavItem item;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final q = context.q;
-    final color = selected ? q.accent : q.textMuted;
-    return InkWell(
-      borderRadius: BorderRadius.circular(18),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(item.icon, color: color, size: 24),
-            const SizedBox(height: 3),
-            Text(item.label, style: TextStyle(color: color, fontSize: 11, fontWeight: selected ? FontWeight.w800 : FontWeight.w600)),
-            const SizedBox(height: 3),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              height: 3,
-              width: selected ? 28 : 0,
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
-            ),
-          ],
+  Widget _hero(QuraniColors q) {
+    return Container(
+      height: 142,
+      margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF12634A), Color(0xFF062F28)],
         ),
+        border: Border.all(color: const Color(0xFFD5AD55), width: 1.2),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: 18,
+            top: 15,
+            child: Icon(Icons.nightlight_round,
+                color: const Color(0xFFE8C66F).withValues(alpha: .9), size: 25),
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.menu_book_rounded,
+                    color: Color(0xFFFFD77A), size: 66),
+                const SizedBox(height: 4),
+                Text(
+                  'وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'ابدأ رحلتك مع كتاب الله',
+                  style: TextStyle(color: q.textMuted.withValues(alpha: .95), fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _QuickCard extends StatelessWidget {
-  const _QuickCard({
-    required this.icon,
+class _SectionTile extends StatelessWidget {
+  const _SectionTile({
     required this.title,
-    required this.value,
-    required this.detail,
-    required this.color,
+    required this.icon,
     required this.onTap,
   });
 
-  final IconData icon;
   final String title;
-  final String value;
-  final String detail;
-  final Color color;
+  final IconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final q = context.q;
     return Card(
-      elevation: 0,
-      color: color,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      elevation: 1,
+      color: const Color(0xFF064536),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: const BorderSide(color: Color(0xFFD5AD55), width: 1.2),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
         onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 10),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: q.surface,
-                child: Icon(icon, color: q.textStrong, size: 25),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: q.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 6),
-                    Text(value, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800, fontSize: 14)),
-                    const SizedBox(height: 4),
-                    Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: q.textMuted, fontSize: 10)),
-                  ],
+              Icon(icon, color: const Color(0xFFFFD477), size: 35),
+              const SizedBox(height: 9),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  height: 1.35,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
@@ -456,11 +286,4 @@ class _QuickCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _NavItem {
-  const _NavItem(this.label, this.icon);
-
-  final String label;
-  final IconData icon;
 }
