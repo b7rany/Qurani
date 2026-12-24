@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/quran_drawer.dart';
 import '../bookmarks/bookmarks_screen.dart';
 import '../progress/progress_screen.dart';
+import '../explore/explore_screen.dart';
 import '../search/quran_search_screen.dart';
 import '../content/content_library_screen.dart';
 import '../mushaf/mushaf_screen.dart';
@@ -30,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   static const _items = <_NavItem>[
     _NavItem('الرئيسية', Icons.home_rounded),
     _NavItem('القرآن', Icons.menu_book_rounded),
-    _NavItem('التقدم', Icons.insights_rounded),
+    _NavItem('استكشف', Icons.grid_view_rounded),
     _NavItem('المحفوظات', Icons.bookmark_rounded),
     _NavItem('الإعدادات', Icons.settings_rounded),
   ];
@@ -108,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 1:
         return MushafScreen(onOpenMenu: _openMenu, onOpenSettings: () => _goTo(4));
       case 2:
-        return ProgressScreen(onOpenReader: _openReader);
+        return const ExploreScreen();
       case 3:
         return BookmarksScreen(onOpenReader: _openReader);
       case 4:
@@ -228,6 +229,29 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: q.tintC,
                 onTap: () => _goTo(3),
               ),
+            ]),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.32),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
+            child: Row(
+              children: [
+                Expanded(child: Text('اكتشف محتوى قرآني', style: TextStyle(color: q.textStrong, fontSize: 18, fontWeight: FontWeight.w900))),
+                TextButton(onPressed: () => _goTo(2), child: const Text('عرض الكل')),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SliverGrid(
+            delegate: SliverChildListDelegate([
+              _QuickCard(icon: Icons.auto_stories_rounded, title: 'التفسير', value: 'الميسر والمختصر', detail: 'تدبّر معاني الآيات', color: q.tintA, onTap: _openTafsir),
+              _QuickCard(icon: Icons.school_rounded, title: 'علوم القرآن', value: 'المعرفة والتجويد', detail: 'موضوعات قرآنية', color: q.tintB, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const QuranSciencesScreen()))),
+              _QuickCard(icon: Icons.search_rounded, title: 'البحث والفهارس', value: 'ابحث في القرآن', detail: 'آيات وموضوعات', color: q.tintC, onTap: _openSearch),
+              _QuickCard(icon: Icons.cloud_download_rounded, title: 'المكتبة دون إنترنت', value: 'المصاحف والمحتوى', detail: 'إدارة التنزيلات', color: q.tintA, onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen()))),
             ]),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 1.32),
           ),
