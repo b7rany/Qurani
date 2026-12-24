@@ -65,6 +65,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               icon: const Icon(Icons.library_books_rounded),
               onSelected: (edition) async {
                 await MushafStore.select(edition);
+                settings.setEdition(edition.name);
                 if (mounted) setState(() {});
               },
               itemBuilder: (_) => [
