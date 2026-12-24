@@ -28,6 +28,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openMenu() => _scaffoldKey.currentState?.openDrawer();
 
+  void _openMushaf() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MushafScreen(
+        onOpenMenu: _openMenu,
+        onOpenSettings: _openSettings,
+      ),
+    ));
+  }
+
   void _openReader() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const ReaderScreen()),
@@ -151,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
         subtitle: 'اقرأ من المصحف الشريف',
         icon: Icons.menu_book_rounded,
         tint: q.tintA,
-        onTap: _openReader,
+        onTap: _openMushaf,
       ),
       _HomeSection(
         title: 'القرآن الكريم استماع',
@@ -344,7 +353,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   IconButton(
-                    onPressed: last == null ? _openReader : _openReader,
+                    onPressed: _openReader,
                     icon: const Icon(Icons.arrow_back_rounded,
                         color: Colors.white),
                   ),
