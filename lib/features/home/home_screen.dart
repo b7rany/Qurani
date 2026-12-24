@@ -249,7 +249,6 @@ class _SectionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final q = context.q;
     return Card(
       margin: EdgeInsets.zero,
       elevation: 1,
