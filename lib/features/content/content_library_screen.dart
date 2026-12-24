@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/content/offline_content.dart';
 import '../../core/quran/mushaf_store.dart';
+import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 
 class ContentLibraryScreen extends StatefulWidget {
@@ -73,10 +74,16 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
 
   Future<void> _downloadCompleteLibrary() =>
       _run('تنزيل المكتبة الكاملة', () async {
+        final settings = SettingsScope.of(context);
+        final edition = mushafEditions.firstWhere(
+          (item) => item.name == settings.edition,
+          orElse: () => mushafEditions.first,
+        );
+        await MushafStore.select(edition);
         setState(() => _status = 'التحقق من القرآن والتفاسير المدمجة داخل التطبيق');
         await OfflineContent.ensureQuranDatabaseInstalled();
         setState(() =>
-            _status = 'تنزيل صفحات مصحف المدينة — 604 صفحة');
+            _status = 'تنزيل ${edition.name} — 604 صفحة');
         void showStatus() {
           if (mounted) setState(() => _status = MushafStore.status.value);
         }
@@ -152,7 +159,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               child: FilledButton.icon(
                 onPressed: _busy ? null : _downloadCompleteLibrary,
                 icon: const Icon(Icons.download_for_offline_rounded),
-                label: const Text('تنزيل صفحات مصحف المدينة كاملة'),
+                label: Text('تنزيل ${SettingsScope.of(context).edition} كاملة'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(
@@ -212,7 +219,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            'مصحف المدينة — 604 صفحة',
+                            '${MushafStore.current.name} — 604 صفحة',
                             style: TextStyle(
                               color: q.textStrong,
                               fontWeight: FontWeight.w900,
