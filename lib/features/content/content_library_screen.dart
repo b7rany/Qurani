@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/content/offline_content.dart';
-import '../../core/quran/mushaf_svg_store.dart';
+import '../../core/quran/mushaf_store.dart';
 import '../../core/theme/app_colors.dart';
 
 class ContentLibraryScreen extends StatefulWidget {
@@ -12,27 +12,12 @@ class ContentLibraryScreen extends StatefulWidget {
 }
 
 class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
-  static const List<List<int>> _mushafRanges = [
-    [1, 100],
-    [101, 200],
-    [201, 300],
-    [301, 400],
-    [401, 500],
-    [501, 604],
-  ];
-
   bool _busy = false;
   String _status = 'القرآن والتفاسير مدمجة داخل التطبيق';
   double? _progress;
   bool _quranReady = false;
   bool _hafsReady = false;
   bool _madinahReady = false;
-  List<int> _chunkCompleted = List<int>.filled(6, 0);
-  int? _activeChunk;
-  double? _chunkProgress;
-  bool _testingMirrors = false;
-  List<MushafMirrorStatus>? _mirrorResults;
-
   @override
   void initState() {
     super.initState();
@@ -40,18 +25,12 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   }
 
   Future<void> _refresh() async {
-    final results = await Future.wait<int>(
-      _mushafRanges.map(
-        (range) => MushafSvgStore.completedPagesInRange(range[0], range[1]),
-      ),
-    );
+    final madinah = await MushafStore.isReady();
     final quran = await OfflineContent.hasQuranDatabase();
     final hafs = await OfflineContent.hasRiwayah('حفص عن عاصم');
     if (!mounted) return;
     setState(() {
-      _chunkCompleted = results;
-      _madinahReady = results.fold<int>(0, (sum, value) => sum + value) ==
-          MushafSvgStore.pageCount;
+      _madinahReady = madinah;
       _quranReady = quran;
       _hafsReady = hafs;
     });
@@ -97,9 +76,9 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
         setState(() => _status = 'التحقق من القرآن والتفاسير المدمجة داخل التطبيق');
         await OfflineContent.ensureQuranDatabaseInstalled();
         setState(() =>
-            _status = 'تنزيل صفحات مصحف المدينة — 604 صفحة على دفعات قابلة للاستكمال');
-        await MushafSvgStore.download(onProgress: (done, total) {
-          if (mounted) setState(() => _progress = done / total);
+            _status = 'تنزيل صفحات مصحف المدينة — 604 صفحة');
+        await MushafStore.download(onProgress: (value) {
+          if (mounted) setState(() => _progress = value);
         });
       });
 
@@ -107,139 +86,6 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
       _run('تنزيل القرآن والتفاسير وأسباب النزول', () async {
         await OfflineContent.downloadQuranLibrary(onProgress: _onProgress);
       });
-
-  Future<void> _downloadMushafChunk(int index) async {
-    final range = _mushafRanges[index];
-    final total = range[1] - range[0] + 1;
-    setState(() {
-      _activeChunk = index;
-      _chunkProgress = _chunkCompleted[index] / total;
-    });
-    await _run('تنزيل صفحات المصحف ${range[0]}–${range[1]}', () async {
-      await MushafSvgStore.downloadRange(
-        startPage: range[0],
-        endPage: range[1],
-        onProgress: (done, chunkTotal) {
-          if (!mounted) return;
-          setState(() {
-            _chunkCompleted[index] = done;
-            _chunkProgress = done / chunkTotal;
-            _status = 'الجزء ${index + 1}: اكتمل $done من $chunkTotal صفحة';
-          });
-        },
-      );
-    });
-    if (mounted) {
-      setState(() {
-        _activeChunk = null;
-        _chunkProgress = null;
-      });
-    }
-  }
-
-  Future<void> _testMirrors() async {
-    if (_testingMirrors) return;
-    setState(() {
-      _testingMirrors = true;
-      _mirrorResults = null;
-    });
-    final results = await MushafSvgStore.testMirrors();
-    if (!mounted) return;
-    setState(() {
-      _mirrorResults = results;
-      _testingMirrors = false;
-    });
-  }
-
-  Widget _mirrorsCard(QuraniColors q) {
-    final results = _mirrorResults;
-    final working = results?.where((r) => r.ok).length ?? 0;
-    return Card(
-      elevation: 0,
-      color: q.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: q.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              CircleAvatar(
-                backgroundColor: q.tintA,
-                child: Icon(Icons.hub_rounded, color: q.accent),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'مصادر التنزيل',
-                  style: TextStyle(
-                    color: q.textStrong,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
-                  ),
-                ),
-              ),
-              TextButton.icon(
-                onPressed: _testingMirrors || _busy ? null : _testMirrors,
-                icon: _testingMirrors
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.network_check_rounded, size: 18),
-                label: const Text('اختبار'),
-              ),
-            ]),
-            const SizedBox(height: 6),
-            Text(
-              'يجرّب التطبيق عدة مصادر تلقائياً لكل صفحة، فإذا تعطّل مصدر انتقل إلى التالي دون تدخل منك.',
-              style: TextStyle(color: q.textMuted, height: 1.6, fontSize: 12),
-            ),
-            if (results != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                working == 0
-                    ? 'لا يوجد مصدر متاح الآن — غيّر الشبكة أو فعّل DNS خاصاً ثم أعد الاختبار'
-                    : 'المصادر العاملة: $working من ${results.length}',
-                style: TextStyle(
-                  color: working == 0 ? Colors.red : Colors.green,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 12,
-                ),
-              ),
-              for (final r in results)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Row(children: [
-                    Icon(
-                      r.ok ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                      size: 16,
-                      color: r.ok ? Colors.green : Colors.red,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        r.host,
-                        textDirection: TextDirection.ltr,
-                        style: TextStyle(color: q.textStrong, fontSize: 12),
-                      ),
-                    ),
-                    Text(
-                      r.ok ? '${r.millis} م.ث' : 'متعذر',
-                      style: TextStyle(color: q.textMuted, fontSize: 11),
-                    ),
-                  ]),
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -281,7 +127,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'القرآن الكريم برواية حفص، والتفسير الميسر والمختصر، وأسباب النزول مدمجة في التطبيق وتعمل دون إنترنت. صفحات مصحف المدينة تُنزّل صفحةً بصفحة من عدة مصادر بديلة مع الاستكمال التلقائي.',
+                    'القرآن الكريم برواية حفص، والتفسير الميسر والمختصر، وأسباب النزول مدمجة في التطبيق وتعمل دون إنترنت. صفحات مصحف المدينة تُنزّل مرة واحدة ثم تعمل دون إنترنت.',
                     style: TextStyle(
                       color: Color(0xFFE8D9B8),
                       height: 1.7,
@@ -308,7 +154,6 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            _mirrorsCard(q),
             const SizedBox(height: 14),
             _contentCard(
               q,
@@ -377,111 +222,21 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'قسّمنا التنزيل إلى ستة أجزاء مستقلة. كل جزء يحفظ الصفحات المكتملة والملفات الجزئية، ويمكنك إيقافه أو الخروج ثم استكماله لاحقاً دون إعادة الصفحات المنزّلة.',
-                      style: TextStyle(
-                        color: q.textMuted,
-                        height: 1.6,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      '${_chunkCompleted.fold<int>(0, (sum, value) => sum + value)} من 604 صفحة مكتملة • نحو 432 ميجابايت إجمالاً',
-                      style: TextStyle(
-                        color: _madinahReady ? Colors.green : q.gold,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ...List<Widget>.generate(
-                      _mushafRanges.length,
-                      (index) => _mushafChunkCard(q, index),
+                      _madinahReady ? 'جاهز للقراءة دون إنترنت' : 'لم يُنزّل بعد',
+                      style: TextStyle(color: q.textMuted, fontSize: 12),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 12),
             const SizedBox(height: 18),
             Text(
-              'الصفحات التي يكتمل تنزيلها تبقى محفوظة على الهاتف. إذا انقطع الاتصال، أعد تشغيل الجزء نفسه وسيبدأ من الصفحات الناقصة والبيانات الجزئية المحفوظة. بعد اكتمال التنزيل تعمل المكتبة دون إنترنت. لا تحذف بيانات التطبيق حتى لا تفقد المكتبة المحلية.',
+              'الصفحات التي يكتمل تنزيلها تبقى محفوظة على الهاتف. إذا انقطع الاتصال، أعد الضغط على التنزيل ليستكمل إن كان الخادم يدعم ذلك. بعد اكتمال التنزيل تعمل المكتبة دون إنترنت. لا تحذف بيانات التطبيق حتى لا تفقد المكتبة المحلية.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: q.textMuted,
                 fontSize: 11,
                 height: 1.6,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _mushafChunkCard(QuraniColors q, int index) {
-    final range = _mushafRanges[index];
-    final total = range[1] - range[0] + 1;
-    final done = _chunkCompleted[index];
-    final ready = done == total;
-    final active = _activeChunk == index && _busy;
-    final progress = active ? _chunkProgress : done / total;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: q.background,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: q.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'الجزء ${index + 1}: الصفحات ${range[0]}–${range[1]}',
-                    style: TextStyle(
-                      color: q.textStrong,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                Text(
-                  '$done/$total',
-                  style: TextStyle(
-                    color: ready ? Colors.green : q.textMuted,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            LinearProgressIndicator(value: progress),
-            const SizedBox(height: 6),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: _busy || ready
-                    ? null
-                    : () => _downloadMushafChunk(index),
-                icon: Icon(
-                  ready ? Icons.check_circle : Icons.download_rounded,
-                  size: 18,
-                ),
-                label: Text(
-                  ready
-                      ? 'اكتمل هذا الجزء'
-                      : active
-                          ? 'جارٍ التنزيل...'
-                          : done == 0
-                              ? 'تنزيل الجزء ${index + 1}'
-                              : 'استكمال الجزء ${index + 1}',
-                ),
               ),
             ),
           ],
