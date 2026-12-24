@@ -217,7 +217,9 @@ class _MushafPageViewState extends State<MushafPageView> {
       children: [
         if (_completed < MushafStore.pageCount) _downloadBanner(context),
         Expanded(
-          child: _completed == 0
+          child: _completed == 0 && MushafStore.current.isWarsh
+              ? const Center(child: Text('نزّل مصحف ورش أولًا لعرض صفحاته'))
+              : _completed == 0
               ? Stack(
                   fit: StackFit.expand,
                   children: [widget.fallback, _ayahPickerButton(widget.page)],
@@ -232,7 +234,7 @@ class _MushafPageViewState extends State<MushafPageView> {
                       final page = index + 1;
                       return Stack(
                         fit: StackFit.expand,
-                        children: [_QcfPage(page: page), _ayahPickerButton(page)],
+                        children: [_QcfPage(page: page), if (!MushafStore.current.isWarsh) _ayahPickerButton(page)],
                       );
                     },
                   ),
@@ -257,7 +259,7 @@ class _MushafPageViewState extends State<MushafPageView> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'مصحف المدينة — 604 صفحة. يُنزّل مرة واحدة ثم يعمل دون إنترنت.',
+                    '${MushafStore.current.name} — 604 صفحة. يُنزّل مرة واحدة ثم يعمل دون إنترنت.',
                     style: TextStyle(
                       color: q.textMuted,
                       fontSize: 11,
@@ -424,60 +426,82 @@ class _QcfPage extends StatefulWidget {
 }
 
 class _QcfPageState extends State<_QcfPage> {
-  late final Future<List<MushafGlyph>> _glyphs = MushafStore.loadPage(widget.page);
+  final int _id = MushafStore.current.id;
+  late final Future<(List<MushafGlyph>, List<String>, bool)> _data = _load();
 
-  Widget _glyph(String code, int font) => Text(
+  Future<(List<MushafGlyph>, List<String>, bool)> _load() async => (
+        await MushafStore.loadPage(_id, widget.page),
+        await MushafStore.basmala(_id),
+        await MushafStore.hasBsml(_id),
+      );
+
+  Widget _glyph(String code, String font, [double size = 60]) => Text(
         code,
         textDirection: TextDirection.rtl,
         textScaler: TextScaler.noScaling,
         style: TextStyle(
-          fontFamily: MushafStore.fontFamily(font),
-          fontSize: 60,
+          fontFamily: MushafStore.fontFamily(_id, font),
+          fontSize: size,
           height: 1.8,
           color: Colors.black,
         ),
       );
 
-  Widget _line(List<MushafGlyph> glyphs) {
+  Widget _row(List<Widget> children) => Row(
+        mainAxisSize: MainAxisSize.min,
+        textDirection: TextDirection.rtl,
+        children: children,
+      );
+
+  Future<void> _openTafsir(MushafGlyph g) async {
+    final aya = await MushafStore.hafsAya(_id, g.sura, g.aya);
+    if (!mounted || aya == null) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => TafsirScreen(initialSurah: g.sura, initialAyah: aya),
+    ));
+  }
+
+  Widget _line(List<MushafGlyph> glyphs, List<String> basmala, bool hasBsml) {
     final first = glyphs.first;
     if (first.type == 6) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Text('سورة ${_suraNames[first.sura - 1]}',
-            style: const TextStyle(fontFamily: 'QuranHafs', fontSize: 54, color: Colors.black)),
-      );
+      if (!hasBsml) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Text('سورة ${_suraNames[first.sura - 1]}',
+              style: const TextStyle(fontFamily: 'QuranHafs', fontSize: 54, color: Colors.black)),
+        );
+      }
+      return _row([for (final c in first.code.split('')) _glyph(c, 'bsml')]);
     }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      textDirection: TextDirection.rtl,
-      children: [
-        if (first.type == 8)
-          for (var code = 0xFC41; code <= 0xFC44; code++) _glyph(String.fromCharCode(code), 1)
-        else
-          for (final g in glyphs)
-            if (g.code.isNotEmpty)
-              GestureDetector(
-                onLongPress: g.aya == 0
-                    ? null
-                    : () => Navigator.of(context).push(MaterialPageRoute<void>(
-                          builder: (_) => TafsirScreen(initialSurah: g.sura, initialAyah: g.aya),
-                        )),
-                child: _glyph(g.code, widget.page),
-              ),
-      ],
-    );
+    if (first.type == 8) {
+      if (_id == 4) {
+        // U+F8DD رمز فارغ (لا بسملة).
+        if (first.code.isEmpty || first.code == '\uF8DD') return const SizedBox.shrink();
+        return _glyph(first.code, 'bsml', 46);
+      }
+      return _row([for (final c in basmala) _glyph(c, '1')]);
+    }
+    return _row([
+      for (final g in glyphs)
+        if (g.code.isNotEmpty)
+          GestureDetector(
+            onLongPress: g.aya == 0 ? null : () => _openTafsir(g),
+            child: _glyph(g.code, '${widget.page}'),
+          ),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<MushafGlyph>>(
-      future: _glyphs,
+    return FutureBuilder<(List<MushafGlyph>, List<String>, bool)>(
+      future: _data,
       builder: (context, snapshot) {
         if (snapshot.hasError) return Center(child: Text('تعذر عرض الصفحة: ${snapshot.error}'));
         final data = snapshot.data;
         if (data == null) return const Center(child: CircularProgressIndicator());
+        final (glyphs, basmala, hasBsml) = data;
         final lines = <int, List<MushafGlyph>>{};
-        for (final g in data) {
+        for (final g in glyphs) {
           (lines[g.line] ??= []).add(g);
         }
         return InteractiveViewer(
@@ -487,7 +511,7 @@ class _QcfPageState extends State<_QcfPage> {
             child: FittedBox(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                children: [for (final line in lines.values) _line(line)],
+                children: [for (final line in lines.values) _line(line, basmala, hasBsml)],
               ),
             ),
           ),
