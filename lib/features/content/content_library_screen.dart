@@ -77,9 +77,17 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
         await OfflineContent.ensureQuranDatabaseInstalled();
         setState(() =>
             _status = 'تنزيل صفحات مصحف المدينة — 604 صفحة');
-        await MushafStore.download(onProgress: (value) {
-          if (mounted) setState(() => _progress = value);
-        });
+        void showStatus() {
+          if (mounted) setState(() => _status = MushafStore.status.value);
+        }
+        MushafStore.status.addListener(showStatus);
+        try {
+          await MushafStore.download(onProgress: (value) {
+            if (mounted) setState(() => _progress = value);
+          });
+        } finally {
+          MushafStore.status.removeListener(showStatus);
+        }
       });
 
   Future<void> _downloadQuran() =>
