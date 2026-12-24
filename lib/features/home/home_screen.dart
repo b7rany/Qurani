@@ -131,15 +131,14 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.fromLTRB(12, 18, 20, 8),
             child: Row(
               children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0A4735),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFD9B66C), width: 1.5),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: Image.asset(
+                    'assets/images/qurani_icon.jpg',
+                    width: 46,
+                    height: 46,
+                    fit: BoxFit.cover,
                   ),
-                  child: const Icon(Icons.menu_book_rounded, color: Color(0xFFE8D9B8), size: 29),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
