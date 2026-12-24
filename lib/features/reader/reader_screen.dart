@@ -4,6 +4,7 @@ import 'mushaf_page_view.dart';
 import 'quran_text_page.dart';
 
 import '../../core/format/arabic_numbers.dart';
+import '../../core/quran/mushaf_store.dart';
 import '../../core/reading/reading_controller.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
@@ -18,6 +19,14 @@ class ReaderScreen extends StatefulWidget {
 class _ReaderScreenState extends State<ReaderScreen> {
   bool _initialized = false;
   int _page = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    MushafStore.restoreSelection().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -43,16 +52,38 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          '${settings.edition} — ${settings.riwayah}',
+          settings.pageMode
+              ? MushafStore.current.name
+              : '${settings.edition} — ${settings.riwayah}',
           style: const TextStyle(fontSize: 15),
         ),
         centerTitle: true,
+        actions: [
+          if (settings.pageMode)
+            PopupMenuButton<MushafEdition>(
+              tooltip: 'اختيار المصحف',
+              icon: const Icon(Icons.library_books_rounded),
+              onSelected: (edition) async {
+                await MushafStore.select(edition);
+                if (mounted) setState(() {});
+              },
+              itemBuilder: (_) => [
+                for (final e in mushafEditions)
+                  CheckedPopupMenuItem(
+                    value: e,
+                    checked: e.id == MushafStore.current.id,
+                    child: Text(e.name),
+                  ),
+              ],
+            ),
+        ],
       ),
       body: Column(
         children: [
           Expanded(
             child: settings.pageMode
                 ? MushafPageView(
+                    key: ValueKey(MushafStore.current.id),
                     page: _page,
                     onPageChanged: _setPage,
                     fallback: textPager,
