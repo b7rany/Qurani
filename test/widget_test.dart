@@ -17,13 +17,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
     expect(find.text('قرآني'), findsOneWidget);
-    expect(find.text('ورد اليوم'), findsOneWidget);
-    expect(find.text('الرئيسية'), findsOneWidget);
-    expect(find.text('القرآن'), findsOneWidget);
-    expect(find.text('استكشف'), findsOneWidget);
-    expect(find.text('المحفوظات'), findsOneWidget);
+    expect(find.text('القرآن الكريم قراءة'), findsOneWidget);
+    expect(find.text('القرآن الكريم استماع'), findsOneWidget);
+    expect(find.text('التفسير'), findsOneWidget);
+    expect(find.text('أسباب النزول'), findsOneWidget);
+    expect(find.text('علوم القرآن'), findsOneWidget);
+    expect(find.text('المؤشرات والفهارس'), findsOneWidget);
+    expect(find.text('البحث القرآني'), findsOneWidget);
+    expect(find.text('الحفظ والمحفوظات'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
-    expect(find.text('ابدأ الورد'), findsOneWidget);
+    expect(find.text('الرئيسية'), findsNothing);
+    expect(find.byType(BottomNavigationBar), findsNothing);
     expect(find.text('الأحاديث النبوية'), findsNothing);
     expect(find.text('صحيح البخاري'), findsNothing);
     expect(find.text('صحيح مسلم'), findsNothing);
@@ -35,7 +39,7 @@ void main() {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
-    await tester.tap(find.text('القرآن'));
+    await tester.tap(find.text('القرآن الكريم قراءة'));
     await tester.pumpAndSettle();
     expect(find.text('المصحف الشريف'), findsOneWidget);
     expect(find.text('حفص عن عاصم').first, findsOneWidget);
@@ -56,7 +60,7 @@ void main() {
     settings.setFontScale(1.8);
     final reading = ReadingController(source: _FakeSource());
     await tester.pumpWidget(QuraniApp(settings: settings, reading: reading));
-    await tester.tap(find.text('القرآن'));
+    await tester.tap(find.text('القرآن الكريم قراءة'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 260);
     await tester.tap(find.text('فتح المصحف'));
@@ -165,7 +169,7 @@ void main() {
       settings: SettingsController(),
       reading: ReadingController(source: UnconfiguredQuranSource()),
     ));
-    await tester.tap(find.text('القرآن'));
+    await tester.tap(find.text('القرآن الكريم قراءة'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
     await tester.ensureVisible(find.text('فتح المصحف'));
@@ -183,7 +187,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     final reading = ReadingController(source: _FakeSource());
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: reading));
-    await tester.tap(find.text('القرآن'));
+    await tester.tap(find.text('القرآن الكريم قراءة'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
     await tester.ensureVisible(find.text('فتح المصحف'));
@@ -202,7 +206,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     final reading = ReadingController(source: _FakeSource());
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: reading));
-    await tester.tap(find.text('القرآن'));
+    await tester.tap(find.text('القرآن الكريم قراءة'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
     await tester.ensureVisible(find.text('فتح المصحف'));
