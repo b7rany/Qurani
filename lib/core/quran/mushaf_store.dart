@@ -1,11 +1,25 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:typed_data';
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class MushafEdition {
+  const MushafEdition(this.id, this.name, this.fontPattern);
+  final int id;
+  final String name, fontPattern;
+  bool get isWarsh => id == 4;
+}
+
+// أسماء الطبعات حسب ما أفاد به صاحب التطبيق؛ تُراجع قبل النشر.
+const List<MushafEdition> mushafEditions = [
+  MushafEdition(1, 'المدينة — حفص 1422هـ', r'QCF2(\d{3})\.(woff|ttf)$'),
+  MushafEdition(3, 'المدينة — حفص 1405هـ', r'QCF_P(\d{3})\.(woff|ttf)$'),
+  MushafEdition(4, 'المدينة — ورش 1428هـ', r'QCF4_Warsh_(\d{3})\.(woff|ttf)$'),
+];
 
 /// رمز واحد في سطر من صفحة المصحف.
 class MushafGlyph {
@@ -19,60 +33,110 @@ class MushafStore {
   MushafStore._();
 
   static const int pageCount = 604;
-  static const String url = 'https://wahy.net/wahyapp/api/downloadMushafData/1';
+  static MushafEdition current = mushafEditions.first;
 
-  static Map<int, List<MushafGlyph>>? _pages;
-  static final Map<int, Future<void>> _fonts = {};
-  static Future<void>? _running;
+  static final Map<int, Map<int, List<MushafGlyph>>> _pages = {};
+  static final Map<int, Map<int, int>> _maps = {};
+  static final Map<String, Future<void>> _fonts = {};
+  static final Map<int, Future<void>> _running = {};
+
+  static Future<void> restoreSelection() async {
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getInt('mushaf_id');
+    current = mushafEditions.firstWhere((e) => e.id == id, orElse: () => mushafEditions.first);
+  }
+
+  static Future<void> select(MushafEdition edition) async {
+    current = edition;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('mushaf_id', edition.id);
+  }
 
   static Future<Directory> _root() async {
     final docs = await getApplicationDocumentsDirectory();
     return Directory('${docs.path}/qurani_library');
   }
 
-  static Future<Directory> _directory() async =>
-      Directory('${(await _root()).path}/mushaf_qcf2');
+  static Future<Directory> _directory([int? id]) async =>
+      Directory('${(await _root()).path}/mushaf_${id ?? current.id}');
 
-  static Future<bool> isReady() async =>
-      File('${(await _directory()).path}/.complete').exists();
+  static Future<bool> isReady([int? id]) async =>
+      File('${(await _directory(id)).path}/.complete').exists();
 
   static Future<int> completedPages() async => await isReady() ? pageCount : 0;
 
-  static String fontFamily(int page) => 'qcf2_$page';
+  static String fontFamily(int id, String name) => 'mushaf_${id}_$name';
 
-  static Future<void> loadFont(int page) => _fonts.putIfAbsent(page, () async {
-        final dir = await _directory();
-        final bytes = await File('${dir.path}/$page.ttf').readAsBytes();
-        final loader = FontLoader(fontFamily(page))
+  /// name: رقم الصفحة أو 'bsml'.
+  static Future<void> loadFont(int id, String name) =>
+      _fonts.putIfAbsent(fontFamily(id, name), () async {
+        final file = File('${(await _directory(id)).path}/$name.ttf');
+        if (!await file.exists()) return;
+        final bytes = await file.readAsBytes();
+        final loader = FontLoader(fontFamily(id, name))
           ..addFont(Future.value(ByteData.sublistView(bytes)));
         await loader.load();
       });
 
-  static Future<List<MushafGlyph>> loadPage(int page) async {
-    if (_pages == null) {
-      final path = '${(await _directory()).path}/glyphs.csv';
-      _pages = await Isolate.run(() => _parseGlyphs(path));
+  static Future<bool> hasBsml(int id) async =>
+      File('${(await _directory(id)).path}/bsml.ttf').exists();
+
+  static Future<Map<int, List<MushafGlyph>>> _table(int id) async {
+    final cached = _pages[id];
+    if (cached != null) return cached;
+    final path = '${(await _directory(id)).path}/glyphs.csv';
+    return _pages[id] = await Isolate.run(() => _parseGlyphs(path));
+  }
+
+  static Future<List<MushafGlyph>> loadPage(int id, int page) async {
+    final table = await _table(id);
+    await loadFont(id, '$page');
+    await loadFont(id, '1'); // البسملة في حفص تُرسم من خط الصفحة الأولى
+    await loadFont(id, 'bsml');
+    return table[page] ?? const [];
+  }
+
+  /// رموز كلمات البسملة من الآية الأولى في الفاتحة (لمصاحف حفص).
+  static Future<List<String>> basmala(int id) async => [
+        for (final g in (await _table(id))[1] ?? const <MushafGlyph>[])
+          if (g.sura == 1 && g.aya == 1 && g.type == 1) g.code,
+      ];
+
+  /// رقم الآية المقابل بترقيم حفص، لفتح التفسير.
+  static Future<int?> hafsAya(int id, int sura, int aya) async {
+    if (id != 4) return aya;
+    var map = _maps[id];
+    if (map == null) {
+      final file = File('${(await _directory(id)).path}/map.csv');
+      map = <int, int>{};
+      for (final line in await file.readAsLines()) {
+        final c = line.split(',').map((v) => int.tryParse(v.trim()) ?? 0).toList();
+        if (c.length >= 7) map[c[3] * 1000 + c[4]] = c[5];
+      }
+      _maps[id] = map;
     }
-    await loadFont(page);
-    await loadFont(1); // البسملة تُرسم من خط الصفحة الأولى
-    return _pages![page] ?? const [];
+    return map[sura * 1000 + aya];
   }
 
   /// التقدّم من 0 إلى 1. استدعاء ثانٍ أثناء التنزيل ينتظر الأول.
-  static Future<void> download({void Function(double)? onProgress}) =>
-      _running ??= _download(onProgress).whenComplete(() => _running = null);
+  static Future<void> download({void Function(double)? onProgress}) {
+    final edition = current;
+    return _running[edition.id] ??=
+        _download(edition, onProgress).whenComplete(() => _running.remove(edition.id));
+  }
 
-  static Future<void> _download(void Function(double)? onProgress) async {
-    if (await isReady()) return;
+  static Future<void> _download(
+      MushafEdition edition, void Function(double)? onProgress) async {
+    if (await isReady(edition.id)) return;
     final root = await _root();
-    final dir = await _directory();
+    final dir = await _directory(edition.id);
     await dir.create(recursive: true);
-    final zip = File('${root.path}/mushaf_qcf2.zip.part');
+    final zip = File('${root.path}/mushaf_${edition.id}.zip.part');
 
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
     try {
       final have = await zip.exists() ? await zip.length() : 0;
-      final request = await client.getUrl(Uri.parse(url));
+      final request = await client.getUrl(Uri.parse('https://wahy.net/wahyapp/api/downloadMushafData/${edition.id}'));
       request.headers.set('User-Agent', 'Qurani Android App');
       if (have > 0) request.headers.set('Range', 'bytes=$have-');
       final response = await request.close();
@@ -102,8 +166,10 @@ class MushafStore {
 
     final zipPath = zip.path;
     final outPath = dir.path;
+    final pattern = edition.fontPattern;
+    final id = edition.id;
     try {
-      await Isolate.run(() => _extract(zipPath, outPath));
+      await Isolate.run(() => _extract(zipPath, outPath, pattern, id));
     } catch (_) {
       if (await zip.exists()) await zip.delete();
       rethrow;
@@ -117,9 +183,9 @@ class MushafStore {
   }
 }
 
-Future<void> _extract(String zipPath, String outPath) async {
+Future<void> _extract(String zipPath, String outPath, String pattern, int id) async {
   final input = InputFileStream(zipPath);
-  final fontName = RegExp(r'QCF2(\d{3})\.(woff|ttf)$', caseSensitive: false);
+  final fontName = RegExp(pattern, caseSensitive: false);
   final pages = <int>{};
   var hasTable = false;
   try {
@@ -130,6 +196,10 @@ Future<void> _extract(String zipPath, String outPath) async {
       if (base.toLowerCase() == 'tb_glyph.csv') {
         File('$outPath/glyphs.csv').writeAsBytesSync(file.readBytes()!);
         hasTable = true;
+      } else if (base.toLowerCase() == 'tb_warsh_hafs_map.csv') {
+        File('$outPath/map.csv').writeAsBytesSync(file.readBytes()!);
+      } else if (RegExp(r'BSML\.(woff|ttf)$', caseSensitive: false).hasMatch(base)) {
+        File('$outPath/bsml.ttf').writeAsBytesSync(_toSfnt(file.readBytes()!));
       } else if (match != null) {
         final page = int.parse(match.group(1)!);
         if (page < 1 || page > 604) continue;
@@ -140,7 +210,10 @@ Future<void> _extract(String zipPath, String outPath) async {
   } finally {
     await input.close();
   }
-  if (!hasTable || pages.length != 604) {
+  final extrasOk = id == 1 ||
+      (File('$outPath/bsml.ttf').existsSync() &&
+          (id != 4 || File('$outPath/map.csv').existsSync()));
+  if (!hasTable || !extrasOk || pages.length != 604) {
     throw FormatException('ملف المصحف ناقص: ${pages.length} من 604 خطًا، الجدول: $hasTable');
   }
 }
