@@ -147,7 +147,7 @@ void main() {
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: reading));
     await tester.tap(find.byTooltip('القائمة'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('الحفظ والختمات'));
+    await tester.tap(find.text('الحفظ والمحفوظات'));
     await tester.pumpAndSettle();
     expect(find.text('الحفظ والمراجعة'), findsOneWidget);
     expect(find.text('السورة ١ · الآية ١'), findsOneWidget);
@@ -223,7 +223,7 @@ void main() {
     await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
     await tester.tap(find.byTooltip('القائمة'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('علوم القرآن الكريم'));
+    await tester.tap(find.text('علوم القرآن'));
     await tester.pumpAndSettle();
     expect(find.text('موسوعة علوم القرآن'), findsOneWidget);
     expect(find.text('مدخل إلى علوم القرآن'), findsOneWidget);

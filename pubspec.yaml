@@ -28,6 +28,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/images/qurani_icon.jpg
     - assets/quran/hafsData_v18.json
     - assets/quran/quran.db
   fonts:
