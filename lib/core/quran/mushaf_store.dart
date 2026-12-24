@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,6 +34,9 @@ class MushafStore {
   MushafStore._();
 
   static const int pageCount = 604;
+  /// وصف مرحلة التنزيل الحالية لعرضه للمستخدم.
+  static final ValueNotifier<String> status = ValueNotifier<String>('');
+
   static MushafEdition current = mushafEditions.first;
 
   static final Map<int, Map<int, List<MushafGlyph>>> _pages = {};
@@ -133,13 +137,14 @@ class MushafStore {
     await dir.create(recursive: true);
     final zip = File('${root.path}/mushaf_${edition.id}.zip.part');
 
+    status.value = 'جارٍ الاتصال بالخادم…';
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
     try {
       final have = await zip.exists() ? await zip.length() : 0;
       final request = await client.getUrl(Uri.parse('https://wahy.net/wahyapp/api/downloadMushafData/${edition.id}'));
       request.headers.set('User-Agent', 'Qurani Android App');
       if (have > 0) request.headers.set('Range', 'bytes=$have-');
-      final response = await request.close();
+      final response = await request.close().timeout(const Duration(seconds: 45));
       if (response.statusCode == 416) {
         await zip.delete();
         throw const HttpException('أعد المحاولة لبدء التنزيل من جديد');
@@ -154,6 +159,9 @@ class MushafStore {
       try {
         await sink.addStream(response.timeout(const Duration(seconds: 45)).map((chunk) {
           received += chunk.length;
+          final mb = (received / 1048576).toStringAsFixed(1);
+          final all = total > 0 ? ' من ${(total / 1048576).toStringAsFixed(1)}' : '';
+          status.value = 'تم تنزيل $mb$all م.ب';
           if (total > 0) onProgress?.call(received / total * 0.9);
           return chunk;
         }));
@@ -164,6 +172,7 @@ class MushafStore {
       client.close();
     }
 
+    status.value = 'جارٍ فك الملف وتجهيز الخطوط… قد يستغرق دقائق';
     final zipPath = zip.path;
     final outPath = dir.path;
     final pattern = edition.fontPattern;
@@ -179,6 +188,7 @@ class MushafStore {
     // حذف صفحات المصحف القديم (SVG) لتوفير المساحة.
     final old = Directory('${root.path}/mushaf_svg');
     if (await old.exists()) await old.delete(recursive: true);
+    status.value = 'اكتمل التنزيل';
     onProgress?.call(1);
   }
 }
