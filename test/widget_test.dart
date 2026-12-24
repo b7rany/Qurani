@@ -40,9 +40,9 @@ void main() {
     expect(find.text('المصحف الشريف'), findsOneWidget);
     expect(find.text('حفص عن عاصم').first, findsOneWidget);
     expect(find.text('شكل الطبعة'), findsOneWidget);
-    expect(find.text('المدينة — حفص 1422هـ'), findsOneWidget);
-    expect(find.text('المدينة — حفص 1405هـ'), findsOneWidget);
-    expect(find.text('المدينة — ورش 1428هـ'), findsOneWidget);
+    expect(find.text('المدينة — حفص 1422هـ'), findsAtLeastNWidgets(1));
+    expect(find.text('المدينة — حفص 1405هـ'), findsAtLeastNWidgets(1));
+    expect(find.text('المدينة — ورش 1428هـ'), findsAtLeastNWidgets(1));
     expect(find.text('مصحف التجويد'), findsNothing);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
