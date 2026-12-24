@@ -20,7 +20,7 @@ void main() {
     expect(find.text('ورد اليوم'), findsOneWidget);
     expect(find.text('الرئيسية'), findsOneWidget);
     expect(find.text('القرآن'), findsOneWidget);
-    expect(find.text('التقدم'), findsOneWidget);
+    expect(find.text('استكشف'), findsOneWidget);
     expect(find.text('المحفوظات'), findsOneWidget);
     expect(find.text('الإعدادات'), findsOneWidget);
     expect(find.text('ابدأ الورد'), findsOneWidget);
