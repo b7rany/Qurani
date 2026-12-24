@@ -10,7 +10,9 @@ const riwayatOptions = <(String, String)>[
 ];
 
 const editionOptions = <String>[
-  'مصحف المدينة',
+  'المدينة — حفص 1422هـ',
+  'المدينة — حفص 1405هـ',
+  'المدينة — ورش 1428هـ',
 ];
 
 class SettingsController extends ChangeNotifier {
