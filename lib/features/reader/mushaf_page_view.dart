@@ -272,12 +272,13 @@ class _MushafPageViewState extends State<MushafPageView> {
             const SizedBox(height: 8),
             if (_busy) ...[
               LinearProgressIndicator(
-                value: _progress,
+                value: _progress > 0 ? _progress : null,
               ),
               const SizedBox(height: 5),
-              Text(
-                '${(_progress * 100).round()}%',
-                style: TextStyle(color: q.textMuted, fontSize: 11),
+              ValueListenableBuilder<String>(
+                valueListenable: MushafStore.status,
+                builder: (_, text, __) =>
+                    Text(text, style: TextStyle(color: q.textMuted, fontSize: 11)),
               ),
             ] else
               Align(
