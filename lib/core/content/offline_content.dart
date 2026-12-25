@@ -412,4 +412,52 @@ class OfflineContent {
     }
   }
 
+  static Future<int> libraryStorageBytes() async {
+    final dir = await _directory();
+    if (!await dir.exists()) return 0;
+    var total = 0;
+    await for (final entity in dir.list()) {
+      if (entity is File) {
+        total += await entity.length();
+      }
+    }
+    return total;
+  }
+
+  static Future<Map<String, dynamic>> verifyLibrarySummary() async {
+    final hafsRaw = await loadRiwayahJson('حفص عن عاصم');
+    final hafsList = jsonDecode(hafsRaw);
+    final hafsCount = hafsList is List ? hafsList.length : 0;
+    if (hafsCount != 6236) {
+      throw FormatException('عدد آيات حفص غير مكتمل: $hafsCount من 6236.');
+    }
+
+    final db = await openQuranDatabase();
+    try {
+      final integrity = await db.rawQuery('PRAGMA integrity_check');
+      if (integrity.isEmpty || integrity.first.values.first != 'ok') {
+        throw const FormatException('فشل فحص سلامة قاعدة التفسير.');
+      }
+      final moyassarCount = Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM tafsir_moyassar'),
+          ) ??
+          0;
+      final mukhtasarCount = Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM QuranTafseer'),
+          ) ??
+          0;
+      final asbabCount = Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM ayah_content_nozool'),
+          ) ??
+          0;
+      return {
+        'hafsAyahs': hafsCount,
+        'moyassar': moyassarCount,
+        'mukhtasar': mukhtasarCount,
+        'asbab': asbabCount,
+      };
+    } finally {
+      await db.close();
+    }
+  }
 }

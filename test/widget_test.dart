@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qurani/app.dart';
+import 'package:qurani/core/quran/quran_metadata.dart';
 import 'package:qurani/core/quran/quran_source.dart';
 import 'package:qurani/core/reading/reading_controller.dart';
 import 'package:qurani/core/settings/settings_controller.dart';
@@ -228,6 +229,97 @@ void main() {
     expect(find.text('جمع القرآن وكتابته'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('الوقف والابتداء'), 350);
     expect(find.text('الوقف والابتداء'), findsOneWidget);
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  test('Quran metadata covers all 114 surahs, 6236 ayahs, and 30 juzs', () {
+    expect(quranSurahs.length, 114);
+    expect(quranJuzs.length, 30);
+    final totalAyahs = quranSurahs.fold<int>(0, (sum, s) => sum + s.ayahCount);
+    expect(totalAyahs, 6236);
+    expect(quranSurahs.first.name, 'الفاتحة');
+    expect(quranSurahs.last.name, 'الناس');
+    expect(quranTopics, isNotEmpty);
+  });
+
+  test('ReadingController persists khatmahs, daily goal, and notes', () async {
+    final controller = await ReadingController.load();
+    expect(controller.completedKhatmahs, 0);
+    expect(controller.dailyPagesGoal, 20);
+
+    controller.setDailyPagesGoal(10);
+    controller.incrementKhatmah();
+    controller.addNote(sura: 2, aya: 255, page: 42, text: 'آية الكرسي أعظم آية');
+    await Future<void>.delayed(Duration.zero);
+
+    final reloaded = await ReadingController.load();
+    expect(reloaded.completedKhatmahs, 1);
+    expect(reloaded.dailyPagesGoal, 10);
+    expect(reloaded.notes.length, 1);
+    expect(reloaded.notes.first.sura, 2);
+    expect(reloaded.notes.first.aya, 255);
+    expect(reloaded.notes.first.text, 'آية الكرسي أعظم آية');
+
+    reloaded.removeNote(reloaded.notes.first.id);
+    expect(reloaded.notes, isEmpty);
+  });
+
+  testWidgets('Quran index opens from Mushaf tab and filters surahs, juzs, and topics', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: ReadingController()));
+    await tester.tap(find.text('القرآن'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('فهرس السور والأجزاء والموضوعات'), 260);
+    await tester.tap(find.text('فهرس السور والأجزاء والموضوعات'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('فهرس القرآن الكريم'), findsOneWidget);
+    expect(find.text('سورة الفاتحة'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'الكهف');
+    await tester.pumpAndSettle();
+    expect(find.text('سورة الكهف'), findsOneWidget);
+
+    await tester.tap(find.text('الأجزاء'));
+    await tester.pumpAndSettle();
+    expect(find.text('الجزء الأول'), findsOneWidget);
+
+    await tester.tap(find.text('الموضوعات'));
+    await tester.pumpAndSettle();
+    expect(find.text('التوحيد والعقيدة'), findsOneWidget);
+
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  testWidgets('Progress tab shows khatmah tracker and saves personal notes', (tester) async {
+    tester.view.physicalSize = const Size(430, 900);
+    tester.view.devicePixelRatio = 1;
+    final reading = ReadingController();
+    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: reading));
+    await tester.tap(find.text('التقدم'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('متابعة الختمة'), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('تسجيل إتمام ختمة'), 200);
+    await tester.tap(find.text('تسجيل إتمام ختمة'));
+    await tester.pumpAndSettle();
+    expect(reading.completedKhatmahs, 1);
+
+    await tester.scrollUntilVisible(find.text('الملاحظات والفوائد'), 200);
+    expect(find.text('الملاحظات والفوائد'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('إضافة'), 200);
+    await tester.tap(find.text('إضافة'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'فائدة تدبرية');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(reading.notes.length, 1);
+    expect(find.text('فائدة تدبرية'), findsOneWidget);
+
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
   });

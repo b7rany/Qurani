@@ -76,4 +76,35 @@ class OfflineAudioStore {
     if (await target.exists()) await target.delete();
     await partial.rename(target.path);
   }
+
+  static Future<int> downloadedFilesCount() async {
+    final directory = await _directory();
+    if (!await directory.exists()) return 0;
+    var count = 0;
+    await for (final entity in directory.list()) {
+      if (entity is File && entity.path.endsWith('.mp3') && await entity.length() > 1024) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  static Future<int> totalSizeBytes() async {
+    final directory = await _directory();
+    if (!await directory.exists()) return 0;
+    var total = 0;
+    await for (final entity in directory.list()) {
+      if (entity is File) {
+        total += await entity.length();
+      }
+    }
+    return total;
+  }
+
+  static Future<void> clearAll() async {
+    final directory = await _directory();
+    if (await directory.exists()) {
+      await directory.delete(recursive: true);
+    }
+  }
 }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'mushaf_page_view.dart';
 import 'quran_text_page.dart';
+import '../mushaf/quran_index_screen.dart';
 
 import '../../core/format/arabic_numbers.dart';
 import '../../core/quran/mushaf_store.dart';
@@ -59,6 +60,18 @@ class _ReaderScreenState extends State<ReaderScreen> {
         ),
         centerTitle: true,
         actions: [
+          IconButton(
+            tooltip: 'فهرس السور والأجزاء',
+            icon: const Icon(Icons.format_list_numbered_rtl_rounded),
+            onPressed: () async {
+              final selectedPage = await Navigator.of(context).push<int>(
+                MaterialPageRoute<int>(
+                  builder: (_) => const QuranIndexScreen(selectPageOnly: true),
+                ),
+              );
+              if (selectedPage != null) _setPage(selectedPage);
+            },
+          ),
           if (settings.pageMode)
             PopupMenuButton<MushafEdition>(
               tooltip: 'اختيار المصحف',

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../core/audio/mp3quran_api.dart';
 import '../../core/audio/offline_audio_store.dart';
 import '../../core/theme/app_colors.dart';
+
+enum _RepeatMode { none, repeatSurah, nextSurah }
 
 const _surahNames = <String>[
   'الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس',
@@ -29,6 +33,7 @@ class RecitersScreen extends StatefulWidget {
 class _RecitersScreenState extends State<RecitersScreen> {
   final _player = AudioPlayer();
   final _search = TextEditingController();
+  final List<StreamSubscription<dynamic>> _subs = [];
   List<QuranReciter> _reciters = [];
   List<QuranRecitation> _recitations = [];
   QuranReciter? _selectedReciter;
@@ -41,6 +46,9 @@ class _RecitersScreenState extends State<RecitersScreen> {
   bool _downloadingAudio = false;
   bool _offlineAvailable = false;
   double? _audioProgress;
+  Duration _position = Duration.zero;
+  Duration _duration = Duration.zero;
+  _RepeatMode _repeatMode = _RepeatMode.none;
   String? _error;
   String? _nowPlaying;
 
@@ -48,9 +56,48 @@ class _RecitersScreenState extends State<RecitersScreen> {
   void initState() {
     super.initState();
     _loadReciters();
-    _player.playerStateStream.listen((state) {
-      if (mounted) setState(() => _playing = state.playing);
+    _subs.add(_player.playerStateStream.listen((state) {
+      if (!mounted) return;
+      setState(() => _playing = state.playing);
+      if (state.processingState == ProcessingState.completed) {
+        _onTrackCompleted();
+      }
+    }));
+    _subs.add(_player.positionStream.listen((pos) {
+      if (mounted) setState(() => _position = pos);
+    }));
+    _subs.add(_player.durationStream.listen((dur) {
+      if (mounted && dur != null) setState(() => _duration = dur);
+    }));
+  }
+
+  Future<void> _onTrackCompleted() async {
+    if (_repeatMode == _RepeatMode.repeatSurah) {
+      await _player.seek(Duration.zero);
+      await _player.play();
+    } else if (_repeatMode == _RepeatMode.nextSurah && _surah < 114) {
+      await _selectSurah(_surah + 1, autoPlay: true);
+    } else {
+      await _player.pause();
+      await _player.seek(Duration.zero);
+    }
+  }
+
+  Future<void> _selectSurah(int nextSurah, {bool autoPlay = false}) async {
+    final target = nextSurah.clamp(1, 114);
+    setState(() {
+      _surah = target;
+      _hasLoadedAudio = false;
+      _offlineAvailable = false;
+      _nowPlaying = null;
+      _position = Duration.zero;
+      _duration = Duration.zero;
     });
+    await _player.stop();
+    await _refreshOfflineState();
+    if (autoPlay && mounted) {
+      await _play();
+    }
   }
 
   Future<void> _loadReciters() async {
@@ -161,10 +208,46 @@ class _RecitersScreenState extends State<RecitersScreen> {
 
   @override
   void dispose() {
+    for (final sub in _subs) {
+      sub.cancel();
+    }
     _search.dispose();
     _player.dispose();
     super.dispose();
   }
+
+  String _formatDuration(Duration d) {
+    final totalSeconds = d.inSeconds;
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    if (hours > 0) {
+      return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+    }
+    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  void _cycleRepeatMode() {
+    setState(() {
+      _repeatMode = switch (_repeatMode) {
+        _RepeatMode.none => _RepeatMode.repeatSurah,
+        _RepeatMode.repeatSurah => _RepeatMode.nextSurah,
+        _RepeatMode.nextSurah => _RepeatMode.none,
+      };
+    });
+  }
+
+  String get _repeatLabel => switch (_repeatMode) {
+        _RepeatMode.none => 'التكرار: متوقف',
+        _RepeatMode.repeatSurah => 'تكرار السورة',
+        _RepeatMode.nextSurah => 'الانتقال للسورة التالية',
+      };
+
+  IconData get _repeatIcon => switch (_repeatMode) {
+        _RepeatMode.none => Icons.repeat_rounded,
+        _RepeatMode.repeatSurah => Icons.repeat_one_rounded,
+        _RepeatMode.nextSurah => Icons.queue_music_rounded,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -225,25 +308,40 @@ class _RecitersScreenState extends State<RecitersScreen> {
     );
   }
 
-  Widget _playerPanel(QuraniColors q) => Container(
+  Widget _playerPanel(QuraniColors q) {
+    final maxMs = _duration.inMilliseconds > 0 ? _duration.inMilliseconds.toDouble() : 1.0;
+    final posMs = _position.inMilliseconds.clamp(0, maxMs.toInt()).toDouble();
+    return Container(
     width: double.infinity,
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
     decoration: BoxDecoration(color: q.surface, border: Border(top: BorderSide(color: q.border))),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(_selectedReciter!.name, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w900)),
-      const SizedBox(height: 8),
+      Row(
+        children: [
+          Expanded(
+            child: Text(_selectedReciter!.name, style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w900)),
+          ),
+          TextButton.icon(
+            onPressed: _cycleRepeatMode,
+            icon: Icon(_repeatIcon, size: 18),
+            label: Text(_repeatLabel, style: const TextStyle(fontSize: 11)),
+          ),
+        ],
+      ),
+      const SizedBox(height: 6),
       if (_loadingRecitations)
         const LinearProgressIndicator()
       else if (_recitations.isEmpty)
         Text('لا توجد تلاوات متاحة لهذا القارئ.', style: TextStyle(color: q.textMuted))
       else ...[
         ListTile(
+          dense: true,
           contentPadding: EdgeInsets.zero,
           leading: Icon(Icons.verified_rounded, color: q.accent),
           title: Text('حفص عن عاصم', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800)),
           subtitle: Text(_recitations.first.riwayah, style: TextStyle(color: q.textMuted)),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         DropdownButtonFormField<int>(
           key: ValueKey(_surah),
           initialValue: _surah,
@@ -253,12 +351,26 @@ class _RecitersScreenState extends State<RecitersScreen> {
             value: e.key + 1,
             child: Text('${e.key + 1} - ${e.value}'),
           )).toList(),
-          onChanged: (v) {
-            setState(() { _surah = v ?? 1; _hasLoadedAudio = false; _offlineAvailable = false; _nowPlaying = null; });
-            _player.stop();
-            _refreshOfflineState();
-          },
+          onChanged: (v) => _selectSurah(v ?? 1),
         ),
+        if (_hasLoadedAudio && _duration > Duration.zero) ...[
+          const SizedBox(height: 8),
+          Slider(
+            value: posMs,
+            max: maxMs,
+            onChanged: (value) => _player.seek(Duration(milliseconds: value.round())),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(_formatDuration(_position), style: TextStyle(color: q.textMuted, fontSize: 11)),
+                Text(_formatDuration(_duration), style: TextStyle(color: q.textMuted, fontSize: 11)),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 10),
         OutlinedButton.icon(
           onPressed: _downloadingAudio ? null : (_offlineAvailable ? _deleteAudio : _downloadAudio),
@@ -272,14 +384,33 @@ class _RecitersScreenState extends State<RecitersScreen> {
           Text('جارٍ تنزيل التلاوة...', textAlign: TextAlign.center, style: TextStyle(color: q.textMuted, fontSize: 11)),
         ],
         const SizedBox(height: 8),
-        FilledButton.icon(
-          onPressed: _play,
-          icon: Icon(_playing ? Icons.pause_circle : Icons.play_circle),
-          label: Text(_playing ? 'إيقاف مؤقت' : (_hasLoadedAudio ? 'متابعة التلاوة' : 'تشغيل التلاوة')),
+        Row(
+          children: [
+            IconButton(
+              tooltip: 'السورة السابقة',
+              onPressed: _surah > 1 ? () => _selectSurah(_surah - 1, autoPlay: _playing) : null,
+              icon: const Icon(Icons.skip_next_rounded),
+            ),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: _play,
+                icon: Icon(_playing ? Icons.pause_circle : Icons.play_circle),
+                label: Text(_playing ? 'إيقاف مؤقت' : (_hasLoadedAudio ? 'متابعة التلاوة' : 'تشغيل التلاوة')),
+              ),
+            ),
+            IconButton(
+              tooltip: 'السورة التالية',
+              onPressed: _surah < 114 ? () => _selectSurah(_surah + 1, autoPlay: _playing) : null,
+              icon: const Icon(Icons.skip_previous_rounded),
+            ),
+          ],
         ),
         if (_nowPlaying != null)
-          Text('التلاوة: $_nowPlaying', textAlign: TextAlign.center,
-            style: TextStyle(color: q.textMuted)),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text('التلاوة: $_nowPlaying', textAlign: TextAlign.center,
+              style: TextStyle(color: q.textMuted)),
+          ),
       ],
       if (_error != null)
         Padding(
@@ -291,6 +422,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
         style: TextStyle(color: q.textMuted, fontSize: 11), textAlign: TextAlign.center),
     ]),
   );
+  }
 
   Widget _errorView(QuraniColors q) => Center(
     child: Padding(

@@ -5,6 +5,7 @@ import '../../core/quran/mushaf_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../reader/reader_screen.dart';
 import '../content/content_library_screen.dart';
+import 'quran_index_screen.dart';
 
 class MushafScreen extends StatelessWidget {
   const MushafScreen({super.key, required this.onOpenMenu, required this.onOpenSettings});
@@ -153,6 +154,13 @@ class MushafScreen extends StatelessWidget {
                 icon: const Icon(Icons.chrome_reader_mode_rounded), label: const Text('فتح المصحف'),
                 style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15))),
+              )),
+              const SizedBox(height: 9),
+              SizedBox(width: double.infinity, child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const QuranIndexScreen())),
+                icon: const Icon(Icons.format_list_numbered_rtl_rounded),
+                label: const Text('فهرس السور والأجزاء والموضوعات'),
               )),
               const SizedBox(height: 9),
               SizedBox(width: double.infinity, child: OutlinedButton.icon(

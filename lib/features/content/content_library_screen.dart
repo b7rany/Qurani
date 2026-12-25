@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/audio/offline_audio_store.dart';
 import '../../core/content/offline_content.dart';
+import '../../core/format/arabic_numbers.dart';
 import '../../core/quran/mushaf_store.dart';
 import '../../core/theme/app_colors.dart';
 
@@ -18,6 +20,12 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   bool _quranReady = false;
   bool _hafsReady = false;
   bool _madinahReady = false;
+  int _mushafBytes = 0;
+  int _libraryBytes = 0;
+  int _audioBytes = 0;
+  int _audioCount = 0;
+  String? _verificationReport;
+
   @override
   void initState() {
     super.initState();
@@ -28,12 +36,28 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
     final madinah = await MushafStore.isReady();
     final quran = await OfflineContent.hasQuranDatabase();
     final hafs = await OfflineContent.hasRiwayah('حفص عن عاصم');
+    final mushafBytes = await MushafStore.totalSizeBytes();
+    final libraryBytes = await OfflineContent.libraryStorageBytes();
+    final audioBytes = await OfflineAudioStore.totalSizeBytes();
+    final audioCount = await OfflineAudioStore.downloadedFilesCount();
     if (!mounted) return;
     setState(() {
       _madinahReady = madinah;
       _quranReady = quran;
       _hafsReady = hafs;
+      _mushafBytes = mushafBytes;
+      _libraryBytes = libraryBytes;
+      _audioBytes = audioBytes;
+      _audioCount = audioCount;
     });
+  }
+
+  String _formatBytes(int bytes) {
+    if (bytes <= 0) return '٠ بايت';
+    final mb = bytes / (1024 * 1024);
+    if (mb >= 1) return '${mb.toStringAsFixed(1)} م.ب';
+    final kb = bytes / 1024;
+    return '${kb.toStringAsFixed(0)} ك.ب';
   }
 
   Future<void> _run(String label, Future<void> Function() action) async {
@@ -93,6 +117,31 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   Future<void> _downloadQuran() =>
       _run('تنزيل القرآن والتفاسير وأسباب النزول', () async {
         await OfflineContent.downloadQuranLibrary(onProgress: _onProgress);
+      });
+
+  Future<void> _verifyLibraries() =>
+      _run('التحقق من سلامة المكتبات', () async {
+        final summary = await OfflineContent.verifyLibrarySummary();
+        final mushafPages = await MushafStore.completedPages();
+        if (!mounted) return;
+        setState(() {
+          _verificationReport =
+              'النص القرآني: ${toArabicDigits(summary['hafsAyahs'] as int)} آية • '
+              'الميسر: ${toArabicDigits(summary['moyassar'] as int)} • '
+              'المختصر: ${toArabicDigits(summary['mukhtasar'] as int)} • '
+              'أسباب النزول: ${toArabicDigits(summary['asbab'] as int)} • '
+              'صفحات المصحف: ${toArabicDigits(mushafPages)} / ٦٠٤';
+        });
+      });
+
+  Future<void> _clearMushaf() =>
+      _run('حذف صفحات المصحف المنزّلة', () async {
+        await MushafStore.clearEdition();
+      });
+
+  Future<void> _clearAudio() =>
+      _run('حذف التلاوات المنزّلة', () async {
+        await OfflineAudioStore.clearAll();
       });
 
   @override
@@ -233,6 +282,104 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                       _madinahReady ? 'جاهز للقراءة دون إنترنت' : 'لم يُنزّل بعد',
                       style: TextStyle(color: q.textMuted, fontSize: 12),
                     ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              elevation: 0,
+              color: q.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+                side: BorderSide(color: q.border),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: q.tintB,
+                          child: Icon(Icons.storage_rounded, color: q.accent),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'إدارة مساحة التخزين والتحقق',
+                            style: TextStyle(
+                              color: q.textStrong,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'قاعدة التفسير وأسباب النزول: ${_formatBytes(_libraryBytes)}',
+                      style: TextStyle(color: q.textMuted, fontSize: 12),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'صفحات المصحف المنزّلة: ${_formatBytes(_mushafBytes)}',
+                      style: TextStyle(color: q.textMuted, fontSize: 12),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'التلاوات الصوتية (${toArabicDigits(_audioCount)} سورة): ${_formatBytes(_audioBytes)}',
+                      style: TextStyle(color: q.textMuted, fontSize: 12),
+                    ),
+                    if (_verificationReport != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: q.surfaceAlt,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: q.border),
+                        ),
+                        child: Text(
+                          _verificationReport!,
+                          style: TextStyle(color: q.textStrong, fontSize: 12, height: 1.5),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _busy ? null : _verifyLibraries,
+                        icon: const Icon(Icons.verified_outlined),
+                        label: const Text('التحقق من سلامة المكتبات'),
+                      ),
+                    ),
+                    if (_mushafBytes > 0) ...[
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton.icon(
+                          onPressed: _busy ? null : _clearMushaf,
+                          icon: const Icon(Icons.delete_outline_rounded),
+                          label: const Text('حذف صفحات المصحف المنزّلة'),
+                        ),
+                      ),
+                    ],
+                    if (_audioBytes > 0) ...[
+                      const SizedBox(height: 4),
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton.icon(
+                          onPressed: _busy ? null : _clearAudio,
+                          icon: const Icon(Icons.delete_sweep_outlined),
+                          label: const Text('حذف التلاوات المنزّلة'),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

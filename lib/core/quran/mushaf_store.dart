@@ -69,6 +69,27 @@ class MushafStore {
 
   static Future<int> completedPages() async => await isReady() ? pageCount : 0;
 
+  static Future<int> totalSizeBytes([int? id]) async {
+    final dir = await _directory(id);
+    if (!await dir.exists()) return 0;
+    var total = 0;
+    await for (final entity in dir.list(recursive: true)) {
+      if (entity is File) total += await entity.length();
+    }
+    return total;
+  }
+
+  static Future<void> clearEdition([int? id]) async {
+    final targetId = id ?? current.id;
+    final dir = await _directory(targetId);
+    if (await dir.exists()) {
+      await dir.delete(recursive: true);
+    }
+    _pages.remove(targetId);
+    _maps.remove(targetId);
+    _fonts.removeWhere((key, _) => key.startsWith('mushaf_${targetId}_'));
+  }
+
   static String fontFamily(int id, String name) => 'mushaf_${id}_$name';
 
   /// name: رقم الصفحة أو 'bsml'.
