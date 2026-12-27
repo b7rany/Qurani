@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+
+class QuraniSection {
+  const QuraniSection({
+    required this.id,
+    required this.icon,
+    required this.title,
+    required this.description,
+    this.children,
+  });
+
+  final String id;
+  final IconData icon;
+  final String title;
+  final String description;
+  final List<QuraniSection>? children;
+}
+
+class SectionScreen extends StatelessWidget {
+  const SectionScreen({super.key, required this.section});
+
+  final QuraniSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final children = section.children ?? const <QuraniSection>[];
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(section.title)),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Icon(section.icon, size: 36, color: theme.colorScheme.primary),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(section.title, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 5),
+                        Text(section.description, style: theme.textTheme.bodyMedium),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          if (children.isNotEmpty) ...[
+            Text('الفروع', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            for (final child in children)
+              Card(
+                child: ListTile(
+                  leading: Icon(child.icon, color: theme.colorScheme.primary),
+                  title: Text(child.title),
+                  subtitle: Text(child.description),
+                  trailing: const Icon(Icons.chevron_left_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => SectionScreen(section: child)),
+                  ),
+                ),
+              ),
+          ] else ...[
+            const SizedBox(height: 8),
+            const _ContentPreparationNotice(),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ContentPreparationNotice extends StatelessWidget {
+  const _ContentPreparationNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          children: [
+            Icon(Icons.verified_outlined, size: 34, color: theme.colorScheme.primary),
+            const SizedBox(height: 10),
+            Text(
+              'هذا الفرع ضمن نطاق التطبيق.',
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'سيُضاف المحتوى بعد اعتماد مصدره والتحقق من صحته واكتماله، ليعمل دون اتصال. لن نعرض نصوصاً قرآنية أو تفاسير تجريبية.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
