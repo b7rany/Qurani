@@ -30,6 +30,8 @@ jobs:
         run: flutter create --platforms=android --project-name qurani .
       - name: Install dependencies
         run: flutter pub get
+      - name: Generate Android launcher icon
+        run: dart run flutter_launcher_icons
       - name: Set Arabic app label
         run: sed -i 's/android:label="[^"]*"/android:label="قرآني"/' android/app/src/main/AndroidManifest.xml
       - name: Analyze
