@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../mushaf/madinah_mushaf_screen.dart';
 import '../settings/section_display_settings.dart';
 
 class QuraniSection {
@@ -29,6 +29,15 @@ class SectionScreen extends StatelessWidget {
     BuildContext context,
     QuraniSection child,
   ) async {
+    if (child.id == 'madinah-mushaf') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const MadinahMushafScreen(),
+        ),
+      );
+      return;
+    }
+
     if (child.id == 'display-order') {
       final prefs = await SharedPreferences.getInstance();
 
