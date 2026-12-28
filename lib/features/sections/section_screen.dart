@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,25 +25,53 @@ class SectionScreen extends StatelessWidget {
 
   final QuraniSection section;
 
-  Future<void> _openChild(BuildContext context, QuraniSection child) async {
+  Future<void> _openChild(
+    BuildContext context,
+    QuraniSection child,
+  ) async {
     if (child.id == 'display-order') {
       final prefs = await SharedPreferences.getInstance();
-      final current = prefs.getString('home_section_layout') ?? 'grid';
+
+      if (!context.mounted) return;
+
+      final current =
+          prefs.getString('home_section_layout') ?? 'grid';
+
       final selected = await Navigator.of(context).push<String>(
-        MaterialPageRoute(builder: (_) => SectionDisplaySettings(initialLayout: current)),
+        MaterialPageRoute(
+          builder: (_) => SectionDisplaySettings(
+            initialLayout: current,
+          ),
+        ),
       );
-      if (selected != null) await prefs.setString('home_section_layout', selected);
+
+      if (!context.mounted) return;
+
+      if (selected != null) {
+        await prefs.setString('home_section_layout', selected);
+      }
+
       return;
     }
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SectionScreen(section: child)));
+
+    if (!context.mounted) return;
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SectionScreen(section: child),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final children = section.children ?? const <QuraniSection>[];
     final theme = Theme.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: Text(section.title)),
+      appBar: AppBar(
+        title: Text(section.title),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -51,15 +80,27 @@ class SectionScreen extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               child: Row(
                 children: [
-                  Icon(section.icon, size: 36, color: theme.colorScheme.primary),
+                  Icon(
+                    section.icon,
+                    size: 36,
+                    color: theme.colorScheme.primary,
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(section.title, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                        Text(
+                          section.title,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         const SizedBox(height: 5),
-                        Text(section.description, style: theme.textTheme.bodyMedium),
+                        Text(
+                          section.description,
+                          style: theme.textTheme.bodyMedium,
+                        ),
                       ],
                     ),
                   ),
@@ -69,12 +110,20 @@ class SectionScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           if (children.isNotEmpty) ...[
-            Text('الفروع', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+            Text(
+              'الفروع',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const SizedBox(height: 10),
             for (final child in children)
               Card(
                 child: ListTile(
-                  leading: Icon(child.icon, color: theme.colorScheme.primary),
+                  leading: Icon(
+                    child.icon,
+                    color: theme.colorScheme.primary,
+                  ),
                   title: Text(child.title),
                   subtitle: Text(child.description),
                   trailing: const Icon(Icons.chevron_left_rounded),
@@ -97,16 +146,23 @@ class _ContentPreparationNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
           children: [
-            Icon(Icons.verified_outlined, size: 34, color: theme.colorScheme.primary),
+            Icon(
+              Icons.verified_outlined,
+              size: 34,
+              color: theme.colorScheme.primary,
+            ),
             const SizedBox(height: 10),
             Text(
               'هذا الفرع ضمن نطاق التطبيق.',
-              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
