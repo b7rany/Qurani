@@ -1,3 +1,4 @@
+
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,7 @@ void main() {
     WidgetTester tester,
     Finder finder,
   ) async {
+    expect(finder, findsOneWidget);
     await tester.ensureVisible(finder);
     await tester.pumpAndSettle();
     await tester.tap(finder);
@@ -37,6 +39,9 @@ void main() {
       expect(find.text('المصحف'), findsOneWidget);
       expect(find.text('التفسير'), findsOneWidget);
       expect(find.text('علوم القرآن'), findsOneWidget);
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
     },
   );
 
@@ -49,6 +54,9 @@ void main() {
 
       expect(find.text('فهرس السور'), findsOneWidget);
       expect(find.text('مصحف المدينة'), findsOneWidget);
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
     },
   );
 
@@ -71,6 +79,9 @@ void main() {
         ),
         findsOneWidget,
       );
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
     },
   );
 
@@ -79,17 +90,31 @@ void main() {
     (tester) async {
       await prepareApp(tester);
 
+      // فتح قسم الإعدادات.
       await tapVisible(tester, find.text('الإعدادات'));
 
+      // فتح إعدادات ترتيب القوائم.
       await tapVisible(tester, find.text('ترتيب القوائم'));
 
+      // اختيار عرض القائمة.
       await tapVisible(
         tester,
         find.text('قائمة — قسم في كل سطر'),
       );
 
+      // حفظ الاختيار والعودة إلى شاشة الإعدادات.
       await tapVisible(tester, find.text('حفظ الترتيب'));
 
+      expect(
+        find.text('ترتيب القوائم'),
+        findsOneWidget,
+      );
+
+      // العودة إلى الشاشة الرئيسية.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      // التحقق من ظهور الشاشة الرئيسية.
       expect(
         find.text('محتوى قرآني وأدوات دراسة تعمل دون اتصال.'),
         findsOneWidget,
@@ -100,21 +125,22 @@ void main() {
         findsOneWidget,
       );
 
-      expect(
-        find.byTooltip('إعدادات ترتيب الأقسام'),
-        findsNothing,
-      );
-
+      // التحقق من حفظ التفضيل.
       final prefs = await SharedPreferences.getInstance();
 
       expect(
         prefs.getString('home_section_layout'),
         'list',
       );
+
+      // التأكد من عدم ظهور زر ترتيب الأقسام القديم.
+      expect(
+        find.byTooltip('إعدادات ترتيب الأقسام'),
+        findsNothing,
+      );
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
     },
   );
-
-  tearDown(() {
-    // Reset is handled by the test binding.
-  });
 }
