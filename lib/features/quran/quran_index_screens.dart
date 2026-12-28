@@ -248,7 +248,7 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
                           ),
                         ),
                         TextSpan(
-                          text: '  ۞ ${_arabicNumber(index + 1)}  ',
+                          text: '  ۝${_arabicNumber(index + 1)}  ',
                           style: TextStyle(
                             fontSize: _fontSize * 0.72,
                             color: Theme.of(context).colorScheme.primary,
