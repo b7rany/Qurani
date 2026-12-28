@@ -60,24 +60,15 @@ void main() {
   );
 
   testWidgets(
-    'opens a content leaf with source verification notice',
+    'opens the real offline surah index',
     (tester) async {
       await prepareApp(tester);
 
       await tapVisible(tester, find.text('المصحف'));
       await tapVisible(tester, find.text('فهرس السور'));
 
-      expect(
-        find.text('هذا الفرع ضمن نطاق التطبيق.'),
-        findsOneWidget,
-      );
-
-      expect(
-        find.textContaining(
-          'لن نعرض نصوصاً قرآنية أو تفاسير تجريبية.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('الفاتحة'), findsOneWidget);
+      expect(find.text('البقرة'), findsOneWidget);
 
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
