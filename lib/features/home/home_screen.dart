@@ -189,7 +189,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _openSection(BuildContext context, QuraniSection section) {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SectionScreen(section: section)));
+  Future<void> _openSection(BuildContext context, QuraniSection section) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SectionScreen(section: section)));
+    if (mounted) await _loadLayout();
   }
 }
