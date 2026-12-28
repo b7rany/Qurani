@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../mushaf/madinah_mushaf_screen.dart';
+import '../quran/quran_index_screens.dart';
 import '../settings/section_display_settings.dart';
 
 class QuraniSection {
@@ -29,6 +30,33 @@ class SectionScreen extends StatelessWidget {
     BuildContext context,
     QuraniSection child,
   ) async {
+    if (child.id == 'text-reading') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const QuranReadingScreen(surahNumber: 1),
+        ),
+      );
+      return;
+    }
+
+    if (child.id == 'surah-index') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const QuranSurahIndexScreen(),
+        ),
+      );
+      return;
+    }
+
+    if (child.id == 'ayah-index') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const QuranAyahIndexScreen(),
+        ),
+      );
+      return;
+    }
+
     if (child.id == 'madinah-mushaf') {
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
