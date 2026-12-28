@@ -1,6 +1,7 @@
 
 import 'dart:ui';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qurani/app.dart';
@@ -110,8 +111,12 @@ void main() {
         findsOneWidget,
       );
 
-      // العودة إلى الشاشة الرئيسية.
-      await tester.pageBack();
+      // العودة إلى الشاشة الرئيسية باستخدام Navigator.
+      final settingsContext = tester.element(
+        find.text('ترتيب القوائم'),
+      );
+
+      Navigator.of(settingsContext).pop();
       await tester.pumpAndSettle();
 
       // التحقق من ظهور الشاشة الرئيسية.
