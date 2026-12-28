@@ -122,6 +122,9 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final pageInk = isDark ? Colors.white : Colors.black;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('مصحف المدينة'),
@@ -161,6 +164,10 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
                             child: SvgPicture.asset(
                               assetPath,
                               fit: BoxFit.contain,
+                              colorFilter: ColorFilter.mode(
+                                pageInk,
+                                BlendMode.srcIn,
+                              ),
                               semanticsLabel: 'صفحة المصحف $page',
                               placeholderBuilder: (_) => const Center(
                                 child: CircularProgressIndicator(),
