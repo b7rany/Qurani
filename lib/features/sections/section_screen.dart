@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../settings/section_display_settings.dart';
 
 class QuraniSection {
   const QuraniSection({
@@ -20,6 +23,19 @@ class SectionScreen extends StatelessWidget {
   const SectionScreen({super.key, required this.section});
 
   final QuraniSection section;
+
+  Future<void> _openChild(BuildContext context, QuraniSection child) async {
+    if (child.id == 'display-order') {
+      final prefs = await SharedPreferences.getInstance();
+      final current = prefs.getString('home_section_layout') ?? 'grid';
+      final selected = await Navigator.of(context).push<String>(
+        MaterialPageRoute(builder: (_) => SectionDisplaySettings(initialLayout: current)),
+      );
+      if (selected != null) await prefs.setString('home_section_layout', selected);
+      return;
+    }
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SectionScreen(section: child)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,9 +78,7 @@ class SectionScreen extends StatelessWidget {
                   title: Text(child.title),
                   subtitle: Text(child.description),
                   trailing: const Icon(Icons.chevron_left_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => SectionScreen(section: child)),
-                  ),
+                  onTap: () => _openChild(context, child),
                 ),
               ),
           ] else ...[
