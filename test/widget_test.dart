@@ -14,7 +14,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
 
     await tester.pumpWidget(const QuraniApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   Future<void> tapVisible(
@@ -23,9 +23,9 @@ void main() {
   ) async {
     expect(finder, findsOneWidget);
     await tester.ensureVisible(finder);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(finder);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   testWidgets(
@@ -100,7 +100,7 @@ void main() {
       );
 
       Navigator.of(settingsContext).pop();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(
         find.text('محتوى قرآني وأدوات دراسة تعمل دون اتصال.'),
