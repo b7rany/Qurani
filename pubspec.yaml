@@ -26,6 +26,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/mushaf/hafs/
+    - assets/quran/quran.json
 
 flutter_launcher_icons:
   android: true
