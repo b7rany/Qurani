@@ -17,6 +17,6 @@ echo "$TEXT_SHA256  $tmp/quran-uthmani.txt" | sha256sum --check
 curl --fail --location --retry 3 --connect-timeout 30 --max-time 90 \
   "$META_URL" -o "$tmp/quran-data.xml"
 
-python3 tool/build_quran_assets.py "$tmp/quran-uthmani.txt" "$tmp/quran-data.xml" "$OUT/quran.json"
+python3 tool/build_quran_assets.py "$tmp/quran-uthmani.txt" "$tmp/quran-data.xml" "$OUT"
 
 echo "Bundled verified Tanzil Uthmani text and metadata."
