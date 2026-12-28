@@ -27,7 +27,7 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
   Future<void> _restoreLastPage() async {
     final prefs = await SharedPreferences.getInstance();
     final savedPage = prefs.getInt(_lastPageKey) ?? 1;
-    final page = savedPage.clamp(1, _pageCount);
+    final page = savedPage.clamp(1, _pageCount).toInt();
 
     if (!mounted) return;
 
