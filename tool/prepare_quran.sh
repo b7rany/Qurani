@@ -19,6 +19,4 @@ curl --fail --location --retry 3 --connect-timeout 30 --max-time 90 \
 
 python3 tool/build_quran_assets.py "$tmp/quran-uthmani.txt" "$tmp/quran-data.xml" "$OUT/quran.json"
 
-cp "$tmp/quran-uthmani.txt" "$OUT/tanzil-uthmani-source.txt"
-cp "$tmp/quran-data.xml" "$OUT/tanzil-metadata-source.xml"
 echo "Bundled verified Tanzil Uthmani text and metadata."
