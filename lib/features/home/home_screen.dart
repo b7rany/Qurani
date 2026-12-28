@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../sections/section_screen.dart';
-import '../settings/section_display_settings.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -64,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
       QuraniSection(id: 'memorization-stats', icon: Icons.stacked_bar_chart_rounded, title: 'إحصائيات الحفظ', description: 'متابعة ما أتممته من الحفظ'),
     ]),
     QuraniSection(id: 'settings', icon: Icons.tune_rounded, title: 'الإعدادات', description: 'المظهر والخط والتخزين والتنبيهات', children: [
+      QuraniSection(id: 'display-order', icon: Icons.view_quilt_outlined, title: 'ترتيب القوائم', description: 'اختيار عرض الأقسام في شبكة من ثلاثة أو قائمة من سطر واحد'),
       QuraniSection(id: 'appearance', icon: Icons.palette_outlined, title: 'المظهر والخطوط', description: 'الوضع الفاتح والداكن وأحجام الخطوط'),
       QuraniSection(id: 'reminders', icon: Icons.notifications_active_outlined, title: 'التذكيرات', description: 'تخصيص التذكيرات اليومية والأسبوعية'),
       QuraniSection(id: 'storage', icon: Icons.storage_rounded, title: 'إدارة التخزين', description: 'عرض المحتوى والتنزيلات ومساحة التخزين'),
@@ -86,30 +86,11 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  Future<void> _openDisplaySettings() async {
-    final selected = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => SectionDisplaySettings(initialLayout: _layout)),
-    );
-    if (selected == null || !mounted) return;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_layoutKey, selected);
-    if (mounted) setState(() => _layout = selected);
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('قرآني'),
-        actions: [
-          IconButton(
-            tooltip: 'إعدادات ترتيب الأقسام',
-            onPressed: _openDisplaySettings,
-            icon: const Icon(Icons.tune_rounded),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('قرآني')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -138,14 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 22),
-            Row(children: [
-              Expanded(child: Text('الأقسام الرئيسية', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
-              IconButton(
-                tooltip: _layout == 'grid' ? 'عرض قائمة' : 'عرض شبكة',
-                onPressed: _openDisplaySettings,
-                icon: Icon(_layout == 'grid' ? Icons.view_list_rounded : Icons.grid_view_rounded),
-              ),
-            ]),
+            Text('الأقسام الرئيسية', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             if (_loadingLayout)
               const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
