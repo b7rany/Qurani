@@ -46,13 +46,17 @@ void main() {
     await tester.pumpWidget(const QuraniApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('إعدادات ترتيب الأقسام'));
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ترتيب القوائم'));
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
     await tester.tap(find.text('قائمة — قسم في كل سطر'));
     await tester.tap(find.text('حفظ الترتيب'));
     await tester.pumpAndSettle();
 
     expect(find.text('محتوى قرآني وأدوات دراسة تعمل دون اتصال.'), findsOneWidget);
-    expect(find.byTooltip('عرض شبكة'), findsOneWidget);
+    expect(find.text('الأقسام الرئيسية'), findsOneWidget);
+    expect(find.byTooltip('إعدادات ترتيب الأقسام'), findsNothing);
   });
 }
