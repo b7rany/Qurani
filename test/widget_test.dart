@@ -1,6 +1,4 @@
 
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -91,19 +89,14 @@ void main() {
     (tester) async {
       await prepareApp(tester);
 
-      // فتح قسم الإعدادات.
       await tapVisible(tester, find.text('الإعدادات'));
-
-      // فتح إعدادات ترتيب القوائم.
       await tapVisible(tester, find.text('ترتيب القوائم'));
 
-      // اختيار عرض القائمة.
       await tapVisible(
         tester,
         find.text('قائمة — قسم في كل سطر'),
       );
 
-      // حفظ الاختيار والعودة إلى شاشة الإعدادات.
       await tapVisible(tester, find.text('حفظ الترتيب'));
 
       expect(
@@ -111,7 +104,6 @@ void main() {
         findsOneWidget,
       );
 
-      // العودة إلى الشاشة الرئيسية باستخدام Navigator.
       final settingsContext = tester.element(
         find.text('ترتيب القوائم'),
       );
@@ -119,7 +111,6 @@ void main() {
       Navigator.of(settingsContext).pop();
       await tester.pumpAndSettle();
 
-      // التحقق من ظهور الشاشة الرئيسية.
       expect(
         find.text('محتوى قرآني وأدوات دراسة تعمل دون اتصال.'),
         findsOneWidget,
@@ -130,7 +121,6 @@ void main() {
         findsOneWidget,
       );
 
-      // التحقق من حفظ التفضيل.
       final prefs = await SharedPreferences.getInstance();
 
       expect(
@@ -138,7 +128,6 @@ void main() {
         'list',
       );
 
-      // التأكد من عدم ظهور زر ترتيب الأقسام القديم.
       expect(
         find.byTooltip('إعدادات ترتيب الأقسام'),
         findsNothing,
