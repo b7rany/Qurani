@@ -12,15 +12,15 @@ void main() {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const QuraniApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.text('المصحف'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   testWidgets('surah index lists the first and last of 114 surahs', (tester) async {
     await openQuranSection(tester);
     await tester.tap(find.text('فهرس السور'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('الفاتحة'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -40,14 +40,14 @@ void main() {
   testWidgets('ayah index displays verses and opens selected ayah', (tester) async {
     await openQuranSection(tester);
     await tester.tap(find.text('فهرس الآيات'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('اختر السورة'), findsOneWidget);
     expect(find.textContaining('آيات سورة الفاتحة'), findsOneWidget);
     expect(find.byType(ListTile), findsWidgets);
 
     await tester.tap(find.byType(ListTile).first);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('سورة الفاتحة'), findsOneWidget);
 
     addTearDown(tester.view.resetPhysicalSize);
@@ -57,7 +57,7 @@ void main() {
   testWidgets('text reading is accessible from the Mushaf section', (tester) async {
     await openQuranSection(tester);
     await tester.tap(find.text('القراءة النصية'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('سورة الفاتحة'), findsOneWidget);
     expect(find.byTooltip('تكبير الخط'), findsOneWidget);
