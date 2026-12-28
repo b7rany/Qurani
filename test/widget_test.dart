@@ -9,12 +9,19 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  Future<void> pumpUntilFound(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 30 && finder.evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(finder, findsOneWidget);
+  }
+
   Future<void> prepareApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
 
     await tester.pumpWidget(const QuraniApp());
-    await tester.pump(const Duration(milliseconds: 500));
+    await pumpUntilFound(tester, find.text('المصحف'));
   }
 
   Future<void> tapVisible(
@@ -51,6 +58,7 @@ void main() {
 
       await tapVisible(tester, find.text('المصحف'));
 
+      await pumpUntilFound(tester, find.text('فهرس السور'));
       expect(find.text('فهرس السور'), findsOneWidget);
       expect(find.text('مصحف المدينة'), findsOneWidget);
 
@@ -67,6 +75,7 @@ void main() {
       await tapVisible(tester, find.text('المصحف'));
       await tapVisible(tester, find.text('فهرس السور'));
 
+      await pumpUntilFound(tester, find.text('الفاتحة'));
       expect(find.text('الفاتحة'), findsOneWidget);
       expect(find.text('البقرة'), findsOneWidget);
 
