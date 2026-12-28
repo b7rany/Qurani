@@ -15,18 +15,32 @@ void main() {
     expect(finder, findsOneWidget);
   }
 
+  Future<void> tapSectionItem(WidgetTester tester, String label) async {
+    final text = find.text(label);
+    await pumpUntilFound(tester, text);
+    final tile = find.ancestor(of: text, matching: find.byType(ListTile)).first;
+    await tester.ensureVisible(tile);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> openQuranSection(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const QuraniApp());
     await pumpUntilFound(tester, find.text('المصحف'));
-    await tester.tap(find.text('المصحف'));
+    final homeItem = find.ancestor(
+      of: find.text('المصحف'),
+      matching: find.byType(InkWell),
+    ).first;
+    await tester.tap(homeItem);
+    await tester.pumpAndSettle();
     await pumpUntilFound(tester, find.text('فهرس السور'));
   }
 
   testWidgets('surah index lists the first and last of 114 surahs', (tester) async {
     await openQuranSection(tester);
-    await tester.tap(find.text('فهرس السور'));
+    await tapSectionItem(tester, 'فهرس السور');
     await pumpUntilFound(tester, find.text('الفاتحة'));
 
     expect(find.text('الفاتحة'), findsOneWidget);
@@ -46,7 +60,7 @@ void main() {
 
   testWidgets('ayah index displays verses and opens selected ayah', (tester) async {
     await openQuranSection(tester);
-    await tester.tap(find.text('فهرس الآيات'));
+    await tapSectionItem(tester, 'فهرس الآيات');
     await pumpUntilFound(tester, find.text('اختر السورة'));
 
     expect(find.text('اختر السورة'), findsOneWidget);
@@ -54,6 +68,7 @@ void main() {
     expect(find.byType(ListTile), findsWidgets);
 
     await tester.tap(find.byType(ListTile).first);
+    await tester.pumpAndSettle();
     await pumpUntilFound(tester, find.text('سورة الفاتحة'));
     expect(find.text('سورة الفاتحة'), findsOneWidget);
 
@@ -63,7 +78,7 @@ void main() {
 
   testWidgets('text reading is accessible from the Mushaf section', (tester) async {
     await openQuranSection(tester);
-    await tester.tap(find.text('القراءة النصية'));
+    await tapSectionItem(tester, 'القراءة النصية');
     await pumpUntilFound(tester, find.text('سورة الفاتحة'));
 
     expect(find.text('سورة الفاتحة'), findsOneWidget);
