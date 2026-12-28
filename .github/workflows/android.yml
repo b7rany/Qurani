@@ -28,11 +28,14 @@ jobs:
           cache: true
       - name: Generate Android platform
         run: flutter create --platforms=android --project-name qurani .
-      - name: Prepare bundled offline Mushaf pages
+      - name: Install asset tools
         run: |
           sudo apt-get update
           sudo apt-get install -y brotli
+      - name: Prepare bundled Quran and Mushaf data
+        run: |
           bash tool/prepare_mushaf.sh
+          bash tool/prepare_quran.sh
       - name: Install dependencies
         run: flutter pub get
       - name: Generate Android launcher icon
