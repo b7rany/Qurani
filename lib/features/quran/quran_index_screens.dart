@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import 'quran_data.dart';
 import 'quran_last_read_position.dart';
@@ -342,11 +343,6 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
                   onPageChanged: (index) => _onPageChanged(index, pageIndex),
                   itemBuilder: (context, index) => _QuranTextPage(
                     page: pageIndex.page(index + 1),
-                    data: data,
-                    fontSize: _fontSize,
-                    arabicNumber: _arabicNumber,
-                    highlightedSurah: index + 1 == initialPage ? widget.surahNumber : null,
-                    highlightedAyah: index + 1 == initialPage ? widget.initialAyah : null,
                   ),
                 ),
               ),
@@ -408,105 +404,27 @@ class _QuranReadingResources {
 }
 
 class _QuranTextPage extends StatelessWidget {
-  const _QuranTextPage({
-    required this.page,
-    required this.data,
-    required this.fontSize,
-    required this.arabicNumber,
-    this.highlightedSurah,
-    this.highlightedAyah,
-  });
+  const _QuranTextPage({required this.page});
 
   final QuranMushafPage page;
-  final QuranData data;
-  final double fontSize;
-  final String Function(int) arabicNumber;
-  final int? highlightedSurah;
-  final int? highlightedAyah;
 
   @override
   Widget build(BuildContext context) {
-    final grouped = <int, List<QuranAyahReference>>{};
-    for (final reference in page.ayahs) {
-      grouped.putIfAbsent(reference.surahNumber, () => []).add(reference);
-    }
-    final theme = Theme.of(context);
-    final markerColor = theme.colorScheme.primary;
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-      child: Column(
-        children: [
-          for (final entry in grouped.entries) ...[
-            if (entry.key != page.ayahs.first.surahNumber &&
-                entry.value.first.ayahNumber == 1)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10, top: 4),
-                child: Text(
-                  'سورة ${data.surahs[entry.key - 1].name}',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-            Text.rich(
-              TextSpan(
-                children: [
-                  for (final reference in entry.value) ...[
-                    TextSpan(
-                      text: data.surahs[reference.surahNumber - 1]
-                          .ayahs[reference.ayahNumber - 1],
-                      style: reference.surahNumber == highlightedSurah &&
-                              reference.ayahNumber == highlightedAyah
-                          ? TextStyle(
-                              backgroundColor: markerColor.withValues(alpha: 0.16),
-                            )
-                          : null,
-                    ),
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 3),
-                        child: Container(
-                          width: fontSize * 1.05,
-                          height: fontSize * 1.05,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: reference.surahNumber == highlightedSurah &&
-                                    reference.ayahNumber == highlightedAyah
-                                ? markerColor.withValues(alpha: 0.14)
-                                : null,
-                            border: Border.all(
-                              color: markerColor,
-                              width: reference.surahNumber == highlightedSurah &&
-                                      reference.ayahNumber == highlightedAyah
-                                  ? 2.2
-                                  : 1.4,
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            arabicNumber(reference.ayahNumber),
-                            style: TextStyle(
-                              color: markerColor,
-                              fontSize: fontSize * 0.43,
-                              height: 1,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const TextSpan(text: ' '),
-                  ],
-                ],
-              ),
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.justify,
-              style: TextStyle(fontSize: fontSize, height: 2.0, fontWeight: FontWeight.w500),
+    final pageNumber = page.number.toString().padLeft(3, '0');
+    return ColoredBox(
+      color: const Color(0xFFFFF9EB),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        child: Center(
+          child: SvgPicture.asset(
+            'assets/mushaf/hafs/$pageNumber.svg',
+            fit: BoxFit.contain,
+            semanticsLabel: 'صفحة المصحف ${page.number}',
+            placeholderBuilder: (_) => const Center(
+              child: CircularProgressIndicator(),
             ),
-            const SizedBox(height: 12),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }
