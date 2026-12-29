@@ -32,7 +32,7 @@ void main() {
       ),
     );
     await tester.tap(tappable.evaluate().isNotEmpty ? tappable.first : finder);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   testWidgets(
@@ -88,7 +88,7 @@ void main() {
       expect(find.text('ترتيب القوائم'), findsOneWidget);
       final settingsContext = tester.element(find.text('ترتيب القوائم'));
       Navigator.of(settingsContext).pop();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.text('محتوى قرآني وأدوات دراسة تعمل دون اتصال.'), findsOneWidget);
       expect(find.text('الأقسام الرئيسية'), findsOneWidget);
