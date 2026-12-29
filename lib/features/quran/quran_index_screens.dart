@@ -215,7 +215,6 @@ class QuranReadingScreen extends StatefulWidget {
 }
 
 class _QuranReadingScreenState extends State<QuranReadingScreen> {
-  double _fontSize = 27;
   late final Future<_QuranReadingResources> _resources;
   PageController? _pageController;
   int _currentPage = 1;
@@ -316,20 +315,6 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
                   );
                 },
                 icon: const Icon(Icons.bookmark_add_outlined),
-              ),
-              IconButton(
-                tooltip: 'تصغير الخط',
-                onPressed: () => setState(
-                  () => _fontSize = (_fontSize - 2).clamp(18, 40).toDouble(),
-                ),
-                icon: const Icon(Icons.text_decrease_rounded),
-              ),
-              IconButton(
-                tooltip: 'تكبير الخط',
-                onPressed: () => setState(
-                  () => _fontSize = (_fontSize + 2).clamp(18, 40).toDouble(),
-                ),
-                icon: const Icon(Icons.text_increase_rounded),
               ),
             ],
           ),
