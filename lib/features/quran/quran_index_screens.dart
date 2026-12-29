@@ -283,9 +283,20 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
           });
         }
 
+        final currentSurah = data.surahs[
+          pageIndex.page(_currentPage).ayahs.first.surahNumber - 1
+        ];
+
         return Scaffold(
           appBar: AppBar(
-            title: const Text('القراءة النصية'),
+            title: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('القراءة النصية', style: Theme.of(context).textTheme.titleMedium),
+                Text('سورة ${currentSurah.name}', style: Theme.of(context).textTheme.labelSmall),
+              ],
+            ),
             actions: [
               IconButton(
                 tooltip: 'حفظ علامة القراءة الحالية',
@@ -420,7 +431,8 @@ class _QuranTextPage extends StatelessWidget {
       child: Column(
         children: [
           for (final entry in grouped.entries) ...[
-            if (entry.value.first.ayahNumber == 1) ...[
+            if (entry.key != page.ayahs.first.surahNumber &&
+                entry.value.first.ayahNumber == 1)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10, top: 4),
                 child: Text(
@@ -429,17 +441,16 @@ class _QuranTextPage extends StatelessWidget {
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
-              if (entry.key != 1 && entry.key != 9)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(
-                    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                    textDirection: TextDirection.rtl,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: fontSize * 0.88, height: 1.8),
-                  ),
+            if (entry.value.first.ayahNumber == 1 && entry.key != 1 && entry.key != 9)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                  textDirection: TextDirection.rtl,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: fontSize * 0.88, height: 1.8),
                 ),
-            ],
+              ),
             Text.rich(
               TextSpan(
                 children: [
