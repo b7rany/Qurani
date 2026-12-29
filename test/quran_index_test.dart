@@ -21,7 +21,7 @@ void main() {
     final tile = find.ancestor(of: text, matching: find.byType(ListTile)).first;
     await tester.ensureVisible(tile);
     await tester.tap(tile);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
   }
 
   Future<void> openQuranSection(WidgetTester tester) async {
@@ -34,7 +34,7 @@ void main() {
       matching: find.byType(InkWell),
     ).first;
     await tester.tap(homeItem);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await pumpUntilFound(tester, find.text('فهرس السور'));
   }
 
@@ -68,7 +68,7 @@ void main() {
     expect(find.byType(ListTile), findsWidgets);
 
     await tester.tap(find.byType(ListTile).first);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await pumpUntilFound(tester, find.text('سورة الفاتحة'));
     expect(find.text('سورة الفاتحة'), findsOneWidget);
 
