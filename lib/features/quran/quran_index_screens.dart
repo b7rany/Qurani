@@ -1,6 +1,27 @@
 import 'package:flutter/material.dart';
 
 import 'quran_data.dart';
+import 'quran_last_read_position.dart';
+
+Future<void> openLastReadPosition(BuildContext context) async {
+  final position = await QuranLastReadPosition.load();
+  if (!context.mounted) return;
+  if (position == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('لا توجد علامة قراءة محفوظة بعد.')),
+    );
+    return;
+  }
+  await Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => QuranReadingScreen(
+        surahNumber: position.surahNumber,
+        initialAyah: position.ayahNumber,
+        initialPage: position.page,
+      ),
+    ),
+  );
+}
 
 class QuranSurahIndexScreen extends StatelessWidget {
   const QuranSurahIndexScreen({super.key});
@@ -8,35 +29,45 @@ class QuranSurahIndexScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('فهرس السور')),
+      appBar: AppBar(
+        title: const Text('فهرس السور'),
+        actions: [
+          IconButton(
+            tooltip: 'العودة إلى آخر قراءة',
+            onPressed: () => openLastReadPosition(context),
+            icon: const Icon(Icons.bookmark_added_outlined),
+          ),
+        ],
+      ),
       body: FutureBuilder<QuranData>(
         future: QuranData.load(),
         initialData: QuranData.cachedData,
         builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return _QuranLoadError(error: snapshot.error);
-          }
+          if (snapshot.hasError) return _QuranLoadError(error: snapshot.error);
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-
           final surahs = snapshot.data!.surahs;
           return ListView.separated(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
             itemCount: surahs.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 4),
+            separatorBuilder: (_, __) => const SizedBox(height: 6),
             itemBuilder: (context, index) {
               final surah = surahs[index];
               return Card(
+                margin: EdgeInsets.zero,
+                clipBehavior: Clip.antiAlias,
                 child: ListTile(
-                  leading: CircleAvatar(child: Text('${surah.number}')),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                  leading: CircleAvatar(
+                    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                    child: Text('${surah.number}'),
+                  ),
                   title: Text(
                     surah.name,
                     textDirection: TextDirection.rtl,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(
                     '${surah.ayahCount} آية • ${surah.revelationType == 'Meccan' ? 'مكية' : 'مدنية'}',
@@ -44,9 +75,7 @@ class QuranSurahIndexScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_left_rounded),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => QuranReadingScreen(
-                        surahNumber: surah.number,
-                      ),
+                      builder: (_) => QuranReadingScreen(surahNumber: surah.number),
                     ),
                   ),
                 ),
@@ -72,7 +101,16 @@ class _QuranAyahIndexScreenState extends State<QuranAyahIndexScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('فهرس الآيات')),
+      appBar: AppBar(
+        title: const Text('فهرس الآيات'),
+        actions: [
+          IconButton(
+            tooltip: 'العودة إلى آخر قراءة',
+            onPressed: () => openLastReadPosition(context),
+            icon: const Icon(Icons.bookmark_added_outlined),
+          ),
+        ],
+      ),
       body: FutureBuilder<QuranData>(
         future: QuranData.load(),
         initialData: QuranData.cachedData,
@@ -81,10 +119,8 @@ class _QuranAyahIndexScreenState extends State<QuranAyahIndexScreen> {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
-
           final surahs = snapshot.data!.surahs;
           final selected = surahs[_selectedSurah - 1];
-
           return Column(
             children: [
               Padding(
@@ -104,9 +140,7 @@ class _QuranAyahIndexScreenState extends State<QuranAyahIndexScreen> {
                       ),
                   ],
                   onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _selectedSurah = value);
-                    }
+                    if (value != null) setState(() => _selectedSurah = value);
                   },
                 ),
               ),
@@ -122,12 +156,19 @@ class _QuranAyahIndexScreenState extends State<QuranAyahIndexScreen> {
               ),
               Expanded(
                 child: ListView.separated(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 20),
                   itemCount: selected.ayahCount,
-                  separatorBuilder: (_, __) => const SizedBox(height: 4),
+                  separatorBuilder: (_, __) => const SizedBox(height: 6),
                   itemBuilder: (context, index) => Card(
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
                     child: ListTile(
-                      leading: CircleAvatar(child: Text('${index + 1}')),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      leading: CircleAvatar(
+                        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                        foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
+                        child: Text('${index + 1}'),
+                      ),
                       title: Text(
                         selected.ayahs[index],
                         textDirection: TextDirection.rtl,
@@ -159,10 +200,12 @@ class QuranReadingScreen extends StatefulWidget {
     super.key,
     required this.surahNumber,
     this.initialAyah = 1,
+    this.initialPage,
   });
 
   final int surahNumber;
   final int initialAyah;
+  final int? initialPage;
 
   @override
   State<QuranReadingScreen> createState() => _QuranReadingScreenState();
@@ -170,30 +213,92 @@ class QuranReadingScreen extends StatefulWidget {
 
 class _QuranReadingScreenState extends State<QuranReadingScreen> {
   double _fontSize = 27;
+  late final Future<_QuranReadingResources> _resources;
+  PageController? _pageController;
+  int _currentPage = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _resources = _loadResources();
+  }
+
+  Future<_QuranReadingResources> _loadResources() async {
+    final data = await QuranData.load();
+    final pageIndex = await QuranPageIndex.load();
+    return _QuranReadingResources(data: data, pageIndex: pageIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _saveCurrentPage(QuranPageIndex pageIndex) async {
+    final firstAyah = pageIndex.page(_currentPage).ayahs.first;
+    await QuranLastReadPosition.save(
+      page: _currentPage,
+      surahNumber: firstAyah.surahNumber,
+      ayahNumber: firstAyah.ayahNumber,
+    );
+  }
+
+  void _onPageChanged(int index, QuranPageIndex pageIndex) {
+    setState(() => _currentPage = index + 1);
+    _saveCurrentPage(pageIndex);
+  }
+
+  String _arabicNumber(int number) {
+    const digits = '٠١٢٣٤٥٦٧٨٩';
+    return number.toString().split('').map((digit) {
+      return digits[int.parse(digit)];
+    }).join();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<QuranData>(
-      future: QuranData.load(),
-        initialData: QuranData.cachedData,
+    return FutureBuilder<_QuranReadingResources>(
+      future: _resources,
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return Scaffold(body: _QuranLoadError(error: snapshot.error));
-        }
+        if (snapshot.hasError) return Scaffold(body: _QuranLoadError(error: snapshot.error));
         if (!snapshot.hasData) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
         }
 
-        final surah = snapshot.data!.surahs[widget.surahNumber - 1];
-        final initialIndex =
-            (widget.initialAyah - 1).clamp(0, surah.ayahCount - 1);
+        final data = snapshot.data!.data;
+        final pageIndex = snapshot.data!.pageIndex;
+        final initialPage = (widget.initialPage ??
+                pageIndex.pageForAyah(widget.surahNumber, widget.initialAyah))
+            .clamp(1, 604)
+            .toInt();
+
+        if (_pageController == null) {
+          _currentPage = initialPage;
+          _pageController = PageController(initialPage: initialPage - 1);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _saveCurrentPage(pageIndex);
+          });
+        }
+
+        final currentReference = pageIndex.page(_currentPage).ayahs.first;
+        final currentSurah = data.surahs[currentReference.surahNumber - 1];
 
         return Scaffold(
           appBar: AppBar(
-            title: Text('سورة ${surah.name}'),
+            title: const Text('القراءة النصية'),
             actions: [
+              IconButton(
+                tooltip: 'حفظ علامة القراءة الحالية',
+                onPressed: () async {
+                  await _saveCurrentPage(pageIndex);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('تم حفظ موضع القراءة.')),
+                  );
+                },
+                icon: const Icon(Icons.bookmark_add_outlined),
+              ),
               IconButton(
                 tooltip: 'تصغير الخط',
                 onPressed: () => setState(
@@ -210,77 +315,178 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 36),
+          body: Column(
             children: [
-              if (surah.number != 1 && surah.number != 9)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 22),
-                  child: Text(
-                    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                    textAlign: TextAlign.center,
-                    textDirection: TextDirection.rtl,
-                    style: TextStyle(fontSize: 25, height: 2),
+              Expanded(
+                child: PageView.builder(
+                  key: const ValueKey('quran-text-pages'),
+                  controller: _pageController,
+                  itemCount: pageIndex.pages.length,
+                  onPageChanged: (index) => _onPageChanged(index, pageIndex),
+                  itemBuilder: (context, index) => _QuranTextPage(
+                    page: pageIndex.page(index + 1),
+                    data: data,
+                    fontSize: _fontSize,
+                    arabicNumber: _arabicNumber,
                   ),
                 ),
-              for (var index = 0; index < surah.ayahs.length; index++)
-                Container(
-                  key: ValueKey('ayah-${surah.number}-${index + 1}'),
-                  decoration: index == initialIndex
-                      ? BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .primary
-                              .withValues(alpha: 0.10),
-                          borderRadius: BorderRadius.circular(12),
-                        )
-                      : null,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 7,
-                  ),
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: surah.ayahs[index],
-                          style: TextStyle(
-                            fontSize: _fontSize,
-                            height: 2.0,
-                            fontWeight: FontWeight.w500,
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        tooltip: 'الصفحة السابقة',
+                        onPressed: _currentPage > 1
+                            ? () => _pageController!.previousPage(
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeInOut,
+                                )
+                            : null,
+                        icon: const Icon(Icons.chevron_right_rounded),
+                      ),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('سورة ${currentSurah.name}',
+                              style: Theme.of(context).textTheme.labelMedium),
+                          Text(
+                            'الصفحة ${_arabicNumber(_currentPage)} من ٦٠٤',
+                            key: const ValueKey('quran-page-number'),
+                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
                           ),
-                        ),
-                        TextSpan(
-                          text: '  ۝${_arabicNumber(index + 1)}  ',
-                          style: TextStyle(
-                            fontSize: _fontSize * 0.72,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    textDirection: TextDirection.rtl,
-                    textAlign: TextAlign.justify,
+                        ],
+                      ),
+                      IconButton(
+                        tooltip: 'الصفحة التالية',
+                        onPressed: _currentPage < 604
+                            ? () => _pageController!.nextPage(
+                                  duration: const Duration(milliseconds: 220),
+                                  curve: Curves.easeInOut,
+                                )
+                            : null,
+                        icon: const Icon(Icons.chevron_left_rounded),
+                      ),
+                    ],
                   ),
                 ),
+              ),
             ],
           ),
         );
       },
     );
   }
+}
 
-  String _arabicNumber(int number) {
-    const digits = '٠١٢٣٤٥٦٧٨٩';
-    return number.toString().split('').map((digit) {
-      return digits[int.parse(digit)];
-    }).join();
+class _QuranReadingResources {
+  const _QuranReadingResources({required this.data, required this.pageIndex});
+  final QuranData data;
+  final QuranPageIndex pageIndex;
+}
+
+class _QuranTextPage extends StatelessWidget {
+  const _QuranTextPage({
+    required this.page,
+    required this.data,
+    required this.fontSize,
+    required this.arabicNumber,
+  });
+
+  final QuranMushafPage page;
+  final QuranData data;
+  final double fontSize;
+  final String Function(int) arabicNumber;
+
+  @override
+  Widget build(BuildContext context) {
+    final grouped = <int, List<QuranAyahReference>>{};
+    for (final reference in page.ayahs) {
+      grouped.putIfAbsent(reference.surahNumber, () => []).add(reference);
+    }
+    final theme = Theme.of(context);
+    final markerColor = theme.colorScheme.primary;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+      child: Column(
+        children: [
+          for (final entry in grouped.entries) ...[
+            if (entry.value.first.ayahNumber == 1) ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10, top: 4),
+                child: Text(
+                  'سورة ${data.surahs[entry.key - 1].name}',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              ),
+              if (entry.key != 1 && entry.key != 9)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                    textDirection: TextDirection.rtl,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: fontSize * 0.88, height: 1.8),
+                  ),
+                ),
+            ],
+            Text.rich(
+              TextSpan(
+                children: [
+                  for (final reference in entry.value) ...[
+                    TextSpan(
+                      text: data.surahs[reference.surahNumber - 1]
+                          .ayahs[reference.ayahNumber - 1],
+                    ),
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 3),
+                        child: Container(
+                          width: fontSize * 1.05,
+                          height: fontSize * 1.05,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: markerColor, width: 1.4),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            arabicNumber(reference.ayahNumber),
+                            style: TextStyle(
+                              color: markerColor,
+                              fontSize: fontSize * 0.43,
+                              height: 1,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const TextSpan(text: ' '),
+                  ],
+                ],
+              ),
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.justify,
+              style: TextStyle(fontSize: fontSize, height: 2.0, fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ),
+    );
   }
 }
 
 class _QuranLoadError extends StatelessWidget {
   const _QuranLoadError({this.error});
-
   final Object? error;
 
   @override
