@@ -20,14 +20,6 @@ void main() {
     expect(finder, findsOneWidget);
   }
 
-  Future<void> tapSectionItem(WidgetTester tester, String label) async {
-    final target = find.text(label);
-    await pumpUntilFound(tester, target);
-    await tester.ensureVisible(target);
-    await tester.tap(target);
-    await tester.pump(const Duration(milliseconds: 500));
-  }
-
   Future<void> tapSectionChild(WidgetTester tester, String id) async {
     final target = find.byKey(ValueKey('section-child-$id'));
     await tester.ensureVisible(target);
