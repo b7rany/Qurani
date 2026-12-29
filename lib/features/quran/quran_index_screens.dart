@@ -282,11 +282,11 @@ class _QuranLoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Text(
-          'تعذر تحميل بيانات القرآن. أعد بناء التطبيق بعد تجهيز ملفات المصحف.\\n$error',
+          'تعذر تحميل بيانات القرآن.\\n${error ?? 'خطأ غير معروف'}',
           textAlign: TextAlign.center,
         ),
       ),
