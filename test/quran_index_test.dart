@@ -72,7 +72,13 @@ void main() {
     expect(find.textContaining('آيات سورة الفاتحة'), findsOneWidget);
     expect(find.byType(ListTile), findsWidgets);
 
-    final firstAyah = await tester.runAsync(() async {\n      final data = await QuranData.load();\n      return data.surahs.first.ayahs.first;\n    });\n    final firstAyahFinder = find.text(firstAyah!);\n    await tester.ensureVisible(firstAyahFinder);\n    await tester.tap(firstAyahFinder);
+    final firstAyah = await tester.runAsync(() async {
+      final data = await QuranData.load();
+      return data.surahs.first.ayahs.first;
+    });
+    final firstAyahFinder = find.text(firstAyah!);
+    await tester.ensureVisible(firstAyahFinder);
+    await tester.tap(firstAyahFinder);
     await tester.pump(const Duration(milliseconds: 500));
     await pumpUntilFound(tester, find.text('سورة الفاتحة'));
     expect(find.text('سورة الفاتحة'), findsOneWidget);
