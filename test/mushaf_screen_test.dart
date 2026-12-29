@@ -24,6 +24,7 @@ void main() {
     expect(find.text('مصحف المدينة'), findsOneWidget);
     expect(find.text('الصفحة 1 من 604'), findsOneWidget);
     expect(find.byTooltip('الانتقال إلى صفحة'), findsOneWidget);
+    expect(find.byTooltip('حفظ علامة القراءة الحالية'), findsOneWidget);
 
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
