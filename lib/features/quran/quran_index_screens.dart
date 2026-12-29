@@ -13,7 +13,7 @@ class QuranSurahIndexScreen extends StatelessWidget {
         future: QuranData.load(),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const _QuranLoadError();
+            return _QuranLoadError(error: snapshot.error);
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -75,7 +75,7 @@ class _QuranAyahIndexScreenState extends State<QuranAyahIndexScreen> {
       body: FutureBuilder<QuranData>(
         future: QuranData.load(),
         builder: (context, snapshot) {
-          if (snapshot.hasError) return const _QuranLoadError();
+          if (snapshot.hasError) return _QuranLoadError(error: snapshot.error);
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -175,7 +175,7 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
       future: QuranData.load(),
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Scaffold(body: _QuranLoadError());
+          return Scaffold(body: _QuranLoadError(error: snapshot.error));
         }
         if (!snapshot.hasData) {
           return const Scaffold(
@@ -276,7 +276,9 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
 }
 
 class _QuranLoadError extends StatelessWidget {
-  const _QuranLoadError();
+  const _QuranLoadError({this.error});
+
+  final Object? error;
 
   @override
   Widget build(BuildContext context) {
@@ -284,7 +286,7 @@ class _QuranLoadError extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(24),
         child: Text(
-          'تعذر تحميل بيانات القرآن. أعد بناء التطبيق بعد تجهيز ملفات المصحف.',
+          'تعذر تحميل بيانات القرآن. أعد بناء التطبيق بعد تجهيز ملفات المصحف.\\n$error',
           textAlign: TextAlign.center,
         ),
       ),
