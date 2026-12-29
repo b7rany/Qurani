@@ -492,7 +492,7 @@ class _QuranLoadError extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'تعذر تحميل بيانات القرآن.\\n${error ?? 'خطأ غير معروف'}',
+          'تعذر تحميل بيانات القرآن.\n${error ?? 'خطأ غير معروف'}',
           textAlign: TextAlign.center,
         ),
       ),
