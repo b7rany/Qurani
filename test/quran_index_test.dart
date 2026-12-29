@@ -16,7 +16,7 @@ void main() {
       final visibleTexts = tester.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? w.textSpan?.toPlainText() ?? '').where((v) => v.isNotEmpty).toList();
       debugDumpApp();
       // ignore: avoid_print
-      print('QURAN_INDEX_DIAGNOSTIC texts=$visibleTexts loading=' + find.byType(CircularProgressIndicator).evaluate().length.toString() + ' errors=' + find.textContaining('تعذر تحميل بيانات القرآن').evaluate().length.toString());
+      print('QURAN_INDEX_DIAGNOSTIC texts=$visibleTexts loading=${find.byType(CircularProgressIndicator).evaluate().length} errors=${find.textContaining('تعذر تحميل بيانات القرآن').evaluate().length}');
     }
     expect(finder, findsOneWidget);
   }
