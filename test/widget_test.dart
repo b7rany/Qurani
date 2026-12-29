@@ -35,7 +35,7 @@ void main() {
       final visibleTexts = tester.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? w.textSpan?.toPlainText() ?? '').where((v) => v.isNotEmpty).toList();
       debugDumpApp();
       // ignore: avoid_print
-      print('HOME_NAV_DIAGNOSTIC label=$label texts=$visibleTexts inkWells=' + find.byType(InkWell).evaluate().length.toString() + ' listTiles=' + find.byType(ListTile).evaluate().length.toString());
+      print('HOME_NAV_DIAGNOSTIC label=$label texts=$visibleTexts inkWells=${find.byType(InkWell).evaluate().length} listTiles=${find.byType(ListTile).evaluate().length}');
     }
     expect(target, findsOneWidget);
     await tester.ensureVisible(target);
