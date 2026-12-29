@@ -80,6 +80,7 @@ void main() {
       await tapVisible(tester, find.text('الإعدادات'));
       await pumpUntilFound(tester, find.text('ترتيب القوائم'));
       await tapVisible(tester, find.text('ترتيب القوائم'));
+      await pumpUntilFound(tester, find.text('طريقة عرض الأقسام'));
       await tapVisible(tester, find.text('قائمة — قسم في كل سطر'));
       await tapVisible(tester, find.text('حفظ الترتيب'));
 
