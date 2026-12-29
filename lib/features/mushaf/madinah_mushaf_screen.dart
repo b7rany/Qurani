@@ -147,6 +147,17 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
         title: const Text('مصحف المدينة'),
         actions: [
           IconButton(
+            tooltip: 'حفظ علامة القراءة الحالية',
+            onPressed: () async {
+              await _saveQuranPosition(_currentPage);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('تم حفظ موضع القراءة.')),
+              );
+            },
+            icon: const Icon(Icons.bookmark_add_outlined),
+          ),
+          IconButton(
             tooltip: 'الانتقال إلى صفحة',
             onPressed: _showPagePicker,
             icon: const Icon(Icons.find_in_page_outlined),
