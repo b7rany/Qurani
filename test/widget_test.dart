@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qurani/app.dart';
+import 'package:qurani/features/quran/quran_data.dart';
 
 void main() {
   setUp(() {
@@ -16,6 +17,7 @@ void main() {
   }
 
   Future<void> prepareApp(WidgetTester tester) async {
+    await tester.runAsync(() => QuranData.load());
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1.0;
     await tester.pumpWidget(const QuraniApp());
@@ -23,23 +25,9 @@ void main() {
   }
 
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
-    const keys = <String, String>{
-      'المصحف': 'section-main-mushaf',
-      'الإعدادات': 'section-main-settings',
-      'فهرس السور': 'section-child-surah-index',
-      'ترتيب القوائم': 'section-child-display-order',
-    };
-    final label = finder.evaluate().isEmpty ? '' : (finder.evaluate().first.widget as Text).data ?? '';
-    final target = keys.containsKey(label) ? find.byKey(ValueKey(keys[label])) : finder;
-    if (target.evaluate().isEmpty) {
-      final visibleTexts = tester.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? w.textSpan?.toPlainText() ?? '').where((v) => v.isNotEmpty).toList();
-      debugDumpApp();
-      // ignore: avoid_print
-      print('HOME_NAV_DIAGNOSTIC label=$label texts=$visibleTexts inkWells=${find.byType(InkWell).evaluate().length} listTiles=${find.byType(ListTile).evaluate().length}');
-    }
-    expect(target, findsOneWidget);
-    await tester.ensureVisible(target);
-    await tester.tap(target);
+    expect(finder, findsOneWidget);
+    await tester.ensureVisible(finder);
+    await tester.tap(finder);
     await tester.pump(const Duration(milliseconds: 500));
   }
 
