@@ -63,6 +63,7 @@ void main() {
     (tester) async {
       await prepareApp(tester);
       await tapVisible(tester, find.text('المصحف'));
+      await pumpUntilFound(tester, find.text('فهرس السور'));
       await tapVisible(tester, find.text('فهرس السور'));
       await pumpUntilFound(tester, find.text('الفاتحة'));
       expect(find.text('الفاتحة'), findsOneWidget);
@@ -77,6 +78,7 @@ void main() {
     (tester) async {
       await prepareApp(tester);
       await tapVisible(tester, find.text('الإعدادات'));
+      await pumpUntilFound(tester, find.text('ترتيب القوائم'));
       await tapVisible(tester, find.text('ترتيب القوائم'));
       await tapVisible(tester, find.text('قائمة — قسم في كل سطر'));
       await tapVisible(tester, find.text('حفظ الترتيب'));
