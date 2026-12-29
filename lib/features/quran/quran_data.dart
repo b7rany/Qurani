@@ -34,6 +34,9 @@ class QuranData {
   final List<QuranSurah> surahs;
 
   static Future<QuranData>? _instance;
+  static QuranData? _cachedData;
+
+  static QuranData? get cachedData => _cachedData;
 
   static Future<QuranData> load() {
     return _instance ??= _load();
@@ -51,6 +54,8 @@ class QuranData {
       throw const FormatException('Quran data integrity check failed.');
     }
 
-    return QuranData._(surahs);
+    final data = QuranData._(surahs);
+    _cachedData = data;
+    return data;
   }
 }
