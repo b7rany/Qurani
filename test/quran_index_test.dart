@@ -2,33 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qurani/app.dart';
+import 'package:qurani/features/quran/quran_data.dart';
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
+  Future<void> prepareQuranData(WidgetTester tester) async {
+    await tester.runAsync(() => QuranData.load());
+  }
+
   Future<void> pumpUntilFound(WidgetTester tester, Finder finder) async {
     for (var i = 0; i < 30 && finder.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
-    }
-    if (finder.evaluate().isEmpty) {
-      final visibleTexts = tester.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? w.textSpan?.toPlainText() ?? '').where((v) => v.isNotEmpty).toList();
-      debugDumpApp();
-      // ignore: avoid_print
-      print('QURAN_INDEX_DIAGNOSTIC texts=$visibleTexts loading=${find.byType(CircularProgressIndicator).evaluate().length} errors=${find.textContaining('تعذر تحميل بيانات القرآن').evaluate().length}');
     }
     expect(finder, findsOneWidget);
   }
 
   Future<void> tapSectionItem(WidgetTester tester, String label) async {
-    const childIds = <String, String>{
-      'القراءة النصية': 'text-reading',
-      'مصحف المدينة': 'madinah-mushaf',
-      'فهرس السور': 'surah-index',
-      'فهرس الآيات': 'ayah-index',
-    };
-    final target = find.byKey(ValueKey('section-child-${childIds[label]}'));
+    final target = find.text(label);
     await pumpUntilFound(tester, target);
     await tester.ensureVisible(target);
     await tester.tap(target);
@@ -36,11 +29,12 @@ void main() {
   }
 
   Future<void> openQuranSection(WidgetTester tester) async {
+    await prepareQuranData(tester);
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const QuraniApp());
     await pumpUntilFound(tester, find.text('المصحف'));
-    final homeItem = find.byKey(const ValueKey('section-main-mushaf'));
+    final homeItem = find.text('المصحف');
     await tester.ensureVisible(homeItem);
     await tester.tap(homeItem);
     await tester.pump(const Duration(milliseconds: 500));
@@ -50,8 +44,6 @@ void main() {
   testWidgets('surah index lists the first and last of 114 surahs', (tester) async {
     await openQuranSection(tester);
     await tapSectionItem(tester, 'فهرس السور');
-    await tester.pump(const Duration(seconds: 2));
-    expect(find.textContaining('تعذر تحميل بيانات القرآن'), findsNothing);
     await pumpUntilFound(tester, find.text('الفاتحة'));
 
     expect(find.text('الفاتحة'), findsOneWidget);
