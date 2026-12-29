@@ -10,7 +10,10 @@ void main() {
   });
 
   Future<void> prepareQuranData(WidgetTester tester) async {
-    await tester.runAsync(() => QuranData.load());
+    await tester.runAsync(() async {
+      await QuranData.load();
+      await QuranPageIndex.load();
+    });
   }
 
   Future<void> pumpUntilFound(WidgetTester tester, Finder finder) async {
