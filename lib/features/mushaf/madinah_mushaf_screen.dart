@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../quran/quran_data.dart';
+import '../quran/quran_last_read_position.dart';
 
 class MadinahMushafScreen extends StatefulWidget {
   const MadinahMushafScreen({super.key});
@@ -35,6 +40,7 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
       _currentPage = page;
       _isLoading = false;
     });
+    unawaited(_saveQuranPosition(page));
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _pageController.hasClients) {
@@ -51,7 +57,18 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
   void _onPageChanged(int index) {
     final page = index + 1;
     setState(() => _currentPage = page);
-    _savePage(page);
+    unawaited(_savePage(page));
+    unawaited(_saveQuranPosition(page));
+  }
+
+  Future<void> _saveQuranPosition(int page) async {
+    final pageIndex = await QuranPageIndex.load();
+    final firstAyah = pageIndex.page(page).ayahs.first;
+    await QuranLastReadPosition.save(
+      page: page,
+      surahNumber: firstAyah.surahNumber,
+      ayahNumber: firstAyah.ayahNumber,
+    );
   }
 
   Future<void> _goToPage(int page) async {
