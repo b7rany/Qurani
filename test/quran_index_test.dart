@@ -46,7 +46,7 @@ void main() {
     await tapSectionItem(tester, 'فهرس السور');
     await pumpUntilFound(tester, find.text('الفاتحة'));
 
-    expect(find.text('الفاتحة'), findsOneWidget);
+    expect(find.text('الفاتحة'), findsOneWidget);\n    expect(find.byTooltip('العودة إلى آخر قراءة'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('الناس'),
       500,
@@ -66,7 +66,7 @@ void main() {
     await tapSectionItem(tester, 'فهرس الآيات');
     await pumpUntilFound(tester, find.text('اختر السورة'));
 
-    expect(find.text('اختر السورة'), findsOneWidget);
+    expect(find.text('اختر السورة'), findsOneWidget);\n    expect(find.byTooltip('العودة إلى آخر قراءة'), findsOneWidget);
     expect(find.textContaining('آيات سورة الفاتحة'), findsOneWidget);
     expect(find.byType(ListTile), findsWidgets);
 
@@ -79,14 +79,14 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   });
 
-  testWidgets('text reading is accessible from the Mushaf section', (tester) async {
+  testWidgets('last-read bookmark returns to the saved Mushaf page', (tester) async {\n    SharedPreferences.setMockInitialValues({\n      'quran_last_read_page': 3,\n      'quran_last_read_surah': 2,\n      'quran_last_read_ayah': 6,\n    });\n    await openQuranSection(tester);\n    await tapSectionItem(tester, 'فهرس السور');\n    await tester.tap(find.byTooltip('العودة إلى آخر قراءة'));\n    await tester.pump(const Duration(milliseconds: 500));\n    await pumpUntilFound(tester, find.text('الصفحة ٣ من ٦٠٤'));\n    expect(find.text('الصفحة ٣ من ٦٠٤'), findsOneWidget);\n\n    addTearDown(tester.view.resetPhysicalSize);\n    addTearDown(tester.view.resetDevicePixelRatio);\n  });\n\n  testWidgets('text reading is accessible from the Mushaf section', (tester) async {
     await openQuranSection(tester);
     await tapSectionItem(tester, 'القراءة النصية');
     await pumpUntilFound(tester, find.text('سورة الفاتحة'));
 
     expect(find.text('سورة الفاتحة'), findsOneWidget);
     expect(find.byTooltip('تكبير الخط'), findsOneWidget);
-    expect(find.byTooltip('تصغير الخط'), findsOneWidget);
+    expect(find.byTooltip('تصغير الخط'), findsOneWidget);\n    expect(find.byTooltip('حفظ علامة القراءة الحالية'), findsOneWidget);\n    expect(find.text('الصفحة ١ من ٦٠٤'), findsOneWidget);
 
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
