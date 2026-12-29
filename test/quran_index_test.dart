@@ -28,7 +28,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  Future<void> openQuranSection(WidgetTester tester) async {
+  Future<void> tapSectionChild(WidgetTester tester, String id) async {\n    final target = find.byKey(ValueKey('section-child-$id'));\n    await tester.ensureVisible(target);\n    await tester.tap(target);\n    await tester.pump(const Duration(milliseconds: 500));\n  }\n\n  Future<void> openQuranSection(WidgetTester tester) async {
     await prepareQuranData(tester);
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
@@ -43,7 +43,7 @@ void main() {
 
   testWidgets('surah index lists the first and last of 114 surahs', (tester) async {
     await openQuranSection(tester);
-    await tapSectionItem(tester, 'فهرس السور');
+    await tapSectionChild(tester, 'surah-index');
     await pumpUntilFound(tester, find.text('الفاتحة'));
 
     expect(find.text('الفاتحة'), findsOneWidget);
@@ -64,7 +64,7 @@ void main() {
 
   testWidgets('ayah index displays verses and opens selected ayah', (tester) async {
     await openQuranSection(tester);
-    await tapSectionItem(tester, 'فهرس الآيات');
+    await tapSectionChild(tester, 'ayah-index');
     await pumpUntilFound(tester, find.text('اختر السورة'));
 
     expect(find.text('اختر السورة'), findsOneWidget);
@@ -106,7 +106,7 @@ void main() {
 
   testWidgets('text reading is accessible from the Mushaf section', (tester) async {
     await openQuranSection(tester);
-    await tapSectionItem(tester, 'القراءة النصية');
+    await tapSectionChild(tester, 'text-reading');
     await pumpUntilFound(tester, find.text('سورة الفاتحة'));
 
     expect(find.text('سورة الفاتحة'), findsOneWidget);
