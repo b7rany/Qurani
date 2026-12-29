@@ -16,10 +16,16 @@ void main() {
   }
 
   Future<void> tapSectionItem(WidgetTester tester, String label) async {
-    final text = find.text(label);
-    await pumpUntilFound(tester, text);
-    await tester.ensureVisible(text);
-    await tester.tap(text, warnIfMissed: false);
+    const childIds = <String, String>{
+      'القراءة النصية': 'text-reading',
+      'مصحف المدينة': 'madinah-mushaf',
+      'فهرس السور': 'surah-index',
+      'فهرس الآيات': 'ayah-index',
+    };
+    final target = find.byKey(ValueKey('section-child-${childIds[label]}'));
+    await pumpUntilFound(tester, target);
+    await tester.ensureVisible(target);
+    await tester.tap(target);
     await tester.pump(const Duration(milliseconds: 500));
   }
 
@@ -28,10 +34,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const QuraniApp());
     await pumpUntilFound(tester, find.text('المصحف'));
-    final homeItem = find.ancestor(
-      of: find.text('المصحف'),
-      matching: find.byType(InkWell),
-    ).first;
+    final homeItem = find.byKey(const ValueKey('section-main-mushaf'));
+    await tester.ensureVisible(homeItem);
     await tester.tap(homeItem);
     await tester.pump(const Duration(milliseconds: 500));
     await pumpUntilFound(tester, find.text('فهرس السور'));
