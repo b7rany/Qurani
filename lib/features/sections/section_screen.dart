@@ -33,7 +33,7 @@ class SectionScreen extends StatelessWidget {
     if (child.id == 'text-reading') {
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
-          builder: (_) => const QuranReadingScreen(surahNumber: 1),
+          builder: (_) => const QuranReadingScreen(surahNumber: 1, initialPage: 1),
         ),
       );
       return;
