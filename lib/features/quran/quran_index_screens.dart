@@ -327,6 +327,8 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
                     data: data,
                     fontSize: _fontSize,
                     arabicNumber: _arabicNumber,
+                    highlightedSurah: index + 1 == initialPage ? widget.surahNumber : null,
+                    highlightedAyah: index + 1 == initialPage ? widget.initialAyah : null,
                   ),
                 ),
               ),
@@ -393,12 +395,16 @@ class _QuranTextPage extends StatelessWidget {
     required this.data,
     required this.fontSize,
     required this.arabicNumber,
+    this.highlightedSurah,
+    this.highlightedAyah,
   });
 
   final QuranMushafPage page;
   final QuranData data;
   final double fontSize;
   final String Function(int) arabicNumber;
+  final int? highlightedSurah;
+  final int? highlightedAyah;
 
   @override
   Widget build(BuildContext context) {
@@ -441,6 +447,12 @@ class _QuranTextPage extends StatelessWidget {
                     TextSpan(
                       text: data.surahs[reference.surahNumber - 1]
                           .ayahs[reference.ayahNumber - 1],
+                      style: reference.surahNumber == highlightedSurah &&
+                              reference.ayahNumber == highlightedAyah
+                          ? TextStyle(
+                              backgroundColor: markerColor.withValues(alpha: 0.16),
+                            )
+                          : null,
                     ),
                     WidgetSpan(
                       alignment: PlaceholderAlignment.middle,
@@ -451,7 +463,17 @@ class _QuranTextPage extends StatelessWidget {
                           height: fontSize * 1.05,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(color: markerColor, width: 1.4),
+                            color: reference.surahNumber == highlightedSurah &&
+                                    reference.ayahNumber == highlightedAyah
+                                ? markerColor.withValues(alpha: 0.14)
+                                : null,
+                            border: Border.all(
+                              color: markerColor,
+                              width: reference.surahNumber == highlightedSurah &&
+                                      reference.ayahNumber == highlightedAyah
+                                  ? 2.2
+                                  : 1.4,
+                            ),
                           ),
                           alignment: Alignment.center,
                           child: Text(
