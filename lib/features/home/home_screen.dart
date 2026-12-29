@@ -155,6 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        key: ValueKey('section-main-${section.id}'),
         onTap: () => _openSection(context, section),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -163,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Icon(section.icon, size: 27, color: theme.colorScheme.primary),
               const SizedBox(height: 7),
-              Text(section.title, key: ValueKey('section-main-${section.id}'), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
+              Text(section.title, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Expanded(child: Text(section.description, textAlign: TextAlign.center, maxLines: 2,
