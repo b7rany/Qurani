@@ -153,6 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildGridCard(BuildContext context, QuraniSection section) {
     final theme = Theme.of(context);
     return Card(
+      key: ValueKey('section-main-${section.id}'),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _openSection(context, section),
@@ -178,6 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildListCard(BuildContext context, QuraniSection section) {
     final theme = Theme.of(context);
     return Card(
+      key: ValueKey('section-main-${section.id}'),
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: Icon(section.icon, size: 28, color: theme.colorScheme.primary),
