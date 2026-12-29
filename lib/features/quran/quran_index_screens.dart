@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'quran_data.dart';
@@ -246,7 +248,7 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
 
   void _onPageChanged(int index, QuranPageIndex pageIndex) {
     setState(() => _currentPage = index + 1);
-    _saveCurrentPage(pageIndex);
+    unawaited(_saveCurrentPage(pageIndex));
   }
 
   String _arabicNumber(int number) {
@@ -277,12 +279,9 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
           _currentPage = initialPage;
           _pageController = PageController(initialPage: initialPage - 1);
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _saveCurrentPage(pageIndex);
+            if (mounted) unawaited(_saveCurrentPage(pageIndex));
           });
         }
-
-        final currentReference = pageIndex.page(_currentPage).ayahs.first;
-        final currentSurah = data.surahs[currentReference.surahNumber - 1];
 
         return Scaffold(
           appBar: AppBar(
@@ -351,8 +350,6 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
                       Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text('سورة ${currentSurah.name}',
-                              style: Theme.of(context).textTheme.labelMedium),
                           Text(
                             'الصفحة ${_arabicNumber(_currentPage)} من ٦٠٤',
                             key: const ValueKey('quran-page-number'),
