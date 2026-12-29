@@ -153,7 +153,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildGridCard(BuildContext context, QuraniSection section) {
     final theme = Theme.of(context);
     return Card(
-      key: ValueKey('section-main-${section.id}'),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _openSection(context, section),
@@ -164,7 +163,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Icon(section.icon, size: 27, color: theme.colorScheme.primary),
               const SizedBox(height: 7),
-              Text(section.title, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
+              Text(section.title, key: ValueKey('section-main-${section.id}'), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Expanded(child: Text(section.description, textAlign: TextAlign.center, maxLines: 2,
@@ -179,9 +178,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildListCard(BuildContext context, QuraniSection section) {
     final theme = Theme.of(context);
     return Card(
-      key: ValueKey('section-main-${section.id}'),
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
+        key: ValueKey('section-main-${section.id}'),
         leading: Icon(section.icon, size: 28, color: theme.colorScheme.primary),
         title: Text(section.title, style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(section.description, maxLines: 2, overflow: TextOverflow.ellipsis),
