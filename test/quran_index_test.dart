@@ -28,7 +28,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
   }
 
-  Future<void> tapSectionChild(WidgetTester tester, String id) async {\n    final target = find.byKey(ValueKey('section-child-$id'));\n    await tester.ensureVisible(target);\n    await tester.tap(target);\n    await tester.pump(const Duration(milliseconds: 500));\n  }\n\n  Future<void> openQuranSection(WidgetTester tester) async {
+  Future<void> tapSectionChild(WidgetTester tester, String id) async {
+    final target = find.byKey(ValueKey('section-child-$id'));
+    await tester.ensureVisible(target);
+    await tester.tap(target);
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
+  Future<void> openQuranSection(WidgetTester tester) async {
     await prepareQuranData(tester);
     tester.view.physicalSize = const Size(800, 1200);
     tester.view.devicePixelRatio = 1;
