@@ -18,9 +18,8 @@ void main() {
   Future<void> tapSectionItem(WidgetTester tester, String label) async {
     final text = find.text(label);
     await pumpUntilFound(tester, text);
-    final tile = find.ancestor(of: text, matching: find.byType(ListTile)).first;
-    await tester.ensureVisible(tile);
-    await tester.tap(tile);
+    await tester.ensureVisible(text);
+    await tester.tap(text, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 500));
   }
 
