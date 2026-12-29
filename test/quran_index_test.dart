@@ -12,6 +12,12 @@ void main() {
     for (var i = 0; i < 30 && finder.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
+    if (finder.evaluate().isEmpty) {
+      final visibleTexts = tester.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? w.textSpan?.toPlainText() ?? '').where((v) => v.isNotEmpty).toList();
+      debugDumpApp();
+      // ignore: avoid_print
+      print('QURAN_INDEX_DIAGNOSTIC texts=$visibleTexts loading=' + find.byType(CircularProgressIndicator).evaluate().length.toString() + ' errors=' + find.textContaining('تعذر تحميل بيانات القرآن').evaluate().length.toString());
+    }
     expect(finder, findsOneWidget);
   }
 
