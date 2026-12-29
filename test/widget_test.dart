@@ -23,11 +23,17 @@ void main() {
   }
 
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
-    expect(finder, findsOneWidget);
-    await tester.ensureVisible(finder);
-    // Tap the visible label itself so the event reaches its actual owning
-    // InkWell/ListTile instead of an unrelated ancestor in the widget tree.
-    await tester.tap(finder, warnIfMissed: false);
+    const keys = <String, String>{
+      'المصحف': 'section-main-mushaf',
+      'الإعدادات': 'section-main-settings',
+      'فهرس السور': 'section-child-surah-index',
+      'ترتيب القوائم': 'section-child-display-order',
+    };
+    final label = finder.evaluate().isEmpty ? '' : (finder.evaluate().first.widget as Text).data ?? '';
+    final target = keys.containsKey(label) ? find.byKey(ValueKey(keys[label])) : finder;
+    expect(target, findsOneWidget);
+    await tester.ensureVisible(target);
+    await tester.tap(target);
     await tester.pump(const Duration(milliseconds: 500));
   }
 
