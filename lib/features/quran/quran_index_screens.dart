@@ -260,8 +260,15 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cachedData = QuranData.cachedData;
+    final cachedPageIndex = QuranPageIndex.cachedData;
+    final cachedResources = cachedData != null && cachedPageIndex != null
+        ? _QuranReadingResources(data: cachedData, pageIndex: cachedPageIndex)
+        : null;
+
     return FutureBuilder<_QuranReadingResources>(
       future: _resources,
+      initialData: cachedResources,
       builder: (context, snapshot) {
         if (snapshot.hasError) return Scaffold(body: _QuranLoadError(error: snapshot.error));
         if (!snapshot.hasData) {
