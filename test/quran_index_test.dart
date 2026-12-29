@@ -101,7 +101,8 @@ void main() {
       'quran_last_read_ayah': 6,
     });
     await openQuranSection(tester);
-    await tapSectionItem(tester, 'فهرس السور');
+    await tapSectionChild(tester, 'surah-index');
+    await pumpUntilFound(tester, find.byTooltip('العودة إلى آخر قراءة'));
     await tester.tap(find.byTooltip('العودة إلى آخر قراءة'));
     await tester.pump(const Duration(milliseconds: 500));
     await pumpUntilFound(tester, find.text('الصفحة ٣ من ٦٠٤'));
@@ -114,6 +115,7 @@ void main() {
   testWidgets('text reading is accessible from the Mushaf section', (tester) async {
     await openQuranSection(tester);
     await tapSectionChild(tester, 'text-reading');
+    await pumpUntilFound(tester, find.byKey(const ValueKey('quran-text-pages')));
     await pumpUntilFound(tester, find.text('سورة الفاتحة'));
 
     expect(find.text('سورة الفاتحة'), findsOneWidget);
