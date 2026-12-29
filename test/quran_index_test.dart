@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qurani/app.dart';
@@ -114,8 +115,7 @@ void main() {
     await pumpUntilFound(tester, find.text('سورة الفاتحة'));
 
     expect(find.text('سورة الفاتحة'), findsOneWidget);
-    expect(find.byTooltip('تكبير الخط'), findsOneWidget);
-    expect(find.byTooltip('تصغير الخط'), findsOneWidget);
+    expect(find.byType(SvgPicture), findsOneWidget);
     expect(find.byTooltip('حفظ علامة القراءة الحالية'), findsOneWidget);
     expect(find.text('الصفحة ١ من ٦٠٤'), findsOneWidget);
 
