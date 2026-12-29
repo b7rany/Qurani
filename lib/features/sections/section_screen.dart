@@ -156,8 +156,8 @@ class SectionScreen extends StatelessWidget {
             const SizedBox(height: 10),
             for (final child in children)
               Card(
-                key: ValueKey('section-child-${child.id}'),
                 child: ListTile(
+                  key: ValueKey('section-child-${child.id}'),
                   leading: Icon(
                     child.icon,
                     color: theme.colorScheme.primary,
