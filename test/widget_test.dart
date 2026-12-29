@@ -31,6 +31,12 @@ void main() {
     };
     final label = finder.evaluate().isEmpty ? '' : (finder.evaluate().first.widget as Text).data ?? '';
     final target = keys.containsKey(label) ? find.byKey(ValueKey(keys[label])) : finder;
+    if (target.evaluate().isEmpty) {
+      final visibleTexts = tester.widgetList<Text>(find.byType(Text)).map((w) => w.data ?? w.textSpan?.toPlainText() ?? '').where((v) => v.isNotEmpty).toList();
+      debugDumpApp();
+      // ignore: avoid_print
+      print('HOME_NAV_DIAGNOSTIC label=$label texts=$visibleTexts inkWells=' + find.byType(InkWell).evaluate().length.toString() + ' listTiles=' + find.byType(ListTile).evaluate().length.toString());
+    }
     expect(target, findsOneWidget);
     await tester.ensureVisible(target);
     await tester.tap(target);
