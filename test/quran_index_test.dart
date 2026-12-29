@@ -44,6 +44,8 @@ void main() {
   testWidgets('surah index lists the first and last of 114 surahs', (tester) async {
     await openQuranSection(tester);
     await tapSectionItem(tester, 'فهرس السور');
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.textContaining('تعذر تحميل بيانات القرآن'), findsNothing);
     await pumpUntilFound(tester, find.text('الفاتحة'));
 
     expect(find.text('الفاتحة'), findsOneWidget);
