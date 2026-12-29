@@ -84,17 +84,25 @@ void main() {
       await tapVisible(tester, find.text('قائمة — قسم في كل سطر'));
       await tapVisible(tester, find.text('حفظ الترتيب'));
 
-      expect(find.text('ترتيب القوائم'), findsOneWidget);
-      final settingsContext = tester.element(find.text('ترتيب القوائم'));
-      Navigator.of(settingsContext).pop();
-      await tester.pump(const Duration(milliseconds: 500));
-
-      expect(find.text('محتوى قرآني وأدوات دراسة تعمل دون اتصال.'), findsOneWidget);
-      expect(find.text('الأقسام الرئيسية'), findsOneWidget);
+      // Saving pops the display-settings route automatically. The parent
+      // settings section remains visible and may contain the same title text.
+      await pumpUntilFound(tester, find.text('الإعدادات'));
+      expect(find.text('طريقة عرض الأقسام'), findsNothing);
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('home_section_layout'), 'list');
-      expect(find.byTooltip('إعدادات ترتيب الأقسام'), findsNothing);
+
+      // Return from the settings section to the home screen so HomeScreen
+      // reloads the saved preference and rebuilds its sections as a list.
+      final sectionContext = tester.element(find.text('الإعدادات'));
+      Navigator.of(sectionContext).pop();
+      await tester.pumpAndSettle();
+
+      expect(find.text('الأقسام الرئيسية'), findsOneWidget);
+      expect(find.byKey(const ValueKey('section-main-mushaf')), findsOneWidget);
+      expect(find.byKey(const ValueKey('section-main-settings')), findsOneWidget);
+      expect(find.text('المصحف'), findsOneWidget);
+      expect(find.text('الإعدادات'), findsOneWidget);
 
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
