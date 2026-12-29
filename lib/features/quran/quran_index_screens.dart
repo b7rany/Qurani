@@ -11,6 +11,7 @@ class QuranSurahIndexScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('فهرس السور')),
       body: FutureBuilder<QuranData>(
         future: QuranData.load(),
+        initialData: QuranData.cachedData,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return _QuranLoadError(error: snapshot.error);
@@ -74,6 +75,7 @@ class _QuranAyahIndexScreenState extends State<QuranAyahIndexScreen> {
       appBar: AppBar(title: const Text('فهرس الآيات')),
       body: FutureBuilder<QuranData>(
         future: QuranData.load(),
+        initialData: QuranData.cachedData,
         builder: (context, snapshot) {
           if (snapshot.hasError) return _QuranLoadError(error: snapshot.error);
           if (!snapshot.hasData) {
@@ -173,6 +175,7 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
   Widget build(BuildContext context) {
     return FutureBuilder<QuranData>(
       future: QuranData.load(),
+        initialData: QuranData.cachedData,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Scaffold(body: _QuranLoadError(error: snapshot.error));
