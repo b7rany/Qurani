@@ -84,17 +84,18 @@ void main() {
       await tapVisible(tester, find.text('قائمة — قسم في كل سطر'));
       await tapVisible(tester, find.text('حفظ الترتيب'));
 
-      // Saving pops the display-settings route automatically. The parent
-      // settings section remains visible and may contain the same title text.
-      await pumpUntilFound(tester, find.text('الإعدادات'));
+      // The display-settings route should pop back to the settings section.
+      // Both its app-bar title and its settings entry can share this text.
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('الإعدادات'), findsAtLeastNWidgets(1));
       expect(find.text('طريقة عرض الأقسام'), findsNothing);
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('home_section_layout'), 'list');
 
-      // Return from the settings section to the home screen so HomeScreen
-      // reloads the saved preference and rebuilds its sections as a list.
-      final sectionContext = tester.element(find.text('الإعدادات'));
+      // Pop the settings section to verify that the home screen applies
+      // the saved list layout when it becomes visible again.
+      final sectionContext = tester.element(find.text('الإعدادات').first);
       Navigator.of(sectionContext).pop();
       await tester.pumpAndSettle();
 
