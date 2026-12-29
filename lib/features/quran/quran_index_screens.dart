@@ -448,16 +448,6 @@ class _QuranTextPage extends StatelessWidget {
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
-            if (entry.value.first.ayahNumber == 1 && entry.key != 1 && entry.key != 9)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                  textDirection: TextDirection.rtl,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: fontSize * 0.88, height: 1.8),
-                ),
-              ),
             Text.rich(
               TextSpan(
                 children: [
