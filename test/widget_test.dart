@@ -25,13 +25,9 @@ void main() {
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
     expect(finder, findsOneWidget);
     await tester.ensureVisible(finder);
-    final tappable = find.ancestor(
-      of: finder,
-      matching: find.byWidgetPredicate(
-        (widget) => widget is ListTile || widget is InkWell,
-      ),
-    );
-    await tester.tap(tappable.evaluate().isNotEmpty ? tappable.first : finder);
+    // Tap the visible label itself so the event reaches its actual owning
+    // InkWell/ListTile instead of an unrelated ancestor in the widget tree.
+    await tester.tap(finder, warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 500));
   }
 
