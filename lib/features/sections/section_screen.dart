@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../mushaf/madinah_mushaf_screen.dart';
 import '../quran/quran_index_screens.dart';
 import '../settings/section_display_settings.dart';
+import '../settings/appearance_settings.dart';
 
 class QuraniSection {
   const QuraniSection({
@@ -61,6 +62,15 @@ class SectionScreen extends StatelessWidget {
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => const MadinahMushafScreen(),
+        ),
+      );
+      return;
+    }
+
+    if (child.id == 'appearance') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const AppearanceSettingsScreen(),
         ),
       );
       return;
