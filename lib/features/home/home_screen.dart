@@ -86,7 +86,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadLayout() async {
-    await QuranRecitationService.cleanupExpiredDownloads();
+    try {
+      await QuranRecitationService.cleanupExpiredDownloads();
+    } catch (_) {
+      // A storage plugin may be unavailable in widget tests or restricted environments.
+    }
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
