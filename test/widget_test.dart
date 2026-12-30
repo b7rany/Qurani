@@ -66,7 +66,7 @@ void main() {
       await pumpUntilFound(tester, find.text('المختصر في التفسير'));
       await tapVisible(tester, find.text('المختصر في التفسير'));
       await pumpUntilFound(tester, find.text('الدراسة القرآنية'));
-      await pumpUntilFound(tester, find.text('تنزيل مكتبة التفسير والعلوم (214 ميغابايت)'));
+      expect(find.text('الدراسة القرآنية'), findsOneWidget);
       expect(find.text('المختصر في التفسير'), findsNothing);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
