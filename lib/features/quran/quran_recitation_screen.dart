@@ -31,6 +31,25 @@ class _QuranRecitationScreenState extends State<QuranRecitationScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _refreshDownloadState();
+  }
+
+  Future<void> _refreshDownloadState() async {
+    try {
+      final reciters = await _recitersFuture;
+      final reciter = reciters.firstWhere((item) => item.id == _reciterId, orElse: () => reciters.first);
+      final quran = await QuranData.load();
+      final count = quran.surahs[_surah - 1].ayahCount;
+      final downloaded = await QuranRecitationService.isSurahDownloaded(reciter, _surah, count);
+      if (mounted) setState(() => _downloaded = downloaded);
+    } catch (_) {
+      // Keep the screen usable if local storage is temporarily unavailable.
+    }
+  }
+
+  @override
   void dispose() {
     _player.dispose();
     super.dispose();
@@ -108,6 +127,7 @@ class _QuranRecitationScreenState extends State<QuranRecitationScreen> {
                     onChanged: _busy ? null : (value) {
                       if (value == null) return;
                       setState(() { _reciterId = value; _downloaded = false; });
+                      _refreshDownloadState();
                     },
                   ),
                   const SizedBox(height: 12),
@@ -119,6 +139,7 @@ class _QuranRecitationScreenState extends State<QuranRecitationScreen> {
                     onChanged: _busy ? null : (value) {
                       if (value == null) return;
                       setState(() { _surah = value; _downloaded = false; });
+                      _refreshDownloadState();
                     },
                   ),
                   const SizedBox(height: 16),
