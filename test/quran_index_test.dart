@@ -96,9 +96,14 @@ void main() {
     tester.view.devicePixelRatio = 1;
 
     const basmala = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
-    for (final surahNumber in [2, 9]) {
+    for (final surahNumber in [1, 2, 9]) {
       await tester.pumpWidget(
-        MaterialApp(home: QuranReadingScreen(surahNumber: surahNumber)),
+        MaterialApp(
+          home: QuranReadingScreen(
+            key: ValueKey('quran-reading-$surahNumber'),
+            surahNumber: surahNumber,
+          ),
+        ),
       );
       await pumpUntilFound(tester, find.byKey(const ValueKey('quran-text-pages')));
       await tester.pump(const Duration(milliseconds: 300));
@@ -107,7 +112,7 @@ void main() {
           .widgetList<RichText>(find.byType(RichText))
           .map((widget) => widget.text.toPlainText())
           .join(' ');
-      if (surahNumber == 2) {
+      if (surahNumber == 1 || surahNumber == 2) {
         expect(renderedText.split(basmala).length - 1, 1);
       } else {
         expect(renderedText, isNot(contains(basmala)));
