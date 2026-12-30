@@ -175,7 +175,11 @@ class _QuranAyahIndexScreenState extends State<QuranAyahIndexScreen> {
                         selected.ayahs[index],
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.right,
-                        style: const TextStyle(fontSize: 21, height: 1.9),
+                        style: const TextStyle(
+                          fontFamily: 'QuraniUthmanic',
+                          fontSize: 21,
+                          height: 1.9,
+                        ),
                       ),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute<void>(
