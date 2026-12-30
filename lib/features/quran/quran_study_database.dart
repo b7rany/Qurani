@@ -19,7 +19,7 @@ class QuranStudyDatabase {
 
   static Future<File> _databaseFile() async {
     final directory = await getApplicationSupportDirectory();
-    return File('\${directory.path}/quran-study.db');
+    return File('${directory.path}/quran-study.db');
   }
 
   static Future<bool> isInstalled() async {
@@ -29,7 +29,7 @@ class QuranStudyDatabase {
 
   static Future<void> download({required QuranDownloadProgress onProgress}) async {
     final target = await _databaseFile();
-    final partial = File('\${target.path}.part');
+    final partial = File('${target.path}.part');
     await target.parent.create(recursive: true);
     if (await partial.exists()) await partial.delete();
 
@@ -40,7 +40,7 @@ class QuranStudyDatabase {
       request.headers['User-Agent'] = 'Qurani/1.0 (+https://github.com/b7rany/Qurani)';
       final response = await client.send(request);
       if (response.statusCode != HttpStatus.ok) {
-        throw HttpException('تعذر تنزيل قاعدة البيانات (HTTP \${response.statusCode}).');
+        throw HttpException('تعذر تنزيل قاعدة البيانات (HTTP ${response.statusCode}).');
       }
       final total = response.contentLength ?? databaseSizeBytes;
       var received = 0;
