@@ -41,7 +41,7 @@ class _TajweedRulesScreenState extends State<TajweedRulesScreen> {
               Card(child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('رواية حفص عن عاصم • الإصدار ${data['version']}', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                  Text("رواية حفص عن عاصم • الإصدار ${data['version']}", style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 6),
                   Text('${topics.length} أبواب • ${categories.length} تصنيفات • ${hukums.length} أحكام • ${rules.length} قاعدة'),
                   Text('$stableCount قاعدة مستقرة • $disabledCount قاعدة غير مفعلة آلياً', style: Theme.of(context).textTheme.bodySmall),
@@ -126,7 +126,7 @@ class _TajweedRulesScreenState extends State<TajweedRulesScreen> {
     final gap = rule['gap']?.toString();
     final needsReview = rule['needsReview'] == true;
     final details = <String>[
-      if (rule['case'] != null) 'النمط: ${rule['case']}',
+      if (rule['case'] != null) "النمط: ${rule['case']}",
       if (reason != null && reason.isNotEmpty) reason,
       if (gap != null && gap.isNotEmpty) 'سبب التعطيل: $gap',
       if (needsReview) 'هذه القاعدة موسومة بأنها تحتاج مراجعة مختصة.',
