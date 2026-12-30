@@ -27,7 +27,8 @@ class _HomeScreenState extends State<HomeScreen> {
       QuraniSection(id: 'tafsir-compare', icon: Icons.compare_rounded, title: 'مقارنة التفاسير', description: 'عرض التفاسير المعتمدة جنباً إلى جنب'),
       QuraniSection(id: 'asbab', icon: Icons.history_edu_rounded, title: 'أسباب النزول', description: 'الروايات والمصادر المتعلقة بأسباب النزول'),
       QuraniSection(id: 'word-meanings', icon: Icons.translate_rounded, title: 'معاني الكلمات', description: 'شرح المفردات وغريب القرآن'),
-      QuraniSection(id: 'irab-balagha', icon: Icons.account_tree_rounded, title: 'الإعراب والبلاغة', description: 'إضاءات لغوية وبلاغية مختصرة'),
+      QuraniSection(id: 'irab-balagha', icon: Icons.account_tree_rounded, title: 'الإعراب والبلاغة', description: 'الإعراب واللطائف البيانية من مصادرها'),
+      QuraniSection(id: 'balagha', icon: Icons.auto_awesome_outlined, title: 'البلاغة والبيان', description: 'نصوص من الكشاف ومجاز القرآن'),
     ]),
     QuraniSection(id: 'search', icon: Icons.search_rounded, title: 'البحث', description: 'البحث في القرآن ومصادره', children: [
       QuraniSection(id: 'search-quran', icon: Icons.manage_search_rounded, title: 'البحث في القرآن', description: 'البحث بألفاظ الآيات'),
@@ -53,6 +54,10 @@ class _HomeScreenState extends State<HomeScreen> {
       QuraniSection(id: 'topics-index', icon: Icons.category_outlined, title: 'الفهرس الموضوعي', description: 'تصنيف الآيات حسب الموضوعات'),
       QuraniSection(id: 'duas', icon: Icons.volunteer_activism_outlined, title: 'الأدعية القرآنية', description: 'فهرس الأدعية الواردة في القرآن'),
       QuraniSection(id: 'reflection', icon: Icons.spa_outlined, title: 'التدبر والفوائد', description: 'فوائد وإضاءات مرتبطة بالآيات'),
+      QuraniSection(id: 'waqf', icon: Icons.pause_circle_outline_rounded, title: 'الوقف والابتداء', description: 'مصادر الوقف والابتداء على الآيات'),
+      QuraniSection(id: 'mutashabihat', icon: Icons.compare_arrows_rounded, title: 'متشابهات القرآن', description: 'الآيات المتشابهة ونظائرها'),
+      QuraniSection(id: 'nasikh', icon: Icons.history_edu_outlined, title: 'الناسخ والمنسوخ', description: 'المواضع والمصادر المتعلقة بالنسخ'),
+      QuraniSection(id: 'munasabat', icon: Icons.link_rounded, title: 'مناسبات الآيات والسور', description: 'وجوه الارتباط بين الآيات والسور'),
       QuraniSection(id: 'allah-names', icon: Icons.auto_awesome_rounded, title: 'أسماء الله الحسنى', description: 'الأسماء التسعة والتسعون ومعانيها وشواهدها'),
     ]),
     QuraniSection(id: 'memorization', icon: Icons.psychology_alt_outlined, title: 'الحفظ والمراجعة', description: 'متابعة الحفظ وتنظيم المراجعة', children: [
