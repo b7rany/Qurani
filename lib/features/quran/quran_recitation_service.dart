@@ -32,22 +32,22 @@ class QuranRecitationService {
 
   static Future<Directory> _surahDirectory(QuranReciter reciter, int surah) async {
     final root = await getApplicationSupportDirectory();
-    final directory = Directory('\${root.path}/recitations/\${reciter.subfolder}/\${surah.toString().padLeft(3, '0')}');
+    final directory = Directory('${root.path}/recitations/${reciter.subfolder}/${surah.toString().padLeft(3, '0')}');
     await directory.create(recursive: true);
     return directory;
   }
 
   static String _fileName(int surah, int ayah) =>
-      '\${surah.toString().padLeft(3, '0')}\${ayah.toString().padLeft(3, '0')}.mp3';
+      '${surah.toString().padLeft(3, '0')}${ayah.toString().padLeft(3, '0')}.mp3';
 
   static Uri _audioUri(QuranReciter reciter, int surah, int ayah) => Uri.parse(
-    'https://everyayah.com/data/\${reciter.subfolder}/\${_fileName(surah, ayah)}',
+    'https://everyayah.com/data/${reciter.subfolder}/${_fileName(surah, ayah)}',
   );
 
   static Future<bool> isSurahDownloaded(QuranReciter reciter, int surah, int ayahCount) async {
     final directory = await _surahDirectory(reciter, surah);
     for (var ayah = 1; ayah <= ayahCount; ayah++) {
-      if (!await File('\${directory.path}/\${_fileName(surah, ayah)}').exists()) return false;
+      if (!await File('${directory.path}/${_fileName(surah, ayah)}').exists()) return false;
     }
     return true;
   }
@@ -63,13 +63,13 @@ class QuranRecitationService {
     var completed = 0;
     try {
       for (var ayah = 1; ayah <= ayahCount; ayah++) {
-        final file = File('\${directory.path}/\${_fileName(surah, ayah)}');
+        final file = File('${directory.path}/${_fileName(surah, ayah)}');
         if (!await file.exists()) {
           final response = await client.get(_audioUri(reciter, surah, ayah)).timeout(const Duration(minutes: 2));
           if (response.statusCode != HttpStatus.ok) {
-            throw HttpException('تعذر تنزيل الآية $ayah من السورة $surah (HTTP \${response.statusCode}).');
+            throw HttpException('تعذر تنزيل الآية $ayah من السورة $surah (HTTP ${response.statusCode}).');
           }
-          final temporary = File('\${file.path}.part');
+          final temporary = File('${file.path}.part');
           await temporary.writeAsBytes(response.bodyBytes, flush: true);
           await temporary.rename(file.path);
           await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -90,7 +90,7 @@ class QuranRecitationService {
     final directory = await _surahDirectory(reciter, surah);
     final sources = <AudioSource>[];
     for (var ayah = 1; ayah <= ayahCount; ayah++) {
-      final file = File('\${directory.path}/\${_fileName(surah, ayah)}');
+      final file = File('${directory.path}/${_fileName(surah, ayah)}');
       sources.add(await file.exists()
         ? AudioSource.file(file.path)
         : AudioSource.uri(_audioUri(reciter, surah, ayah)));
