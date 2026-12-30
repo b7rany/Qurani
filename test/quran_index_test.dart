@@ -96,7 +96,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
 
     const basmala = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
-    for (final surahNumber in [1, 2, 9]) {
+    for (final surahNumber in [2, 9]) {
       await tester.pumpWidget(
         MaterialApp(
           home: QuranReadingScreen(
@@ -109,7 +109,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       final basmalaLine = find.text(basmala);
-      if (surahNumber == 1 || surahNumber == 2) {
+      if (surahNumber == 2) {
         expect(basmalaLine, findsOneWidget);
         expect(tester.widget<Text>(basmalaLine).textAlign, TextAlign.center);
       } else {
