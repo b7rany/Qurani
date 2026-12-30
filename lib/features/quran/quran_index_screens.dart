@@ -444,7 +444,7 @@ class _QuranTextPage extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'الجزء ${_arabicNumber(_juzForPage(page.number))}',
+                  'الجزء ${arabicNumber(_juzForPage(page.number))}',
                   style: const TextStyle(
                     color: _ink,
                     fontSize: 16,
