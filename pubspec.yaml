@@ -34,6 +34,10 @@ flutter:
     - assets/quran/asma_allah_alhusna.json
     - assets/quran/reciters.json
     - assets/quran/tajweed_rules.json
+  fonts:
+    - family: QuraniUthmanic
+      fonts:
+        - asset: assets/fonts/uthmanic_hafs_v22.ttf
 
 flutter_launcher_icons:
   android: true
