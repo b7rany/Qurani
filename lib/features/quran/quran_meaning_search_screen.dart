@@ -105,7 +105,7 @@ class _QuranMeaningSearchScreenState extends State<QuranMeaningSearchScreen> {
             if (_busy) ...[
               const SizedBox(height: 8),
               LinearProgressIndicator(value: _installed ? null : (_progress == 0 ? null : _progress)),
-              if (!_installed) Text('\${(_progress * 100).round()}%'),
+              if (!_installed) Text('${(_progress * 100).round()}%'),
             ],
             if (_error != null)
               Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
@@ -122,7 +122,7 @@ class _QuranMeaningSearchScreenState extends State<QuranMeaningSearchScreen> {
                   final surah = item['surahNo'] as int;
                   final ayah = item['ayahNo'] as int;
                   return ListTile(
-                    title: Text('\${item['word'] ?? ''}  •  سورة $surah، الآية $ayah', textDirection: TextDirection.rtl),
+                    title: Text('${item['word'] ?? ''}  •  سورة $surah، الآية $ayah', textDirection: TextDirection.rtl),
                     subtitle: Text(item['meaning']?.toString() ?? '', maxLines: 3, overflow: TextOverflow.ellipsis),
                     trailing: const Icon(Icons.chevron_left),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
