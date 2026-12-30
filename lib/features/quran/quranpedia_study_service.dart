@@ -71,6 +71,8 @@ class QuranpediaStudyService {
       _bookPassages(surah, ayah, 'waqf'),
       _bookPassages(surah, ayah, 'munasabah'),
       _bookPassages(surah, ayah, 'parables'),
+      _bookPassages(surah, ayah, 'asbab_al_nuzul'),
+      _bookPassages(surah, ayah, 'abrogation'),
     ]);
     final balagha = await Future.wait([346, 348].map((bookId) async {
       final result = await _getCached('balagha_${key}_$bookId', '/v2/ayahs/$key/books/$bookId');
@@ -90,6 +92,8 @@ class QuranpediaStudyService {
       'waqf': extra[0],
       'munasabah': extra[1],
       'parables': extra[2],
+      'asbab': extra[3],
+      'abrogation': extra[4],
       'balagha': balagha.where((item) => (item['passages'] as List).isNotEmpty).toList(),
       'source': 'الموسوعة القرآنية Quranpedia — إصدار البيانات 2026-12-28',
     };
