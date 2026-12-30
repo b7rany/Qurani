@@ -39,6 +39,31 @@ class QuranpediaStudyService {
     return data.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
   }
 
+
+  static List<Map<String, dynamic>> _mutashabihatItems(Map<String, dynamic> response) {
+    final raw = response['data'];
+    if (raw is! Map) return const [];
+    final data = Map<String, dynamic>.from(raw);
+    final result = <Map<String, dynamic>>[];
+    for (final key in ['similar', 'identical']) {
+      final values = data[key];
+      if (values is List) {
+        for (final item in values.whereType<Map>()) {
+          result.add({...Map<String, dynamic>.from(item), 'kind': key});
+        }
+      }
+    }
+    for (final key in ['same_beginning', 'same_ending', 'shared_phrases']) {
+      final values = data[key];
+      if (values is List) {
+        for (final item in values.whereType<Map>()) {
+          result.add({...Map<String, dynamic>.from(item), 'kind': key});
+        }
+      }
+    }
+    return result;
+  }
+
   static Future<List<Map<String, dynamic>>> _bookPassages(int surah, int ayah, String kind, {int limit = 3}) async {
     final key = '$surah:$ayah';
     final catalog = await _getCached('books_${key}_$kind', '/v2/ayahs/$key/books',
@@ -66,6 +91,7 @@ class QuranpediaStudyService {
       _getCached('word_meanings_$key', '/v2/ayahs/$key/word-meanings'),
       _getCached('qiraahs_$key', '/v2/ayahs/$key/qiraahs'),
       _getCached('syntax_$key', '/v2/ayahs/$key/syntax'),
+      _getCached('tafsir_mathur_$key', '/v2/ayahs/$key/tafsir-mathur'),
     ]);
     final extra = await Future.wait<List<Map<String, dynamic>>>([
       _bookPassages(surah, ayah, 'waqf'),
@@ -85,7 +111,8 @@ class QuranpediaStudyService {
     return {
       'topics': _items(futures[0]),
       'reflections': _items(futures[1]),
-      'mutashabihat': _items(futures[2]),
+      'mutashabihat': _mutashabihatItems(futures[2]),
+      'tafsirMathur': _items(futures[6]),
       'wordMeanings': _items(futures[3]),
       'qiraahs': _items(futures[4]),
       'syntax': _items(futures[5]),
