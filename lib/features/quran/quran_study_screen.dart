@@ -178,7 +178,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
       ? const Text('لا يتوفر نص تفسير لهذه الآية في المصادر المحمّلة.')
       : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final item in tafsirs) _textEntry(
-            '${item['title'] ?? 'تفسير'} — ${tafsirSources[item['title']] ?? 'المصدر مثبت في بيانات القاعدة'}',
+            "${item['title'] ?? 'تفسير'} — ${tafsirSources[item['title']] ?? 'المصدر مثبت في بيانات القاعدة'}",
             item['text']?.toString() ?? '',
           ),
         ])));
@@ -195,7 +195,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     widgets.add(_section('القراءات', qiraat.isEmpty
       ? const Text('لا توجد فروق قرائية مسجلة لهذه الآية في هذه القاعدة.')
       : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final item in qiraat) _textEntry('الكلمة رقم ${item['wordNo'] ?? '-'}', [
+          for (final item in qiraat) _textEntry("الكلمة رقم ${item['wordNo'] ?? '-'}", [
             item['content']?.toString() ?? '', item['note']?.toString() ?? '',
           ].where((value) => value.trim().isNotEmpty).join('\n')),
           const Text('بيانات القراءات تُعرض كما وردت في المصدر، ولا تُغني عن التلقي والمشافهة على يد مقرئ متقن.', style: TextStyle(fontSize: 12)),
@@ -209,12 +209,12 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     if (parts.isNotEmpty) widgets.add(_section('معلومات السورة ومقاصدها', Text(parts.map((value) => value.toString()).join('\n\n'))));
     if (stats.isNotEmpty) {
       final statLines = <String>[
-        if (stats['makkiMadani'] != null) 'نوع النزول: ${stats['makkiMadani']}',
-        if (stats['revelationSeq'] != null) 'ترتيب النزول: ${stats['revelationSeq']}',
-        if (stats['ayahCount'] != null) 'عدد الآيات: ${stats['ayahCount']}',
-        if (stats['wordCount'] != null) 'عدد الكلمات: ${stats['wordCount']}',
-        if (stats['charCount'] != null) 'عدد الحروف: ${stats['charCount']}',
-        if (stats['sujud'] != null && stats['sujud'].toString() != '0') 'مواضع السجود: ${stats['sujud']}',
+        if (stats['makkiMadani'] != null) "نوع النزول: ${stats['makkiMadani']}",
+        if (stats['revelationSeq'] != null) "ترتيب النزول: ${stats['revelationSeq']}",
+        if (stats['ayahCount'] != null) "عدد الآيات: ${stats['ayahCount']}",
+        if (stats['wordCount'] != null) "عدد الكلمات: ${stats['wordCount']}",
+        if (stats['charCount'] != null) "عدد الحروف: ${stats['charCount']}",
+        if (stats['sujud'] != null && stats['sujud'].toString() != '0') "مواضع السجود: ${stats['sujud']}",
       ];
       widgets.add(_section('إحصاءات السورة', Text(statLines.join('\\n'))));
     }
@@ -286,13 +286,13 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
       final book = item['book'] is Map ? item['book']['name_ar']?.toString() : 'مصدر المعاني';
       final words = item['words'] as List? ?? const [];
       return _textEntry(book ?? 'مصدر المعاني', words.whereType<Map>().map((w) =>
-        '${w['text'] ?? ''}: ${w['meaning'] ?? ''}').join('\n'));
+        "${w['text'] ?? ''}: ${w['meaning'] ?? ''}").join('\n'));
     }));
     widgets.add(_dynamicSection('التحليل الصرفي والجذور', data['wordAnalysis'], (item) {
       final segments = item['segments'] as List? ?? const [];
       final details = <String>[
-        if (item['root'] != null) 'الجذر: ${item['root']}',
-        if (item['lemma'] != null) 'المدخل المعجمي: ${item['lemma']}',
+        if (item['root'] != null) "الجذر: ${item['root']}",
+        if (item['lemma'] != null) "المدخل المعجمي: ${item['lemma']}",
         ...segments.whereType<Map>().map((segment) => segment['description_ar']?.toString() ?? '').where((text) => text.isNotEmpty),
       ];
       return _textEntry(item['text']?.toString() ?? 'كلمة', details.join('\\n'));
@@ -303,8 +303,8 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
       for (final word in words.whereType<Map>()) {
         final tokens = word['tokens'] as List? ?? const [];
         for (final token in tokens.whereType<Map>()) {
-          lines.add('${word['text'] ?? ''} — ${token['part_of_speech_ar'] ?? ''}'
-            '${token['relation_ar'] == null ? '' : '، ${token['relation_ar']}'}');
+          lines.add("${word['text'] ?? ''} — ${token['part_of_speech_ar'] ?? ''}"
+            "${token['relation_ar'] == null ? '' : '، ${token['relation_ar']}'}");
         }
       }
       return _textEntry('تحليل الجملة', lines.join('\n'));
@@ -316,7 +316,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
         lines.add(reading['text']?.toString() ?? '');
         final riwayahs = reading['riwayahs'] as List? ?? const [];
         for (final riwayah in riwayahs.whereType<Map>()) {
-          lines.add('— ${riwayah['name_ar'] ?? riwayah['riwayah'] ?? ''}');
+          lines.add("— ${riwayah['name_ar'] ?? riwayah['riwayah'] ?? ''}");
         }
       }
       return _textEntry(item['word']?.toString() ?? 'موضع القراءة', lines.join('\n'));
