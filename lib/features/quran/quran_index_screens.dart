@@ -329,6 +329,13 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
                     page: pageIndex.page(index + 1),
                     data: data,
                     arabicNumber: _arabicNumber,
+                    firstVisibleAyah: index + 1 == initialPage &&
+                            widget.initialPage == null
+                        ? QuranAyahReference(
+                            surahNumber: widget.surahNumber,
+                            ayahNumber: widget.initialAyah,
+                          )
+                        : null,
                   ),
                 ),
               ),
@@ -394,15 +401,23 @@ class _QuranTextPage extends StatelessWidget {
     required this.page,
     required this.data,
     required this.arabicNumber,
+    this.firstVisibleAyah,
   });
 
   final QuranMushafPage page;
   final QuranData data;
   final String Function(int) arabicNumber;
+  final QuranAyahReference? firstVisibleAyah;
 
   static const _paper = Color(0xFFFFF9EB);
   static const _ink = Color(0xFF211B16);
   static const _green = Color(0xFF356B45);
+
+  bool _containsBasmala(String text) {
+    return text.contains('بِسْمِ') &&
+        text.contains('الرَّحْمَٰنِ') &&
+        text.contains('الرَّحِيمِ');
+  }
 
   int _juzForPage(int pageNumber) {
     const starts = <int>[
@@ -418,11 +433,20 @@ class _QuranTextPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final visibleAyahs = page.ayahs.where((reference) {
+      final start = firstVisibleAyah;
+      if (start == null) return true;
+      if (reference.surahNumber != start.surahNumber) {
+        return reference.surahNumber > start.surahNumber;
+      }
+      return reference.ayahNumber >= start.ayahNumber;
+    }).toList(growable: false);
+
     final grouped = <int, List<QuranAyahReference>>{};
-    for (final reference in page.ayahs) {
+    for (final reference in visibleAyahs) {
       grouped.putIfAbsent(reference.surahNumber, () => []).add(reference);
     }
-    final firstSurah = page.ayahs.first.surahNumber;
+    final firstSurah = visibleAyahs.first.surahNumber;
     final surah = data.surahs[firstSurah - 1];
     final theme = Theme.of(context);
 
@@ -494,7 +518,10 @@ class _QuranTextPage extends StatelessWidget {
                             ),
                           if (entry.value.first.ayahNumber == 1 &&
                               entry.key != 1 &&
-                              entry.key != 9)
+                              entry.key != 9 &&
+                              !_containsBasmala(
+                                data.surahs[entry.key - 1].ayahs.first,
+                              ))
                             const Padding(
                               padding: EdgeInsets.only(bottom: 12),
                               child: Text(
