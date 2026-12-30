@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../mushaf/madinah_mushaf_screen.dart';
 import '../quran/quran_study_screen.dart';
+import '../quran/tafsir_muyassar_screen.dart';
 import '../quran/quran_recitation_screen.dart';
 import '../quran/quran_meaning_search_screen.dart';
 import '../quran/quran_topics_screen.dart';
@@ -45,7 +46,14 @@ class SectionScreen extends StatelessWidget {
       return;
     }
 
-    const studySections = <String>{'tafsir-muyassar', 'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'balagha', 'qiraat', 'reflection', 'waqf', 'mutashabihat', 'nasikh', 'munasabat'};
+    if (child.id == 'tafsir-muyassar') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const TafsirMuyassarScreen()),
+      );
+      return;
+    }
+
+    const studySections = <String>{'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'balagha', 'qiraat', 'reflection', 'waqf', 'mutashabihat', 'nasikh', 'munasabat'};
     if (studySections.contains(child.id)) {
       await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranStudyScreen()));
       return;
