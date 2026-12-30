@@ -108,14 +108,12 @@ void main() {
       await pumpUntilFound(tester, find.byKey(const ValueKey('quran-text-pages')));
       await tester.pump(const Duration(milliseconds: 300));
 
-      final renderedText = tester
-          .widgetList<RichText>(find.byType(RichText))
-          .map((widget) => widget.text.toPlainText())
-          .join(' ');
+      final basmalaLine = find.text(basmala);
       if (surahNumber == 1 || surahNumber == 2) {
-        expect(renderedText.split(basmala).length - 1, 1);
+        expect(basmalaLine, findsOneWidget);
+        expect(tester.widget<Text>(basmalaLine).textAlign, TextAlign.center);
       } else {
-        expect(renderedText, isNot(contains(basmala)));
+        expect(basmalaLine, findsNothing);
       }
     }
 
