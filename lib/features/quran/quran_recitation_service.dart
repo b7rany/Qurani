@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class QuranReciter {
   const QuranReciter({
@@ -44,8 +45,17 @@ class QuranRecitationService {
     'https://everyayah.com/data/${reciter.subfolder}/${_fileName(surah, ayah)}',
   );
 
+  static String _downloadKey(QuranReciter reciter, int surah) => 'recitation_downloaded_at_${reciter.subfolder}_$surah';
+
   static Future<bool> isSurahDownloaded(QuranReciter reciter, int surah, int ayahCount) async {
+    final prefs = await SharedPreferences.getInstance();
+    final downloadedAt = prefs.getInt(_downloadKey(reciter, surah));
     final directory = await _surahDirectory(reciter, surah);
+    if (downloadedAt == null || DateTime.now().millisecondsSinceEpoch - downloadedAt > const Duration(days: 7).inMilliseconds) {
+      if (await directory.exists()) await directory.delete(recursive: true);
+      await prefs.remove(_downloadKey(reciter, surah));
+      return false;
+    }
     for (var ayah = 1; ayah <= ayahCount; ayah++) {
       if (!await File('${directory.path}/${_fileName(surah, ayah)}').exists()) return false;
     }
@@ -82,6 +92,8 @@ class QuranRecitationService {
         completed++;
         onProgress(completed, ayahCount);
       }
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_downloadKey(reciter, surah), DateTime.now().millisecondsSinceEpoch);
     } finally {
       client.close();
     }
@@ -92,7 +104,12 @@ class QuranRecitationService {
     required int surah,
     required int ayahCount,
   }) async {
+    final completeOffline = await isSurahDownloaded(reciter, surah, ayahCount);
     final directory = await _surahDirectory(reciter, surah);
+    if (!completeOffline && await directory.exists()) {
+      await directory.delete(recursive: true);
+      await directory.create(recursive: true);
+    }
     final sources = <AudioSource>[];
     for (var ayah = 1; ayah <= ayahCount; ayah++) {
       final file = File('${directory.path}/${_fileName(surah, ayah)}');
@@ -106,5 +123,7 @@ class QuranRecitationService {
   static Future<void> deleteSurah(QuranReciter reciter, int surah) async {
     final directory = await _surahDirectory(reciter, surah);
     if (await directory.exists()) await directory.delete(recursive: true);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_downloadKey(reciter, surah));
   }
 }
