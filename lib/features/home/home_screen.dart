@@ -48,10 +48,12 @@ class _HomeScreenState extends State<HomeScreen> {
     ]),
     QuraniSection(id: 'sciences', icon: Icons.school_outlined, title: 'علوم القرآن', description: 'موضوعات قرآنية ومعارف مساندة', children: [
       QuraniSection(id: 'tajweed', icon: Icons.graphic_eq_rounded, title: 'أحكام التجويد', description: 'قواعد التجويد وعلاماتها'),
+      QuraniSection(id: 'qiraat', icon: Icons.record_voice_over_rounded, title: 'القراءات القرآنية', description: 'مواضع اختلاف القراءات الواردة في المصدر'),
       QuraniSection(id: 'sciences-topics', icon: Icons.menu_book_rounded, title: 'موضوعات علوم القرآن', description: 'موضوعات ومباحث مختارة من علوم القرآن'),
       QuraniSection(id: 'topics-index', icon: Icons.category_outlined, title: 'الفهرس الموضوعي', description: 'تصنيف الآيات حسب الموضوعات'),
       QuraniSection(id: 'duas', icon: Icons.volunteer_activism_outlined, title: 'الأدعية القرآنية', description: 'فهرس الأدعية الواردة في القرآن'),
       QuraniSection(id: 'reflection', icon: Icons.spa_outlined, title: 'التدبر والفوائد', description: 'فوائد وإضاءات مرتبطة بالآيات'),
+      QuraniSection(id: 'allah-names', icon: Icons.auto_awesome_rounded, title: 'أسماء الله الحسنى', description: 'الأسماء التسعة والتسعون ومعانيها وشواهدها'),
     ]),
     QuraniSection(id: 'memorization', icon: Icons.psychology_alt_outlined, title: 'الحفظ والمراجعة', description: 'متابعة الحفظ وتنظيم المراجعة', children: [
       QuraniSection(id: 'memorization-plan', icon: Icons.event_note_rounded, title: 'خطة الحفظ', description: 'تنظيم تقدم الحفظ الشخصي'),
@@ -155,6 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
+        key: ValueKey('section-main-${section.id}'),
         onTap: () => _openSection(context, section),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -180,6 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
+        key: ValueKey('section-main-${section.id}'),
         leading: Icon(section.icon, size: 28, color: theme.colorScheme.primary),
         title: Text(section.title, style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(section.description, maxLines: 2, overflow: TextOverflow.ellipsis),

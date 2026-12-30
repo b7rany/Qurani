@@ -1,0 +1,66 @@
+[
+  {
+    "id": 2,
+    "name": "عبد الباسط عبد الصمد — مرتل",
+    "subfolder": "Abdul_Basit_Murattal_192kbps",
+    "bitrate": "192kbps",
+    "style": "murattal",
+    "qiraat": "hafs"
+  },
+  {
+    "id": 8,
+    "name": "عبد الرحمن السديس",
+    "subfolder": "Abdurrahmaan_As-Sudais_192kbps",
+    "bitrate": "192kbps",
+    "style": "murattal",
+    "qiraat": "hafs"
+  },
+  {
+    "id": 15,
+    "name": "مشاري العفاسي",
+    "subfolder": "Alafasy_128kbps",
+    "bitrate": "128kbps",
+    "style": "murattal",
+    "qiraat": "hafs"
+  },
+  {
+    "id": 16,
+    "name": "سعد الغامدي",
+    "subfolder": "Ghamadi_40kbps",
+    "bitrate": "40kbps",
+    "style": "murattal",
+    "qiraat": "hafs"
+  },
+  {
+    "id": 18,
+    "name": "هاني الرفاعي",
+    "subfolder": "Hani_Rifai_192kbps",
+    "bitrate": "192kbps",
+    "style": "murattal",
+    "qiraat": "hafs"
+  },
+  {
+    "id": 20,
+    "name": "محمود خليل الحصري",
+    "subfolder": "Husary_128kbps",
+    "bitrate": "128kbps",
+    "style": "murattal",
+    "qiraat": "hafs"
+  },
+  {
+    "id": 29,
+    "name": "ماهر المعيقلي",
+    "subfolder": "MaherAlMuaiqly128kbps",
+    "bitrate": "128kbps",
+    "style": "murattal",
+    "qiraat": "hafs"
+  },
+  {
+    "id": 31,
+    "name": "محمد صديق المنشاوي",
+    "subfolder": "Menshawi_32kbps",
+    "bitrate": "32kbps",
+    "style": "murattal",
+    "qiraat": "hafs"
+  }
+]

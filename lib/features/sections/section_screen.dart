@@ -1,8 +1,13 @@
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../mushaf/madinah_mushaf_screen.dart';
+import '../quran/quran_study_screen.dart';
+import '../quran/quran_recitation_screen.dart';
+import '../sciences/allah_names_screen.dart';
+import '../quran/quran_index_screens.dart';
 import '../settings/section_display_settings.dart';
+import '../settings/appearance_settings.dart';
 
 class QuraniSection {
   const QuraniSection({
@@ -29,6 +34,69 @@ class SectionScreen extends StatelessWidget {
     BuildContext context,
     QuraniSection child,
   ) async {
+    const studySections = <String>{'tafsir-muyassar', 'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'tajweed', 'sciences-topics', 'qiraat', 'reflection'};
+    if (studySections.contains(child.id)) {
+      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranStudyScreen()));
+      return;
+    }
+
+    if (const {'readers', 'downloads', 'player'}.contains(child.id)) {
+      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranRecitationScreen()));
+      return;
+    }
+
+    if (child.id == 'allah-names') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const AllahNamesScreen()),
+      );
+      return;
+    }
+
+    if (child.id == 'text-reading') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const QuranReadingScreen(surahNumber: 1, initialPage: 1),
+        ),
+      );
+      return;
+    }
+
+    if (child.id == 'surah-index') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const QuranSurahIndexScreen(),
+        ),
+      );
+      return;
+    }
+
+    if (child.id == 'ayah-index') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const QuranAyahIndexScreen(),
+        ),
+      );
+      return;
+    }
+
+    if (child.id == 'madinah-mushaf') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const MadinahMushafScreen(),
+        ),
+      );
+      return;
+    }
+
+    if (child.id == 'appearance') {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => const AppearanceSettingsScreen(),
+        ),
+      );
+      return;
+    }
+
     if (child.id == 'display-order') {
       final prefs = await SharedPreferences.getInstance();
 
@@ -120,6 +188,7 @@ class SectionScreen extends StatelessWidget {
             for (final child in children)
               Card(
                 child: ListTile(
+                  key: ValueKey('section-child-${child.id}'),
                   leading: Icon(
                     child.icon,
                     color: theme.colorScheme.primary,

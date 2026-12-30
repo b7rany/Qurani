@@ -1,0 +1,212 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'quran_data.dart';
+import 'quran_study_database.dart';
+
+class QuranStudyScreen extends StatefulWidget {
+  const QuranStudyScreen({super.key});
+  @override
+  State<QuranStudyScreen> createState() => _QuranStudyScreenState();
+}
+
+class _QuranStudyScreenState extends State<QuranStudyScreen> {
+  int _surah = 1;
+  int _ayah = 1;
+  bool _checking = true, _installed = false, _busy = false;
+  double _progress = 0;
+  String? _error;
+  Map<String, dynamic>? _study;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkDatabase();
+  }
+
+  Future<void> _checkDatabase() async {
+    final installed = await QuranStudyDatabase.isInstalled();
+    if (!mounted) return;
+    setState(() { _installed = installed; _checking = false; });
+  }
+
+  Future<void> _downloadDatabase() async {
+    setState(() { _busy = true; _error = null; _progress = 0; });
+    try {
+      await QuranStudyDatabase.download(onProgress: (received, total) {
+        if (!mounted) return;
+        setState(() { _progress = total > 0 ? (received / total).clamp(0.0, 1.0).toDouble() : 0; });
+      });
+      if (!mounted) return;
+      setState(() { _installed = true; _busy = false; });
+      await _loadStudy();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() { _busy = false; _error = error.toString(); });
+    }
+  }
+
+  Future<void> _loadStudy() async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      final result = await QuranStudyDatabase.readAyah(surah: _surah, ayah: _ayah);
+      if (!mounted) return;
+      setState(() { _study = result; _busy = false; });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() { _busy = false; _error = error.toString(); });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('الدراسة القرآنية')),
+      body: FutureBuilder<QuranData>(
+        future: QuranData.load(),
+        initialData: QuranData.cachedData,
+        builder: (context, snapshot) {
+          if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+          final surahs = snapshot.data!.surahs;
+          final selected = surahs[_surah - 1];
+          return Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Column(children: [
+                Row(children: [
+                  Expanded(flex: 3, child: DropdownButtonFormField<int>(
+                    value: _surah, isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'السورة', border: OutlineInputBorder()),
+                    items: [for (final item in surahs) DropdownMenuItem(value: item.number, child: Text(item.name, overflow: TextOverflow.ellipsis))],
+                    onChanged: _busy ? null : (value) {
+                      if (value == null) return;
+                      setState(() { _surah = value; _ayah = math.min(_ayah, surahs[value - 1].ayahCount).toInt(); _study = null; });
+                    },
+                  )),
+                  const SizedBox(width: 10),
+                  Expanded(child: DropdownButtonFormField<int>(
+                    value: _ayah, isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'الآية', border: OutlineInputBorder()),
+                    items: [for (var number = 1; number <= selected.ayahCount; number++) DropdownMenuItem(value: number, child: Text('$number'))],
+                    onChanged: _busy ? null : (value) {
+                      if (value == null) return;
+                      setState(() { _ayah = value; _study = null; });
+                    },
+                  )),
+                ]),
+                const SizedBox(height: 10),
+                if (_checking) const LinearProgressIndicator()
+                else if (!_installed)
+                  SizedBox(width: double.infinity, child: FilledButton.icon(
+                    onPressed: _busy ? null : _downloadDatabase,
+                    icon: const Icon(Icons.download_for_offline),
+                    label: const Text('تنزيل مكتبة التفسير والعلوم (214 ميغابايت)'),
+                  ))
+                else
+                  SizedBox(width: double.infinity, child: FilledButton.icon(
+                    onPressed: _busy ? null : _loadStudy,
+                    icon: const Icon(Icons.menu_book_rounded),
+                    label: const Text('عرض دراسة الآية'),
+                  )),
+                if (_busy && !_checking) ...[
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(value: _installed ? null : (_progress == 0 ? null : _progress)),
+                  const SizedBox(height: 4),
+                  Text(_installed ? 'جارٍ تحميل بيانات الآية...' : 'جارٍ تنزيل المكتبة: ${(_progress * 100).round()}%', style: Theme.of(context).textTheme.bodySmall),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  if (!_installed) TextButton(onPressed: _busy ? null : _downloadDatabase, child: const Text('إعادة المحاولة')),
+                ],
+              ]),
+            ),
+            const Divider(height: 1),
+            Expanded(child: _study == null
+              ? Center(child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(_installed ? 'اختر السورة والآية ثم اضغط «عرض دراسة الآية».' : 'تُنزّل المكتبة مرة واحدة، ثم تصبح التفاسير والعلوم متاحة دون اتصال.', textAlign: TextAlign.center),
+                ))
+              : ListView(padding: const EdgeInsets.all(12), children: _buildStudySections())),
+          ]);
+        },
+      ),
+    );
+  }
+
+  List<Widget> _buildStudySections() {
+    final data = _study!;
+    final widgets = <Widget>[];
+    final tafsirs = data['tafsirs'] as List<dynamic>? ?? const [];
+    widgets.add(_section('التفاسير', tafsirs.isEmpty
+      ? const Text('لا يتوفر نص تفسير لهذه الآية في المصادر المحمّلة.')
+      : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final item in tafsirs) _textEntry(item['title']?.toString() ?? 'تفسير', item['text']?.toString() ?? ''),
+        ])));
+    widgets.add(_section('أسباب النزول', Text(_valueOrEmpty(data['nuzool'], 'لم يُسجّل سبب نزول لهذه الآية في قاعدة البيانات.'))));
+    widgets.add(_section('أحكام التجويد', Text(_valueOrEmpty(data['tajweed'], 'لا تتوفر علامات تجويد تفصيلية لهذه الآية في هذه القاعدة.'))));
+    widgets.add(_section('إعراب الآية', Text(_valueOrEmpty(data['irab'], 'لا يتوفر إعراب إجمالي لهذه الآية.'))));
+
+    final words = data['words'] as List<dynamic>? ?? const [];
+    widgets.add(_section('معاني الكلمات والتحليل الصرفي', words.isEmpty
+      ? const Text('لا تتوفر بيانات كلمات لهذه الآية.')
+      : Column(children: [for (final item in words) _wordEntry(item as Map)])));
+
+    final qiraat = data['qiraat'] as List<dynamic>? ?? const [];
+    widgets.add(_section('القراءات', qiraat.isEmpty
+      ? const Text('لا توجد فروق قرائية مسجلة لهذه الآية في هذه القاعدة.')
+      : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final item in qiraat) _textEntry('الكلمة رقم ${item['wordNo'] ?? '-'}', [
+            item['content']?.toString() ?? '', item['note']?.toString() ?? '',
+          ].where((value) => value.trim().isNotEmpty).join('\n')),
+          const Text('بيانات القراءات تُعرض كما وردت في المصدر، ولا تُغني عن التلقي والمشافهة على يد مقرئ متقن.', style: TextStyle(fontSize: 12)),
+        ])));
+
+    final info = data['surahInfo'] as Map? ?? const {};
+    final parts = [info['surahNameInfo'], info['surahNujoolInfo'], info['surahGoals'], info['surahFadael']]
+      .where((value) => value != null && value.toString().trim().isNotEmpty);
+    if (parts.isNotEmpty) widgets.add(_section('معلومات السورة ومقاصدها', Text(parts.map((value) => value.toString()).join('\n\n'))));
+    return widgets;
+  }
+
+  String _valueOrEmpty(dynamic value, String fallback) {
+    final text = value?.toString().trim() ?? '';
+    return text.isEmpty ? fallback : text;
+  }
+
+  Widget _section(String title, Widget child) => Card(
+    margin: const EdgeInsets.only(bottom: 10),
+    child: Padding(padding: const EdgeInsets.all(14), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary)),
+        const SizedBox(height: 10), child,
+      ],
+    )),
+  );
+
+  Widget _textEntry(String title, String content) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      const SizedBox(height: 4), SelectableText(content),
+    ]),
+  );
+
+  Widget _wordEntry(Map item) {
+    final details = <String>[];
+    for (final key in ['meaning', 'root', 'sarf', 'irab']) {
+      final value = item[key]?.toString().trim() ?? '';
+      if (value.isNotEmpty) {
+        final label = switch (key) {
+          'meaning' => 'المعنى', 'root' => 'الجذر', 'sarf' => 'الصرف', _ => 'الإعراب',
+        };
+        details.add('$label: $value');
+      }
+    }
+    return ListTile(
+      contentPadding: EdgeInsets.zero, dense: true,
+      title: Text(item['word']?.toString() ?? '', textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+      subtitle: Text(details.isEmpty ? 'لا توجد تفاصيل إضافية' : details.join('\n')),
+    );
+  }
+}
