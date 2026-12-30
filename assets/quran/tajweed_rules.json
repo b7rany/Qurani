@@ -1,0 +1,3982 @@
+{
+  "$schema": "./schema/rules.schema.json",
+  "version": "0.5.0",
+  "riwayah": "hafs-an-asim",
+  "provenance": {
+    "source": "tajweed.quranpedia.net",
+    "url": "https://tajweed.quranpedia.net"
+  },
+  "topics": [
+    {
+      "id": "tafkheem-tarqeeq",
+      "label": {
+        "ar": "التفخيم والترقيق"
+      }
+    },
+    {
+      "id": "letter-relations",
+      "label": {
+        "ar": "علاقات الحروف"
+      }
+    },
+    {
+      "id": "noon-tanween",
+      "label": {
+        "ar": "النون والتنوين"
+      }
+    },
+    {
+      "id": "meem-sakinah",
+      "label": {
+        "ar": "الميم الساكنة"
+      }
+    },
+    {
+      "id": "mushaddadatan",
+      "label": {
+        "ar": "المشددتان"
+      }
+    },
+    {
+      "id": "madd",
+      "label": {
+        "ar": "المد"
+      }
+    },
+    {
+      "id": "qalqalah",
+      "label": {
+        "ar": "القلقلة"
+      }
+    },
+    {
+      "id": "silent-letters",
+      "label": {
+        "ar": "ما يُكتب ولا يُلفظ"
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "tafkheem-ranks",
+      "topic": "tafkheem-tarqeeq",
+      "label": {
+        "ar": "مراتب التفخيم"
+      }
+    },
+    {
+      "id": "always-tarqeeq-letters",
+      "topic": "tafkheem-tarqeeq",
+      "label": {
+        "ar": "الحروف المرققة"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-quality",
+      "topic": "tafkheem-tarqeeq",
+      "label": {
+        "ar": "ترقيق وتفخيم غنة الإخفاء الحقيقي"
+      }
+    },
+    {
+      "id": "lam-jalalah",
+      "topic": "tafkheem-tarqeeq",
+      "label": {
+        "ar": "ترقيق وتفخيم لام لفظ الجلالة"
+      }
+    },
+    {
+      "id": "raa-rules",
+      "topic": "tafkheem-tarqeeq",
+      "label": {
+        "ar": "أحكام الراء"
+      }
+    },
+    {
+      "id": "alef-quality",
+      "topic": "tafkheem-tarqeeq",
+      "label": {
+        "ar": "ترقيق وتفخيم الألف"
+      }
+    },
+    {
+      "id": "mutamathilain-sagheer",
+      "topic": "letter-relations",
+      "label": {
+        "ar": "المتماثلين الصغير"
+      }
+    },
+    {
+      "id": "letter-relations-misc",
+      "topic": "letter-relations",
+      "label": {
+        "ar": "علاقات الحروف"
+      },
+      "empty": true
+    },
+    {
+      "id": "mutajanisain-sagheer",
+      "topic": "letter-relations",
+      "label": {
+        "ar": "المتجانسين الصغير"
+      }
+    },
+    {
+      "id": "mutaqaribain-sagheer",
+      "topic": "letter-relations",
+      "label": {
+        "ar": "المتقاربين الصغير"
+      }
+    },
+    {
+      "id": "izhar-halqi",
+      "topic": "noon-tanween",
+      "label": {
+        "ar": "الإظهار الحلقي"
+      }
+    },
+    {
+      "id": "idgham-bi-ghunnah",
+      "topic": "noon-tanween",
+      "label": {
+        "ar": "الإدغام بغنة"
+      }
+    },
+    {
+      "id": "idgham-bila-ghunnah",
+      "topic": "noon-tanween",
+      "label": {
+        "ar": "الإدغام بغير غنة"
+      }
+    },
+    {
+      "id": "idgham-kamil",
+      "topic": "noon-tanween",
+      "label": {
+        "ar": "الإدغام الكامل"
+      }
+    },
+    {
+      "id": "idgham-naqis",
+      "topic": "noon-tanween",
+      "label": {
+        "ar": "الإدغام الناقص"
+      }
+    },
+    {
+      "id": "iqlab",
+      "topic": "noon-tanween",
+      "label": {
+        "ar": "الإقلاب أو القلب"
+      }
+    },
+    {
+      "id": "ikhfa-haqiqi",
+      "topic": "noon-tanween",
+      "label": {
+        "ar": "الإخفاء الحقيقي"
+      }
+    },
+    {
+      "id": "izhar-mutlaq",
+      "topic": "noon-tanween",
+      "label": {
+        "ar": "الإظهار المطلق"
+      }
+    },
+    {
+      "id": "izhar-mutlaq-annexed",
+      "topic": "noon-tanween",
+      "label": {
+        "ar": "محلق بالإظهار المطلق"
+      },
+      "empty": true
+    },
+    {
+      "id": "idgham-shafawi",
+      "topic": "meem-sakinah",
+      "label": {
+        "ar": "الإدغام الشفوي"
+      }
+    },
+    {
+      "id": "ikhfa-shafawi",
+      "topic": "meem-sakinah",
+      "label": {
+        "ar": "الإخفاء الشفوي"
+      }
+    },
+    {
+      "id": "izhar-shafawi",
+      "topic": "meem-sakinah",
+      "label": {
+        "ar": "الإظهار الشفوي"
+      }
+    },
+    {
+      "id": "mushaddadatan",
+      "topic": "mushaddadatan",
+      "label": {
+        "ar": "المشددتان"
+      }
+    },
+    {
+      "id": "madd-tabee",
+      "topic": "madd",
+      "label": {
+        "ar": "المدالطبيعي"
+      }
+    },
+    {
+      "id": "leen-letters",
+      "topic": "madd",
+      "label": {
+        "ar": "حروف اللين"
+      }
+    },
+    {
+      "id": "madd-far-hamz",
+      "topic": "madd",
+      "label": {
+        "ar": "المد الفرعي بسبب الهمز"
+      }
+    },
+    {
+      "id": "qalqalah-ranks",
+      "topic": "qalqalah",
+      "label": {
+        "ar": "مراتب القلقلة"
+      }
+    },
+    {
+      "id": "madd-lazim",
+      "topic": "madd",
+      "label": {
+        "ar": "المد اللازم"
+      }
+    },
+    {
+      "id": "madd-arid",
+      "topic": "madd",
+      "label": {
+        "ar": "المد العارض للسكون"
+      }
+    },
+    {
+      "id": "hamzat-al-wasl",
+      "topic": "silent-letters",
+      "label": {
+        "ar": "همزة الوصل"
+      }
+    },
+    {
+      "id": "laam-al-tarif",
+      "topic": "silent-letters",
+      "label": {
+        "ar": "لام التعريف"
+      }
+    },
+    {
+      "id": "letters-written-not-pronounced",
+      "topic": "silent-letters",
+      "label": {
+        "ar": "الحروف المكتوبة غير الملفوظة"
+      }
+    }
+  ],
+  "hukums": [
+    {
+      "id": "tafkheem-rank-1-jazari",
+      "category": "tafkheem-ranks",
+      "label": {
+        "ar": "مرتبة التفخيم الأولى (ابن الجزري)"
+      },
+      "school": {
+        "id": "ibn-al-jazari",
+        "scholar": "ابن الجزري"
+      }
+    },
+    {
+      "id": "tafkheem-rank-2-jazari",
+      "category": "tafkheem-ranks",
+      "label": {
+        "ar": "مرتبة التفخيم الثانية (ابن الجزري)"
+      },
+      "school": {
+        "id": "ibn-al-jazari",
+        "scholar": "ابن الجزري"
+      }
+    },
+    {
+      "id": "tafkheem-rank-3-jazari",
+      "category": "tafkheem-ranks",
+      "label": {
+        "ar": "مرتبة التفخيم الثالثة (ابن الجزري)"
+      },
+      "school": {
+        "id": "ibn-al-jazari",
+        "scholar": "ابن الجزري"
+      }
+    },
+    {
+      "id": "tafkheem-rank-4-jazari",
+      "category": "tafkheem-ranks",
+      "label": {
+        "ar": "مرتبة التفخيم الرابعة (ابن الجزري)"
+      },
+      "school": {
+        "id": "ibn-al-jazari",
+        "scholar": "ابن الجزري"
+      }
+    },
+    {
+      "id": "tafkheem-rank-5-relative-jazari",
+      "category": "tafkheem-ranks",
+      "label": {
+        "ar": "مرتبة التفخيم الخامسة - التفخيم النسبي (ابن الجزري)"
+      },
+      "school": {
+        "id": "ibn-al-jazari",
+        "scholar": "ابن الجزري"
+      }
+    },
+    {
+      "id": "tafkheem-rank-1-tahhan",
+      "category": "tafkheem-ranks",
+      "label": {
+        "ar": "مرتبة التفخيم الأولى (ابن الطحان الأندلسي)"
+      },
+      "school": {
+        "id": "ibn-al-tahhan",
+        "scholar": "ابن الطحان الأندلسي"
+      }
+    },
+    {
+      "id": "tafkheem-rank-2-tahhan",
+      "category": "tafkheem-ranks",
+      "label": {
+        "ar": "مرتبة التفخيم الثانية (ابن الطحان الأندلسي)"
+      },
+      "school": {
+        "id": "ibn-al-tahhan",
+        "scholar": "ابن الطحان الأندلسي"
+      }
+    },
+    {
+      "id": "tafkheem-rank-3-relative-tahhan",
+      "category": "tafkheem-ranks",
+      "label": {
+        "ar": "مرتبة التفخيم الثالثة -التفخيم النسبي (ابن الطحان الأندلسي)"
+      },
+      "school": {
+        "id": "ibn-al-tahhan",
+        "scholar": "ابن الطحان الأندلسي"
+      }
+    },
+    {
+      "id": "always-tarqeeq",
+      "category": "always-tarqeeq-letters",
+      "label": {
+        "ar": "الحروف المرققة دائما"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tarqeeq",
+      "category": "ikhfa-ghunnah-quality",
+      "label": {
+        "ar": "غنة الإخفاء الحقيقي المرققة"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tafkheem",
+      "category": "ikhfa-ghunnah-quality",
+      "label": {
+        "ar": "غنة الإخفاء الحقيقي المفخمة"
+      }
+    },
+    {
+      "id": "lam-jalalah-tafkheem",
+      "category": "lam-jalalah",
+      "label": {
+        "ar": "لام لفظ الجلالة المفخمة"
+      }
+    },
+    {
+      "id": "lam-jalalah-tarqeeq",
+      "category": "lam-jalalah",
+      "label": {
+        "ar": "لام لفظ الجلالة المرققة"
+      }
+    },
+    {
+      "id": "raa-tafkheem",
+      "category": "raa-rules",
+      "label": {
+        "ar": "تفخيم الراء"
+      }
+    },
+    {
+      "id": "raa-tarqeeq",
+      "category": "raa-rules",
+      "label": {
+        "ar": "ترقيق الراء"
+      }
+    },
+    {
+      "id": "raa-either-permissible",
+      "category": "raa-rules",
+      "label": {
+        "ar": "جواز ترقيق وتفخيم الراء"
+      }
+    },
+    {
+      "id": "alef-tafkheem",
+      "category": "alef-quality",
+      "label": {
+        "ar": "الألف المفخمة"
+      }
+    },
+    {
+      "id": "alef-tarqeeq",
+      "category": "alef-quality",
+      "label": {
+        "ar": "الألف المرققة"
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil",
+      "category": "mutamathilain-sagheer",
+      "label": {
+        "ar": "الإدغام الكامل"
+      }
+    },
+    {
+      "id": "mutamathilain-izhar",
+      "category": "mutamathilain-sagheer",
+      "label": {
+        "ar": "الإظهار"
+      }
+    },
+    {
+      "id": "mutajanisain-idgham-naqis",
+      "category": "mutajanisain-sagheer",
+      "label": {
+        "ar": "الإدغام الناقص"
+      }
+    },
+    {
+      "id": "mutajanisain-ikhfa-shafawi",
+      "category": "mutajanisain-sagheer",
+      "label": {
+        "ar": "الاخفاء الشفوي"
+      }
+    },
+    {
+      "id": "mutaqaribain-idgham-kamil",
+      "category": "mutaqaribain-sagheer",
+      "label": {
+        "ar": "الإدغام الكامل"
+      }
+    },
+    {
+      "id": "izhar-halqi-noon",
+      "category": "izhar-halqi",
+      "label": {
+        "ar": "إظهار النون"
+      }
+    },
+    {
+      "id": "izhar-halqi-tanween",
+      "category": "izhar-halqi",
+      "label": {
+        "ar": "إظهار التنوين"
+      }
+    },
+    {
+      "id": "idgham-bi-ghunnah-noon",
+      "category": "idgham-bi-ghunnah",
+      "label": {
+        "ar": "إدغام النون بغنة"
+      }
+    },
+    {
+      "id": "idgham-bi-ghunnah-tanween",
+      "category": "idgham-bi-ghunnah",
+      "label": {
+        "ar": "إدغام التنوين بغنة"
+      }
+    },
+    {
+      "id": "idgham-bila-ghunnah-noon",
+      "category": "idgham-bila-ghunnah",
+      "label": {
+        "ar": "إدغام النون بغير غنة"
+      }
+    },
+    {
+      "id": "idgham-bila-ghunnah-tanween",
+      "category": "idgham-bila-ghunnah",
+      "label": {
+        "ar": "إدغام التنوين بغير غنة"
+      }
+    },
+    {
+      "id": "idgham-kamil-noon",
+      "category": "idgham-kamil",
+      "label": {
+        "ar": "إدغام النون الكامل"
+      }
+    },
+    {
+      "id": "idgham-kamil-tanween",
+      "category": "idgham-kamil",
+      "label": {
+        "ar": "إدغام التنوين الكامل"
+      }
+    },
+    {
+      "id": "idgham-naqis-noon",
+      "category": "idgham-naqis",
+      "label": {
+        "ar": "إدغام النون الناقص"
+      }
+    },
+    {
+      "id": "idgham-naqis-tanween",
+      "category": "idgham-naqis",
+      "label": {
+        "ar": "إدغام التنوين الناقص"
+      }
+    },
+    {
+      "id": "iqlab-noon",
+      "category": "iqlab",
+      "label": {
+        "ar": "قلب النون الساكنة"
+      }
+    },
+    {
+      "id": "iqlab-tanween",
+      "category": "iqlab",
+      "label": {
+        "ar": "قلب التنوين"
+      }
+    },
+    {
+      "id": "ikhfa-haqiqi-noon",
+      "category": "ikhfa-haqiqi",
+      "label": {
+        "ar": "الإخفاء الحقيقي للنون"
+      }
+    },
+    {
+      "id": "ikhfa-haqiqi-tanween",
+      "category": "ikhfa-haqiqi",
+      "label": {
+        "ar": "الإخفاء الحقيقي للتنوين"
+      }
+    },
+    {
+      "id": "izhar-mutlaq",
+      "category": "izhar-mutlaq",
+      "label": {
+        "ar": "الإظهار المطلق"
+      }
+    },
+    {
+      "id": "idgham-shafawi-meem",
+      "category": "idgham-shafawi",
+      "label": {
+        "ar": "إدغام الميم الساكنة"
+      }
+    },
+    {
+      "id": "noon-mushaddadah",
+      "category": "mushaddadatan",
+      "label": {
+        "ar": "النون المشددة"
+      }
+    },
+    {
+      "id": "meem-mushaddadah",
+      "category": "mushaddadatan",
+      "label": {
+        "ar": "الميم المشددة"
+      }
+    },
+    {
+      "id": "madd-tabee-kalimi",
+      "category": "madd-tabee",
+      "label": {
+        "ar": "المد الطبيعي الكلمي"
+      }
+    },
+    {
+      "id": "leen-waw",
+      "category": "leen-letters",
+      "label": {
+        "ar": "الواو اللينة"
+      }
+    },
+    {
+      "id": "leen-yaa",
+      "category": "leen-letters",
+      "label": {
+        "ar": "الياء اللينة"
+      }
+    },
+    {
+      "id": "madd-iwad",
+      "category": "madd-tabee",
+      "label": {
+        "ar": "مد العوض"
+      }
+    },
+    {
+      "id": "madd-silah-sughra",
+      "category": "madd-tabee",
+      "label": {
+        "ar": "مد الصلة الصغرى"
+      }
+    },
+    {
+      "id": "seven-alefs",
+      "category": "madd-tabee",
+      "label": {
+        "ar": "الألفات السبع"
+      }
+    },
+    {
+      "id": "seven-alefs-khulf",
+      "category": "madd-tabee",
+      "label": {
+        "ar": "الألفات السبع بخلف"
+      }
+    },
+    {
+      "id": "madd-badal",
+      "category": "madd-far-hamz",
+      "label": {
+        "ar": "مد البدل وشبيهه"
+      }
+    },
+    {
+      "id": "madd-muttasil",
+      "category": "madd-far-hamz",
+      "label": {
+        "ar": "المد الواجب المتصل"
+      }
+    },
+    {
+      "id": "madd-munfasil",
+      "category": "madd-far-hamz",
+      "label": {
+        "ar": "المد الجائز المنفصل"
+      }
+    },
+    {
+      "id": "madd-silah-kubra",
+      "category": "madd-far-hamz",
+      "label": {
+        "ar": "مد الصلة الكبرى"
+      }
+    },
+    {
+      "id": "ikhfa-shafawi-meem",
+      "category": "ikhfa-shafawi",
+      "label": {
+        "ar": "إخفاء الميم الساكنة"
+      }
+    },
+    {
+      "id": "izhar-shafawi-meem",
+      "category": "izhar-shafawi",
+      "label": {
+        "ar": "إظهار الميم الساكنة"
+      }
+    },
+    {
+      "id": "qalqalah-sughra",
+      "category": "qalqalah-ranks",
+      "label": {
+        "ar": "القلقلة الصغرى"
+      }
+    },
+    {
+      "id": "qalqalah-mutatarrifa",
+      "category": "qalqalah-ranks",
+      "label": {
+        "ar": "القلقلة المتطرفة"
+      }
+    },
+    {
+      "id": "qalqalah-kubra",
+      "category": "qalqalah-ranks",
+      "label": {
+        "ar": "القلقلة الكبرى"
+      }
+    },
+    {
+      "id": "madd-lazim-kalimi-muthaqqal",
+      "category": "madd-lazim",
+      "label": {
+        "ar": "المد اللازم الكلمي المثقل"
+      }
+    },
+    {
+      "id": "madd-lazim-kalimi-mukhaffaf",
+      "category": "madd-lazim",
+      "label": {
+        "ar": "المد اللازم الكلمي المخفف"
+      }
+    },
+    {
+      "id": "madd-lazim-harfi",
+      "category": "madd-lazim",
+      "label": {
+        "ar": "المد اللازم الحرفي"
+      }
+    },
+    {
+      "id": "madd-arid-lissukoon",
+      "category": "madd-arid",
+      "label": {
+        "ar": "المد العارض للسكون"
+      }
+    },
+    {
+      "id": "suqut-hamzat-al-wasl",
+      "category": "hamzat-al-wasl",
+      "label": {
+        "ar": "سقوط همزة الوصل في الدرج"
+      }
+    },
+    {
+      "id": "laam-shamsiyyah",
+      "category": "laam-al-tarif",
+      "label": {
+        "ar": "اللام الشمسية"
+      }
+    },
+    {
+      "id": "silent-letter",
+      "category": "letters-written-not-pronounced",
+      "label": {
+        "ar": "حرف يُكتب ولا يُلفظ"
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "tafkheem-rank-1-jazari.1",
+      "hukum": "tafkheem-rank-1-jazari",
+      "case": "[ خَ صَ ضَ غَ طَ قَ ظَ] + ا",
+      "focus": [0, 0],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مفتوحا وبعده حرف ألف"
+      }
+    },
+    {
+      "id": "tafkheem-rank-1-jazari.2",
+      "hukum": "tafkheem-rank-1-jazari",
+      "case": "[ خَّ صَّ ضَّ غَّ طَّ قَّ ظَّ] + ا",
+      "focus": [0, 0],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مفتوحا ومشددا وبعده حرف ألف"
+      }
+    },
+    {
+      "id": "tafkheem-rank-1-jazari.3",
+      "hukum": "tafkheem-rank-1-jazari",
+      "case": "[ خ ص ض غ ط ق ظ] + ًا",
+      "focus": [0, 0],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "عند الوقف على الكلمة المنتهية بحرف استعلاء (خ ص ض غ ط ق ظ) وتنوين فتح"
+      }
+    },
+    {
+      "id": "tafkheem-rank-2-jazari.1",
+      "hukum": "tafkheem-rank-2-jazari",
+      "case": "[ خَ صَ ضَ غَ طَ قَ ظَ]",
+      "scope": "within-word",
+      "status": "disabled",
+      "gap": "unsupported-negation",
+      "statusReason": "The rule is defined by what does NOT follow (\"وليس بعده ألف\"). The notation has no negation, so as written it also matches the cases it is meant to exclude.",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مفتوحا وليس بعده ألف"
+      }
+    },
+    {
+      "id": "tafkheem-rank-2-jazari.2",
+      "hukum": "tafkheem-rank-2-jazari",
+      "case": "[ خَّ صَّ ضَّ غَّ طَّ قَّ ظَّ]",
+      "scope": "within-word",
+      "status": "disabled",
+      "gap": "unsupported-negation",
+      "statusReason": "The rule is defined by what does NOT follow (\"وليس بعده ألف\"). The notation has no negation, so as written it also matches the cases it is meant to exclude.",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مفتوحا ومشددا وليس بعده ألف"
+      }
+    },
+    {
+      "id": "tafkheem-rank-3-jazari.1",
+      "hukum": "tafkheem-rank-3-jazari",
+      "case": "[ خُ صُ ضُ غُ طُ قُ ظُ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مضموما"
+      }
+    },
+    {
+      "id": "tafkheem-rank-3-jazari.2",
+      "hukum": "tafkheem-rank-3-jazari",
+      "case": "[ خُّ صُّ ضُّ غُّ طُّ قُّ ظُّ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مضموما ومشددا"
+      }
+    },
+    {
+      "id": "tafkheem-rank-4-jazari.1",
+      "hukum": "tafkheem-rank-4-jazari",
+      "case": "[ خْ صْ ضْ غْ طْ قْ ظْ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) ساكنا"
+      }
+    },
+    {
+      "id": "tafkheem-rank-5-relative-jazari.1",
+      "hukum": "tafkheem-rank-5-relative-jazari",
+      "case": "[ خِ صِ ضِ غِ طِ قِ ظِ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مكسورا"
+      }
+    },
+    {
+      "id": "tafkheem-rank-5-relative-jazari.2",
+      "hukum": "tafkheem-rank-5-relative-jazari",
+      "case": "[ خِّ صِّ ضِّ غِّ طِّ قِّ ظِّ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مكسورا ومشددا"
+      }
+    },
+    {
+      "id": "tafkheem-rank-1-tahhan.1",
+      "hukum": "tafkheem-rank-1-tahhan",
+      "case": "[ خَ صَ ضَ غَ طَ قَ ظَ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مفتوحا"
+      }
+    },
+    {
+      "id": "tafkheem-rank-1-tahhan.2",
+      "hukum": "tafkheem-rank-1-tahhan",
+      "case": "[ خَّ صَّ ضَّ غَّ طَّ قَّ ظَّ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مفتوحا ومشددا"
+      }
+    },
+    {
+      "id": "tafkheem-rank-1-tahhan.3",
+      "hukum": "tafkheem-rank-1-tahhan",
+      "case": "[ءَ أَ ؤَ ئَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ] + [ همزة وصل أو بدون] + [خْ صْ ضْ غْ طْ قْ ظْ]",
+      "focus": [2, 2],
+      "scope": "either",
+      "status": "disabled",
+      "gap": "unsupported-optional-group",
+      "statusReason": "The rule permits an optional hamzat wasl between two groups ([همزة وصل أو بدون]). The notation has no optional-group syntax.",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) ساكنا بعد مفتوح"
+      }
+    },
+    {
+      "id": "tafkheem-rank-2-tahhan.1",
+      "hukum": "tafkheem-rank-2-tahhan",
+      "case": "[ خُ صُ ضُ غُ طُ قُ ظُ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مضموماً"
+      }
+    },
+    {
+      "id": "tafkheem-rank-2-tahhan.2",
+      "hukum": "tafkheem-rank-2-tahhan",
+      "case": "[ خُّ صُّ ضُّ غُّ طُّ قُّ ظُّ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مضموماً ومشددا"
+      }
+    },
+    {
+      "id": "tafkheem-rank-2-tahhan.3",
+      "hukum": "tafkheem-rank-2-tahhan",
+      "case": "[ءُ أُ ؤُ ئُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ] + [ همزة وصل أو بدون] + [خْ صْ ضْ غْ طْ قْ ظْ]",
+      "focus": [2, 2],
+      "scope": "either",
+      "status": "disabled",
+      "gap": "unsupported-optional-group",
+      "statusReason": "The rule permits an optional hamzat wasl between two groups ([همزة وصل أو بدون]). The notation has no optional-group syntax.",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) ساكناً بعد ضم"
+      }
+    },
+    {
+      "id": "tafkheem-rank-3-relative-tahhan.1",
+      "hukum": "tafkheem-rank-3-relative-tahhan",
+      "case": "[ خِ صِ ضِ غِ طِ قِ ظِ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مكسورا"
+      }
+    },
+    {
+      "id": "tafkheem-rank-3-relative-tahhan.2",
+      "hukum": "tafkheem-rank-3-relative-tahhan",
+      "case": "[ خِّ صِّ ضِّ غِّ طِّ قِّ ظِّ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) مكسورا ومشددا"
+      }
+    },
+    {
+      "id": "tafkheem-rank-3-relative-tahhan.3",
+      "hukum": "tafkheem-rank-3-relative-tahhan",
+      "case": "[ءِ أِ ؤِ ئِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ إِ] + [ همزة وصل أو بدون] [خْ صْ ضْ غْ طْ قْ ظْ]",
+      "focus": [1, 1],
+      "scope": "either",
+      "status": "disabled",
+      "gap": "unsupported-optional-group",
+      "statusReason": "The rule permits an optional hamzat wasl between two groups ([همزة وصل أو بدون]). The notation has no optional-group syntax.",
+      "label": {
+        "ar": "إذا جاء حرف الاستعلاء (خ ص ض غ ط ق ظ) ساكنا بعد كسر"
+      }
+    },
+    {
+      "id": "always-tarqeeq.1",
+      "hukum": "always-tarqeeq",
+      "case": "[ء أ ؤ ئ ب ت ث ج ح د ذ ر ز س ش ع ف ك ل م ن ه و ي ة]",
+      "scope": "within-word",
+      "status": "disabled",
+      "gap": "unsupported-exception",
+      "statusReason": "The rule carries a stated exception (\"عدا لام لفظ الجلالة\", \"باستثناء كلمة فرق\"). The notation cannot subtract a case from a group.",
+      "label": {
+        "ar": "حروف الاستفال عدا الألف والراء ولام لفظ الجلالة"
+      },
+      "notes": {
+        "ar": "باستثناء لام لفظ الجلالة فلها أحكام خاصة بها"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tarqeeq.1",
+      "hukum": "ikhfa-ghunnah-tarqeeq",
+      "case": "نْ + [ ذ ث ك ج ش س د ز ف ت ]",
+      "focus": [0, 0],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة أحد أحرف الإخفاء الحقيقي المستفلة (ذ ث ك ج ش س د ز ف ت )"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tarqeeq.2",
+      "hukum": "ikhfa-ghunnah-tarqeeq",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً] + [ ذ ث ك ج ش س د ز ف ت ]",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء بعد تنوين الفتح أحد أحرف الإخفاء الحقيقي المستفلة (ذ ث ك ج ش س د ز ف ت )"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tarqeeq.3",
+      "hukum": "ikhfa-ghunnah-tarqeeq",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + [ ذ ث ك ج ش س د ز ف ت ]",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء بعد تنوين الضم أحد أحرف الإخفاء الحقيقي المستفلة (ذ ث ك ج ش س د ز ف ت )"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tarqeeq.4",
+      "hukum": "ikhfa-ghunnah-tarqeeq",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ ًى] + [ ذ ث ك ج ش س د ز ف ت ]",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثالثة: إذا جاء بعد تنوين الكسر أحد أحرف الإخفاء الحقيقي المستفلة (ذ ث ك ج ش س د ز ف ت )"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tafkheem.1",
+      "hukum": "ikhfa-ghunnah-tafkheem",
+      "case": "نْ + [ ص ق ط ض ظ]",
+      "focus": [0, 0],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة أحد أحرف الإخفاء الحقيقي المستعلية (ص ق ط ض ظ )"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tafkheem.2",
+      "hukum": "ikhfa-ghunnah-tafkheem",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً ًى] + [ ص ق ط ض ظ ]",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء بعد تنوين الفتح أحد أحرف الإخفاء الحقيقي المستعلية (ص ق ط ض ظ )"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tafkheem.3",
+      "hukum": "ikhfa-ghunnah-tafkheem",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + [ ص ق ط ض ظ ]",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء بعد تنوين الضم أحد أحرف الإخفاء الحقيقي المستعلية (ص ق ط ض ظ )"
+      }
+    },
+    {
+      "id": "ikhfa-ghunnah-tafkheem.4",
+      "hukum": "ikhfa-ghunnah-tafkheem",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ] + [ ص ق ط ض ظ]",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثالثة: إذا جاء بعد تنوين الكسر أحد أحرف الإخفاء الحقيقي المستعلية (ص ق ط ض ظ )"
+      }
+    },
+    {
+      "id": "lam-jalalah-tafkheem.1",
+      "hukum": "lam-jalalah-tafkheem",
+      "case": "[ـُا ـَ ـَّ ـَا ـَّا ـَى ـَّى ـَىا ـَّىا ـُ ـُّ ـُو ـُّو ـُوا ـُّوا] + ٱ + ل + ل + [هِ هُ هَ هُم] + نهاية الكلمة",
+      "focus": [2, 3],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء قبل لفظ الجلالة (الله أو اللهم) فتحة أو ضمة"
+      }
+    },
+    {
+      "id": "lam-jalalah-tafkheem.2",
+      "hukum": "lam-jalalah-tafkheem",
+      "case": "بداية الآية + ٱ + ل + ل + [هِ هُ هَ هُم] + نهاية الكلمة",
+      "focus": [2, 3],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا بُدئ بلفظ الجلالة (الله أو اللهم) أول الآية"
+      }
+    },
+    {
+      "id": "lam-jalalah-tarqeeq.1",
+      "hukum": "lam-jalalah-tarqeeq",
+      "case": "[ـِ ـِّ ـِي ـِّي ـِى ـٍ ـٌ ـً ـًا ـًى ـٍّ ـٌّ] + ٱ + ل + ل + [هِ هُ هَ هُم] + نهاية الكلمة",
+      "focus": [2, 3],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء قبل لفظ الجلالة (الله أو اللهم) كسرة أو تنوين"
+      }
+    },
+    {
+      "id": "lam-jalalah-tarqeeq.2",
+      "hukum": "lam-jalalah-tarqeeq",
+      "case": "لِ + ل + هِ + نهاية الكلمة",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "لفظ الجلالة بعد لام الجر المكسورة (لِلَّهِ)"
+      }
+    },
+    {
+      "id": "raa-tafkheem.1",
+      "hukum": "raa-tafkheem",
+      "case": "[رَ رُ رَّ رُّ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء مفتوحة أو مضمومة"
+      }
+    },
+    {
+      "id": "raa-tafkheem.2",
+      "hukum": "raa-tafkheem",
+      "case": "[ــــــــَ ـــــــــُـــــــ ـــــَّـــــ ـــــــــُّــــــــــــ] + رْ",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة وقبلها مفتوح أو مضموم"
+      }
+    },
+    {
+      "id": "raa-tafkheem.3",
+      "hukum": "raa-tafkheem",
+      "case": "[ــــــــَ ـــــــــُـــــــ ـــــَّـــــ ـــــــــُّــــــــــــ] + [ءْ أْ ؤْ ئْ بْ تْ ثْ جْ حْ خْ دْ ذْ رْ زْ سْ شْ صْ ضْ طْ ظْ عْ غْ فْ قْ كْ لْ مْ نْ هْ وْ ] + رْ",
+      "focus": [2, 2],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة وقبلها ساكن غير الياء وقبله مفتوح أو مضموم"
+      }
+    },
+    {
+      "id": "raa-tafkheem.4",
+      "hukum": "raa-tafkheem",
+      "case": "همزة وصل + رْ",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "disabled",
+      "gap": "unsupported-token",
+      "statusReason": "The rule refers to hamzat wasl by name as a group of its own. The notation has named tokens only for الألف الخنجرية, واو صغيرة and ياء صغيرة.",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة وقبلها همزة وصل"
+      },
+      "notes": {
+        "ar": "بمعنى أن الراء الساكنة في أول الكلمة"
+      }
+    },
+    {
+      "id": "raa-tafkheem.5",
+      "hukum": "raa-tafkheem",
+      "case": "[ــــــــِــــ] + رْ + [خ ص ض غ ط ق ظ]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "disabled",
+      "gap": "unsupported-exception",
+      "statusReason": "The rule carries a stated exception (\"عدا لام لفظ الجلالة\", \"باستثناء كلمة فرق\"). The notation cannot subtract a case from a group.",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة وقبلها كسرة وبعدها حرف استعلاء"
+      },
+      "notes": {
+        "ar": "باستثناء كلمة فرق - الشعراء 63"
+      }
+    },
+    {
+      "id": "raa-tarqeeq.1",
+      "hukum": "raa-tarqeeq",
+      "case": "[ رِ رِّ ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء مكسورة"
+      }
+    },
+    {
+      "id": "raa-tarqeeq.2",
+      "hukum": "raa-tarqeeq",
+      "case": "[ـــــــِــــ ــــــــِّـــــــ ] + رْ + [ء ؤ ئ أ ي ت ث ج ح د ذ ر ز س ش ع ف ك ل م ن ه و ي ة]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة وقبلها كسرة وليس بعدها حرف استعلاء"
+      }
+    },
+    {
+      "id": "raa-tarqeeq.3",
+      "hukum": "raa-tarqeeq",
+      "case": "يْ + رْ",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة وقبلها ياء ساكنة"
+      }
+    },
+    {
+      "id": "raa-tarqeeq.4",
+      "hukum": "raa-tarqeeq",
+      "case": "[ـــــــِــــ ــــــــِّـــــــ ] + [ءْ أْ ؤْ ئْ بْ تْ ثْ جْ حْ دْ ذْ رْ زْ سْ شْ عْ فْ كْ لْ مْ نْ هْ وْ يْ] + رْ",
+      "focus": [2, 2],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة وقبلها ساكن غير الياء وحروف الاستعلاء وقبله مكسور"
+      }
+    },
+    {
+      "id": "raa-either-permissible.1",
+      "hukum": "raa-either-permissible",
+      "case": "كلمة فرق - الشعراء 63",
+      "scope": "within-word",
+      "status": "disabled",
+      "gap": "not-a-pattern",
+      "statusReason": "The case field holds prose rather than a pattern. Expressing it needs support for literal words anchored to a specific location in the mushaf.",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة وقبلها كسرة وبعدها حرف استعلاء ضعيف"
+      },
+      "notes": {
+        "ar": "حالة وحيدة"
+      }
+    },
+    {
+      "id": "raa-either-permissible.2",
+      "hukum": "raa-either-permissible",
+      "case": "فِرْقٍ",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة وقبلها كسرة وبعدها حرف استعلاء مكسور (كلمة فرق)"
+      }
+    },
+    {
+      "id": "alef-tafkheem.1",
+      "hukum": "alef-tafkheem",
+      "case": "[أي حرف حكمه التفخيم] + ا",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "disabled",
+      "gap": "needs-rule-composition",
+      "statusReason": "The rule is defined in terms of the OUTCOME of other rules (\"any letter ruled tafkheem\"), which a standalone regular expression cannot see. Needs the engine to match in passes.",
+      "label": {
+        "ar": "إذا جاءت الألف بعد أي حرف حكمه التفخيم حسب جميع القواعد السابقة"
+      }
+    },
+    {
+      "id": "alef-tarqeeq.1",
+      "hukum": "alef-tarqeeq",
+      "case": "[أي حرف حكمه الترقيق] + ا",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "disabled",
+      "gap": "needs-rule-composition",
+      "statusReason": "The rule is defined in terms of the OUTCOME of other rules (\"any letter ruled tafkheem\"), which a standalone regular expression cannot see. Needs the engine to match in passes.",
+      "label": {
+        "ar": "إذا جاءت الألف بعد أي حرف حكمه الترقيق حسب جميع القواعد السابقة"
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.1",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "[ ءْ أْ ؤْ ئْ] + [ ء أ ؤ ئ إ]",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت همزة ساكنة وبعدها همزة"
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.2",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "بْ + ب",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت باء ساكنة وبعدها باء"
+      },
+      "startFrom": "بْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.3",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "تْ + [ت ة]",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت تاء ساكنة وبعدها تاء"
+      },
+      "startFrom": "تْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.4",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "ثْ + ث",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت ثاء ساكنة وبعدها ثاء"
+      },
+      "startFrom": "ثْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.5",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "جْ + ج",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت جيم ساكنة وبعدها جيم"
+      },
+      "startFrom": "جْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.6",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "حْ + ح",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت حاء ساكنة وبعدها حاء"
+      },
+      "startFrom": "حْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.7",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "خْ + خ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت خاء ساكنة وبعدها خاء"
+      },
+      "startFrom": "خْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.8",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "دْ + د",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت دال ساكنة وبعدها دال"
+      },
+      "startFrom": "دْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.9",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "ذْ + ذ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت ذال ساكنة وبعدها ذال"
+      },
+      "startFrom": "ذْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.10",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "رْ + ر",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت راء ساكنة وبعدها راء"
+      },
+      "startFrom": "رْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.11",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "زْ + ز",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت زاي ساكنة وبعدها زاي"
+      },
+      "startFrom": "زْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.12",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "سْ + س",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت سين ساكنة وبعدها سين"
+      },
+      "startFrom": "سْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.13",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "شْ + ش",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت شين ساكنة وبعدها شين"
+      },
+      "startFrom": "شْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.14",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "صْ + ص",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت صاد ساكنة وبعدها صاد"
+      },
+      "startFrom": "صْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.15",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "ضْ + ض",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت ضاد ساكنة وبعدها ضاد"
+      },
+      "startFrom": "ضْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.16",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "طْ + ط",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت طاء ساكنة وبعدها طاء"
+      },
+      "startFrom": "طْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.17",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "ظْ + ظ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت ظاء ساكنة وبعدها ظاء"
+      },
+      "startFrom": "ظْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.18",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "عْ + ع",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت عين ساكنة وبعدها عين"
+      },
+      "startFrom": "عْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.19",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "غْ + غ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت غين ساكنة وبعدها غين"
+      },
+      "startFrom": "غْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.20",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "فْ + ف",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت فاء ساكنة وبعدها فاء"
+      },
+      "startFrom": "فْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.21",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "قْ + ق",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت قاف ساكنة وبعدها قاف"
+      },
+      "startFrom": "قْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.22",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "كْ + ك",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت كاف ساكنة وبعدها كاف"
+      },
+      "startFrom": "كْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.23",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "لْ + ل",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت لام ساكنة وبعدها لام"
+      },
+      "startFrom": "لْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.24",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "مْ + م",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت ميم ساكنة وبعدها ميم"
+      },
+      "startFrom": "مْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.25",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "نْ + ن",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت نون ساكنة وبعدها نون"
+      },
+      "startFrom": "نْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.26",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً ًى] + [ ن ]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء تنوين فتح بعده نون"
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.27",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + [ ن ]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء تنوين ضم بعده نون"
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.28",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ] + [ ن ]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء تنوين كسر بعده نون"
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.29",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "هْ + ه",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت هاء ساكنة وبعدها هاء"
+      },
+      "startFrom": "هْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.30",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "ــــــــــــــــــَ وْ + و",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disabled",
+      "gap": "ambiguous-wildcard",
+      "statusReason": "The group mixes the ــ wildcard with a multi-part sequence. Because space is the alternation separator, the sequence is compiled as alternatives instead, and the wildcard matches diacritics and spaces as readily as letters.",
+      "label": {
+        "ar": "اذا جاءت واو ساكنة وقبلها فتحة وبعدها واو"
+      },
+      "startFrom": "ــــــــــــــــــَ وْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.31",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "ــــــــــــــــــَ يْ + ي",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disabled",
+      "gap": "ambiguous-wildcard",
+      "statusReason": "The group mixes the ــ wildcard with a multi-part sequence. Because space is the alternation separator, the sequence is compiled as alternatives instead, and the wildcard matches diacritics and spaces as readily as letters.",
+      "label": {
+        "ar": "اذا جاءت ياء ساكنة وقبلها فتحة وبعدها ياء"
+      },
+      "startFrom": "ــــــــــــــــــَ يْ"
+    },
+    {
+      "id": "mutamathilain-izhar.1",
+      "hukum": "mutamathilain-izhar",
+      "case": "ــــــــــــــــــُ وْ + و",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disabled",
+      "gap": "ambiguous-wildcard",
+      "statusReason": "The group mixes the ــ wildcard with a multi-part sequence. Because space is the alternation separator, the sequence is compiled as alternatives instead, and the wildcard matches diacritics and spaces as readily as letters.",
+      "label": {
+        "ar": "اذا جاءت واو ساكنة وقبلها ضمة وبعدها واو"
+      },
+      "startFrom": "ــــــــــــــــــُ وْ"
+    },
+    {
+      "id": "mutamathilain-izhar.2",
+      "hukum": "mutamathilain-izhar",
+      "case": "ــــــــــــــــــِ يْ + ي",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disabled",
+      "gap": "ambiguous-wildcard",
+      "statusReason": "The group mixes the ــ wildcard with a multi-part sequence. Because space is the alternation separator, the sequence is compiled as alternatives instead, and the wildcard matches diacritics and spaces as readily as letters.",
+      "label": {
+        "ar": "اذا جاءت ياء ساكنة وقبلها كسرة وبعدها ياء"
+      },
+      "startFrom": "ــــــــــــــــــِ يْ"
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.32",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "دْ + ت",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disputed",
+      "label": {
+        "ar": "اذا جاءت دال ساكنة بعدها تاء"
+      },
+      "startFrom": "دْ",
+      "disputed": {
+        "finding": "Files a sākin dāl followed by tāʾ under mutamathilain (two identical letters). They are two different letters that share one makhraj — both are articulated from the tip of the tongue against the roots of the upper front teeth (makhraj al-ṭāʾ wa-l-dāl wa-l-tāʾ) — which is the definition of mutajānisain, not mutamathilain. Ibn al-Jazarī, al-Muqaddimah al-Jazariyyah, bāb al-idghām: «وأوَّلَيْ مِثْلٍ وجِنْسٍ إنْ سَكَنْ أدْغِمْ», naming mithl and jins as two kinds; the commentaries define mithlān as letters alike in makhraj and ṣifāt and jinsān as letters sharing a makhraj but differing in ṣifāt. The idghām itself, and its being kāmil, is not in question, so every span the rule emits is the right letters with the wrong hukum: the label shown to a reader says 'two identical letters' where the letters differ. The corpus already has the category mutajanisain-sagheer (mutajanisain-idgham-naqis, mutajanisain-ikhfa-shafawi) but no idghām kāmil hukum under it, so moving the rule would mean a new hukum and a new rule id, which breaks the id contract. Recorded here instead; the pattern and its spans are unchanged.",
+        "raised_by": "review against the Verses app's QUL tajweed data, 2026-12-05; all 45 spans of the rule (44 ayahs) listed",
+        "occurrences": [
+          "2:233",
+          "2:256",
+          "3:194",
+          "4:20",
+          "4:89",
+          "5:89",
+          "5:110",
+          "6:94",
+          "7:44",
+          "8:42",
+          "8:56",
+          "9:1",
+          "9:4",
+          "9:5",
+          "9:7",
+          "9:117",
+          "11:30",
+          "11:34",
+          "12:32",
+          "12:47",
+          "12:51",
+          "14:22",
+          "16:91",
+          "16:94",
+          "17:8",
+          "17:74",
+          "18:36",
+          "18:51",
+          "18:79",
+          "19:33",
+          "20:86",
+          "26:22",
+          "27:23",
+          "27:24",
+          "29:35",
+          "29:38",
+          "37:56",
+          "40:8",
+          "41:21",
+          "43:24",
+          "54:15",
+          "61:5",
+          "74:14",
+          "109:4"
+        ]
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.33",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "ذْ + ظ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disputed",
+      "label": {
+        "ar": "اذا جاءت ذال ساكنة بعدها ظاء"
+      },
+      "startFrom": "ذْ",
+      "disputed": {
+        "finding": "Files a sākin dhāl followed by ẓāʾ under mutamathilain (two identical letters). They are two different letters that share one makhraj — both are articulated from the tip of the tongue against the edges of the upper front teeth (makhraj al-ẓāʾ wa-l-dhāl wa-l-thāʾ) — which is the definition of mutajānisain, not mutamathilain. Ibn al-Jazarī, al-Muqaddimah al-Jazariyyah, bāb al-idghām: «وأوَّلَيْ مِثْلٍ وجِنْسٍ إنْ سَكَنْ أدْغِمْ», naming mithl and jins as two kinds; the commentaries define mithlān as letters alike in makhraj and ṣifāt and jinsān as letters sharing a makhraj but differing in ṣifāt. The idghām itself, and its being kāmil, is not in question, so every span the rule emits is the right letters with the wrong hukum: the label shown to a reader says 'two identical letters' where the letters differ. The corpus already has the category mutajanisain-sagheer (mutajanisain-idgham-naqis, mutajanisain-ikhfa-shafawi) but no idghām kāmil hukum under it, so moving the rule would mean a new hukum and a new rule id, which breaks the id contract. Recorded here instead; the pattern and its spans are unchanged.",
+        "raised_by": "review against the Verses app's QUL tajweed data, 2026-12-05; all 2 spans of the rule (2 ayahs) listed",
+        "occurrences": [
+          "4:64",
+          "43:39"
+        ]
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.34",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "تْ + ط",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disputed",
+      "label": {
+        "ar": "اذا جاءت تاء ساكنة بعدها طاء"
+      },
+      "startFrom": "تْ",
+      "disputed": {
+        "finding": "Files a sākin tāʾ followed by ṭāʾ under mutamathilain (two identical letters). They are two different letters that share one makhraj — both are articulated from the tip of the tongue against the roots of the upper front teeth — which is the definition of mutajānisain, not mutamathilain. Ibn al-Jazarī, al-Muqaddimah al-Jazariyyah, bāb al-idghām: «وأوَّلَيْ مِثْلٍ وجِنْسٍ إنْ سَكَنْ أدْغِمْ», naming mithl and jins as two kinds; the commentaries define mithlān as letters alike in makhraj and ṣifāt and jinsān as letters sharing a makhraj but differing in ṣifāt. The idghām itself, and its being kāmil, is not in question, so every span the rule emits is the right letters with the wrong hukum: the label shown to a reader says 'two identical letters' where the letters differ. The corpus already has the category mutajanisain-sagheer (mutajanisain-idgham-naqis, mutajanisain-ikhfa-shafawi) but no idghām kāmil hukum under it, so moving the rule would mean a new hukum and a new rule id, which breaks the id contract. Recorded here instead; the pattern and its spans are unchanged.",
+        "raised_by": "review against the Verses app's QUL tajweed data, 2026-12-05; all 7 spans of the rule (6 ayahs) listed",
+        "occurrences": [
+          "3:69",
+          "3:72",
+          "3:122",
+          "4:113",
+          "33:13",
+          "61:14"
+        ]
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.35",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "تْ + د",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disputed",
+      "label": {
+        "ar": "اذا جاءت تاء ساكنة بعدها دال"
+      },
+      "startFrom": "تْ",
+      "disputed": {
+        "finding": "Files a sākin tāʾ followed by dāl under mutamathilain (two identical letters). They are two different letters that share one makhraj — both are articulated from the tip of the tongue against the roots of the upper front teeth — which is the definition of mutajānisain, not mutamathilain. Ibn al-Jazarī, al-Muqaddimah al-Jazariyyah, bāb al-idghām: «وأوَّلَيْ مِثْلٍ وجِنْسٍ إنْ سَكَنْ أدْغِمْ», naming mithl and jins as two kinds; the commentaries define mithlān as letters alike in makhraj and ṣifāt and jinsān as letters sharing a makhraj but differing in ṣifāt. The idghām itself, and its being kāmil, is not in question, so every span the rule emits is the right letters with the wrong hukum: the label shown to a reader says 'two identical letters' where the letters differ. The corpus already has the category mutajanisain-sagheer (mutajanisain-idgham-naqis, mutajanisain-ikhfa-shafawi) but no idghām kāmil hukum under it, so moving the rule would mean a new hukum and a new rule id, which breaks the id contract. Recorded here instead; the pattern and its spans are unchanged.",
+        "raised_by": "review against the Verses app's QUL tajweed data, 2026-12-05; all 2 spans of the rule (2 ayahs) listed",
+        "occurrences": [
+          "7:189",
+          "10:89"
+        ]
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.36",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "بْ + م",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disputed",
+      "label": {
+        "ar": "اذا جاءت باء ساكنة بعدها ميم"
+      },
+      "startFrom": "بْ",
+      "disputed": {
+        "finding": "Files a sākin bāʾ followed by mīm under mutamathilain (two identical letters). They are two different letters that share one makhraj — both are articulated from the two lips — which is the definition of mutajānisain, not mutamathilain. Ibn al-Jazarī, al-Muqaddimah al-Jazariyyah, bāb al-idghām: «وأوَّلَيْ مِثْلٍ وجِنْسٍ إنْ سَكَنْ أدْغِمْ», naming mithl and jins as two kinds; the commentaries define mithlān as letters alike in makhraj and ṣifāt and jinsān as letters sharing a makhraj but differing in ṣifāt. The idghām itself, and its being kāmil, is not in question, so every span the rule emits is the right letters with the wrong hukum: the label shown to a reader says 'two identical letters' where the letters differ. The corpus already has the category mutajanisain-sagheer (mutajanisain-idgham-naqis, mutajanisain-ikhfa-shafawi) but no idghām kāmil hukum under it, so moving the rule would mean a new hukum and a new rule id, which breaks the id contract. Recorded here instead; the pattern and its spans are unchanged.",
+        "raised_by": "review against the Verses app's QUL tajweed data, 2026-12-05; its one span listed",
+        "occurrences": [
+          "11:42"
+        ]
+      }
+    },
+    {
+      "id": "mutamathilain-idgham-kamil.37",
+      "hukum": "mutamathilain-idgham-kamil",
+      "case": "ثْ + ذ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "disputed",
+      "label": {
+        "ar": "اذا جاءت ثاء ساكنة بعدها ذال"
+      },
+      "startFrom": "ثْ",
+      "disputed": {
+        "finding": "Files a sākin thāʾ followed by dhāl under mutamathilain (two identical letters). They are two different letters that share one makhraj — both are articulated from the tip of the tongue against the edges of the upper front teeth — which is the definition of mutajānisain, not mutamathilain. Ibn al-Jazarī, al-Muqaddimah al-Jazariyyah, bāb al-idghām: «وأوَّلَيْ مِثْلٍ وجِنْسٍ إنْ سَكَنْ أدْغِمْ», naming mithl and jins as two kinds; the commentaries define mithlān as letters alike in makhraj and ṣifāt and jinsān as letters sharing a makhraj but differing in ṣifāt. The idghām itself, and its being kāmil, is not in question, so every span the rule emits is the right letters with the wrong hukum: the label shown to a reader says 'two identical letters' where the letters differ. The corpus already has the category mutajanisain-sagheer (mutajanisain-idgham-naqis, mutajanisain-ikhfa-shafawi) but no idghām kāmil hukum under it, so moving the rule would mean a new hukum and a new rule id, which breaks the id contract. Recorded here instead; the pattern and its spans are unchanged.",
+        "raised_by": "review against the Verses app's QUL tajweed data, 2026-12-05; its one span listed",
+        "occurrences": [
+          "7:176"
+        ]
+      }
+    },
+    {
+      "id": "mutajanisain-idgham-naqis.1",
+      "hukum": "mutajanisain-idgham-naqis",
+      "case": "طْ + ت",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت طاء ساكنة بعدها تاء"
+      },
+      "startFrom": "طْ"
+    },
+    {
+      "id": "mutajanisain-ikhfa-shafawi.1",
+      "hukum": "mutajanisain-ikhfa-shafawi",
+      "case": "مْ + ب",
+      "focus": [0, 0],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت ميم ساكنة بعدها باء"
+      },
+      "startFrom": "مْ"
+    },
+    {
+      "id": "mutaqaribain-idgham-kamil.1",
+      "hukum": "mutaqaribain-idgham-kamil",
+      "case": "لْ + رّ",
+      "focus": [0, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "اللام الساكنة في آخر الكلمة، وبعدها راء مشددة: قُل رَّبِّ، بَل رَّفَعَهُ"
+      }
+    },
+    {
+      "id": "mutaqaribain-idgham-kamil.2",
+      "hukum": "mutaqaribain-idgham-kamil",
+      "case": "قْ + كّ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "القاف الساكنة وبعدها كاف مشددة: أَلَمۡ نَخۡلُقكُّم"
+      }
+    },
+    {
+      "id": "mutamathilain-izhar.3",
+      "hukum": "mutamathilain-izhar",
+      "case": "[ ءْ أْ ؤْ ئْ] + ه",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت همزة ساكنة بعدها هاء"
+      },
+      "startFrom": "[ ءْ أْ ؤْ ئْ]"
+    },
+    {
+      "id": "mutamathilain-izhar.4",
+      "hukum": "mutamathilain-izhar",
+      "case": "هْ + [ ء أ ؤ ئ إ]",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت هاء ساكنة بعدها همزة"
+      },
+      "startFrom": "هْ"
+    },
+    {
+      "id": "mutamathilain-izhar.5",
+      "hukum": "mutamathilain-izhar",
+      "case": "حْ + ع",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت حاء ساكنة بعدها عين"
+      },
+      "startFrom": "حْ"
+    },
+    {
+      "id": "mutamathilain-izhar.6",
+      "hukum": "mutamathilain-izhar",
+      "case": "عْ + ح",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت عين ساكنة بعدها حاء"
+      },
+      "startFrom": "عْ"
+    },
+    {
+      "id": "mutamathilain-izhar.7",
+      "hukum": "mutamathilain-izhar",
+      "case": "غْ + خ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت غين ساكنة بعدها خاء"
+      },
+      "startFrom": "غْ"
+    },
+    {
+      "id": "mutamathilain-izhar.8",
+      "hukum": "mutamathilain-izhar",
+      "case": "خْ + غ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت خاء ساكنة بعدها غين"
+      },
+      "startFrom": "خْ"
+    },
+    {
+      "id": "mutamathilain-izhar.9",
+      "hukum": "mutamathilain-izhar",
+      "case": "جْ + ش",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت جيم ساكنة بعدها شين"
+      },
+      "startFrom": "جْ"
+    },
+    {
+      "id": "mutamathilain-izhar.10",
+      "hukum": "mutamathilain-izhar",
+      "case": "جْ + ي",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت جيم ساكنة بعدها ياء"
+      },
+      "startFrom": "جْ"
+    },
+    {
+      "id": "mutamathilain-izhar.11",
+      "hukum": "mutamathilain-izhar",
+      "case": "يْ + ش",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت ياء ساكنة بعدها شين"
+      },
+      "startFrom": "يْ"
+    },
+    {
+      "id": "mutamathilain-izhar.12",
+      "hukum": "mutamathilain-izhar",
+      "case": "يْ + ج",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت ياء ساكنة بعدها جيم"
+      },
+      "startFrom": "يْ"
+    },
+    {
+      "id": "mutamathilain-izhar.13",
+      "hukum": "mutamathilain-izhar",
+      "case": "شْ + ي",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت شين ساكنة بعدها ياء"
+      },
+      "startFrom": "شْ"
+    },
+    {
+      "id": "mutamathilain-izhar.14",
+      "hukum": "mutamathilain-izhar",
+      "case": "شْ + ج",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت شين ساكنة بعدها جيم"
+      },
+      "startFrom": "شْ"
+    },
+    {
+      "id": "mutamathilain-izhar.15",
+      "hukum": "mutamathilain-izhar",
+      "case": "دْ + ط",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت دال ساكنة بعدها طاء"
+      },
+      "startFrom": "دْ"
+    },
+    {
+      "id": "mutamathilain-izhar.16",
+      "hukum": "mutamathilain-izhar",
+      "case": "طْ + د",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت طاء ساكنة بعدها دال"
+      },
+      "startFrom": "طْ"
+    },
+    {
+      "id": "mutamathilain-izhar.17",
+      "hukum": "mutamathilain-izhar",
+      "case": "سْ + ز",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت سين ساكنة بعدها زاي"
+      },
+      "startFrom": "سْ"
+    },
+    {
+      "id": "mutamathilain-izhar.18",
+      "hukum": "mutamathilain-izhar",
+      "case": "سْ + ص",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت سين ساكنة بعدها صاد"
+      },
+      "startFrom": "سْ"
+    },
+    {
+      "id": "mutamathilain-izhar.19",
+      "hukum": "mutamathilain-izhar",
+      "case": "زْ + س",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت زاي ساكنة بعدها سين"
+      },
+      "startFrom": "زْ"
+    },
+    {
+      "id": "mutamathilain-izhar.20",
+      "hukum": "mutamathilain-izhar",
+      "case": "زْ + ص",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت زاي ساكنة بعدها صاد"
+      },
+      "startFrom": "زْ"
+    },
+    {
+      "id": "mutamathilain-izhar.21",
+      "hukum": "mutamathilain-izhar",
+      "case": "صْ + ز",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت صاد ساكنة بعدها زاي"
+      },
+      "startFrom": "صْ"
+    },
+    {
+      "id": "mutamathilain-izhar.22",
+      "hukum": "mutamathilain-izhar",
+      "case": "صْ + س",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت صاد ساكنة بعدها سين"
+      },
+      "startFrom": "صْ"
+    },
+    {
+      "id": "mutamathilain-izhar.23",
+      "hukum": "mutamathilain-izhar",
+      "case": "ذْ + ث",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت ذال ساكنة بعدها ثاء"
+      },
+      "startFrom": "ذْ"
+    },
+    {
+      "id": "mutamathilain-izhar.24",
+      "hukum": "mutamathilain-izhar",
+      "case": "ثْ + ظ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت ثاء ساكنة بعدها ظاء"
+      },
+      "startFrom": "ثْ"
+    },
+    {
+      "id": "mutamathilain-izhar.25",
+      "hukum": "mutamathilain-izhar",
+      "case": "ظْ + ذ",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت ظاء ساكنة بعدها ذال"
+      },
+      "startFrom": "ظْ"
+    },
+    {
+      "id": "mutamathilain-izhar.26",
+      "hukum": "mutamathilain-izhar",
+      "case": "ظْ + ث",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت ظاء ساكنة بعدها ثاء"
+      },
+      "startFrom": "ظْ"
+    },
+    {
+      "id": "mutamathilain-izhar.27",
+      "hukum": "mutamathilain-izhar",
+      "case": "وْ + م",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت واو ساكنة بعدها ميم"
+      },
+      "startFrom": "وْ"
+    },
+    {
+      "id": "mutamathilain-izhar.28",
+      "hukum": "mutamathilain-izhar",
+      "case": "وْ + ب",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت واو ساكنة بعدها باء"
+      },
+      "startFrom": "وْ"
+    },
+    {
+      "id": "mutamathilain-izhar.29",
+      "hukum": "mutamathilain-izhar",
+      "case": "مْ + و",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت ميم ساكنة بعدها واو"
+      },
+      "startFrom": "مْ"
+    },
+    {
+      "id": "mutamathilain-izhar.30",
+      "hukum": "mutamathilain-izhar",
+      "case": "بْ + و",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "اذا جاءت باء ساكنة بعدها واو"
+      },
+      "startFrom": "بْ"
+    },
+    {
+      "id": "izhar-halqi-noon.1",
+      "hukum": "izhar-halqi-noon",
+      "case": "نْ + [ ء أ ؤ ئ ه ع ح غ خ إ]",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة أحد أحرف الإظهار الستة (ء هـ ح خ ع غ)"
+      }
+    },
+    {
+      "id": "izhar-halqi-tanween.1",
+      "hukum": "izhar-halqi-tanween",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً ًى] + [ ء أ ؤ ئ إ ه ع ح غ خ]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء بعد تنوين الفتح أحد أحرف الإظهار الستة (ء هـ ح خ ع غ)"
+      }
+    },
+    {
+      "id": "izhar-halqi-tanween.2",
+      "hukum": "izhar-halqi-tanween",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + [ ء أ ؤ ئ إ ه ع ح غ خ]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء بعد تنوين الضم أحد أحرف الإظهار الستة (ء هـ ح خ ع غ)"
+      }
+    },
+    {
+      "id": "izhar-halqi-tanween.3",
+      "hukum": "izhar-halqi-tanween",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ] + [ ء أ ؤ ئ إ ه ع ح غ خ]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثالثة: إذا جاء بعد تنوين الكسر أحد أحرف الإظهار الستة (ء هـ ح خ ع غ)"
+      }
+    },
+    {
+      "id": "idgham-bi-ghunnah-noon.1",
+      "hukum": "idgham-bi-ghunnah-noon",
+      "case": "نْ + [ ي ن م و]",
+      "focus": [0, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة أحد أحرف الإدغام بغنة (ي ن م و)"
+      }
+    },
+    {
+      "id": "idgham-bi-ghunnah-tanween.1",
+      "hukum": "idgham-bi-ghunnah-tanween",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً ًى] + [ ي ن م و]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء بعد تنوين الفتح أحد أحرف الإدغام بغنة (ي ن م و)"
+      }
+    },
+    {
+      "id": "idgham-bi-ghunnah-tanween.2",
+      "hukum": "idgham-bi-ghunnah-tanween",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + [ي ن م و]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء بعد تنوين الضم أحد أحرف الإدغام بغنة (ي ن م و )"
+      }
+    },
+    {
+      "id": "idgham-bi-ghunnah-tanween.3",
+      "hukum": "idgham-bi-ghunnah-tanween",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ] + [ ي ن م و]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثالثة: إذا جاء بعد تنوين الكسر أحد أحرف الإدغام بغنة (ي ن م و)"
+      }
+    },
+    {
+      "id": "idgham-bila-ghunnah-noon.1",
+      "hukum": "idgham-bila-ghunnah-noon",
+      "case": "نْ + [ ل ر]",
+      "focus": [0, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة أحد أحرف الإدغام بغير غنة (ل ر)"
+      }
+    },
+    {
+      "id": "idgham-bila-ghunnah-tanween.1",
+      "hukum": "idgham-bila-ghunnah-tanween",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً ًى] + [ ل ر]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء بعد تنوين الفتح أحد أحرف الإدغام بغير غنة (ل ر)"
+      }
+    },
+    {
+      "id": "idgham-bila-ghunnah-tanween.2",
+      "hukum": "idgham-bila-ghunnah-tanween",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + [ل ر]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء بعد تنوين الضم أحد أحرف الإدغام بغير غنة (ل ر)"
+      }
+    },
+    {
+      "id": "idgham-bila-ghunnah-tanween.3",
+      "hukum": "idgham-bila-ghunnah-tanween",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ] + [ ل ر]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثالثة: إذا جاء بعد تنوين الكسر أحد أحرف الإدغام بغير غنة (ل ر)"
+      }
+    },
+    {
+      "id": "idgham-kamil-noon.1",
+      "hukum": "idgham-kamil-noon",
+      "case": "نْ + [ ن ر م ل]",
+      "focus": [0, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة أحد أحرف الإدغام الكامل (ن ر م ل )"
+      }
+    },
+    {
+      "id": "idgham-kamil-tanween.1",
+      "hukum": "idgham-kamil-tanween",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً ًى] + [ ن ر م ل]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء بعد تنوين الفتح أحد أحرف الإدغام الكامل (ن ر م ل)"
+      }
+    },
+    {
+      "id": "idgham-kamil-tanween.2",
+      "hukum": "idgham-kamil-tanween",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + [ن ر م ل]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء بعد تنوين الضم أحد أحرف الإدغام الكامل (ن ر م ل)"
+      }
+    },
+    {
+      "id": "idgham-kamil-tanween.3",
+      "hukum": "idgham-kamil-tanween",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ] + [ ن ر م ل]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثالثة: إذا جاء بعد تنوين الكسر أحد أحرف الإدغام الكامل (ن ر م ل)"
+      }
+    },
+    {
+      "id": "idgham-naqis-noon.1",
+      "hukum": "idgham-naqis-noon",
+      "case": "نْ + [ ي و ]",
+      "focus": [0, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة أحد أحرف الإدغام الناقص (ي و ) بين كلمتين فقط (لا يقع في كلمة واحدة)"
+      }
+    },
+    {
+      "id": "idgham-naqis-tanween.1",
+      "hukum": "idgham-naqis-tanween",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً ًى] + [ ي و]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء بعد تنوين الفتح أحد أحرف الإدغام الناقص(ي و )"
+      }
+    },
+    {
+      "id": "idgham-naqis-tanween.2",
+      "hukum": "idgham-naqis-tanween",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + [ي و ]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء بعد تنوين الضم أحد أحرف الإدغام الناقص(ي و)"
+      }
+    },
+    {
+      "id": "idgham-naqis-tanween.3",
+      "hukum": "idgham-naqis-tanween",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ] + [ ي و]",
+      "focus": [0, 1],
+      "focusStartsAt": "tanween",
+      "scope": "across-words",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثالثة: إذا جاء بعد تنوين الكسر أحد أحرف الإدغام الناقص(ي و)"
+      }
+    },
+    {
+      "id": "iqlab-noon.1",
+      "hukum": "iqlab-noon",
+      "case": "نْ + ب",
+      "focus": [0, 0],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة حرف الميم"
+      }
+    },
+    {
+      "id": "iqlab-tanween.1",
+      "hukum": "iqlab-tanween",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً ًى] + ب",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء بعد تنوين الفتح حرف الباء"
+      }
+    },
+    {
+      "id": "iqlab-tanween.2",
+      "hukum": "iqlab-tanween",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + ب",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء بعد تنوين الضم حرف الباء"
+      }
+    },
+    {
+      "id": "iqlab-tanween.3",
+      "hukum": "iqlab-tanween",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ] + ب",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثالثة: إذا جاء بعد تنوين الكسر حرف الباء"
+      }
+    },
+    {
+      "id": "ikhfa-haqiqi-noon.1",
+      "hukum": "ikhfa-haqiqi-noon",
+      "case": "نْ + [ ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ ]",
+      "focus": [0, 0],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة أحد أحرف الإخفاء الحقيقي (ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ)"
+      }
+    },
+    {
+      "id": "ikhfa-haqiqi-tanween.1",
+      "hukum": "ikhfa-haqiqi-tanween",
+      "case": "[ءً أً ؤً ئً بً تً ثً جً حً خً دً ذً رً زً سً شً صً ضً طً ظً عً غً فً قً كً لً مً نً هً وً يً ًا ةً ًى] + [ ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ ]",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الأولى: إذا جاء بعد تنوين الفتح أحد أحرف الإخفاء الحقيقي (ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ)"
+      }
+    },
+    {
+      "id": "ikhfa-haqiqi-tanween.2",
+      "hukum": "ikhfa-haqiqi-tanween",
+      "case": "[ءٌ أٌ ؤٌ ئٌ بٌ تٌ ثٌ جٌ حٌ خٌ دٌ ذٌ رٌ زٌ سٌ شٌ صٌ ضٌ طٌ ظٌ عٌ غٌ فٌ قٌ كٌ لٌ مٌ نٌ هٌ وٌ يٌ ةٌ] + [ ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ ]",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثانية: إذا جاء بعد تنوين الضم أحد أحرف الإخفاء الحقيقي (ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ)"
+      }
+    },
+    {
+      "id": "ikhfa-haqiqi-tanween.3",
+      "hukum": "ikhfa-haqiqi-tanween",
+      "case": "[ءٍ أٍ ؤٍ ئٍ بٍ تٍ ثٍ جٍ حٍ خٍ دٍ ذٍ رٍ زٍ سٍ شٍ صٍ ضٍ طٍ ظٍ عٍ غٍ فٍ قٍ كٍ لٍ مٍ نٍ هٍ وٍ يٍ ةٍ] + [ ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ ]",
+      "focus": [0, 0],
+      "focusStartsAt": "tanween",
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "الحالة الثالثة: إذا جاء بعد تنوين الكسر أحد أحرف الإخفاء الحقيقي (ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ)"
+      }
+    },
+    {
+      "id": "izhar-mutlaq.1",
+      "hukum": "izhar-mutlaq",
+      "case": "نْ + [ ي ن م و]",
+      "focus": [0, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد النون الساكنة أحد أحرف الإدغام بغنة (ي ن م و)"
+      }
+    },
+    {
+      "id": "izhar-mutlaq.2",
+      "hukum": "izhar-mutlaq",
+      "case": "موضعان فقط:\n يس والقرءان الحكيم (سورة يس)\n ن والقلم وما يسطرون (سورة القلم)",
+      "scope": "across-words",
+      "status": "disabled",
+      "gap": "not-a-pattern",
+      "statusReason": "The case field holds prose rather than a pattern. Expressing it needs support for literal words anchored to a specific location in the mushaf.",
+      "label": {
+        "ar": "إذا التقت النون السكنة في آخر الحروف المقطعة بحرف الواو"
+      }
+    },
+    {
+      "id": "idgham-shafawi-meem.1",
+      "hukum": "idgham-shafawi-meem",
+      "case": "مْ + م",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد الميم الساكنة حرف الميم"
+      }
+    },
+    {
+      "id": "ikhfa-shafawi-meem.1",
+      "hukum": "ikhfa-shafawi-meem",
+      "case": "مْ + ب",
+      "focus": [0, 0],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد الميم الساكنة حرف الباء"
+      }
+    },
+    {
+      "id": "izhar-shafawi-meem.1",
+      "hukum": "izhar-shafawi-meem",
+      "case": "مْ + [ ء أ ؤ ئ إ ا ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل ن ه و ي]",
+      "focus": [0, 1],
+      "scope": "either",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاء بعد الميم الساكنة أي حرف ما عدا الباء والميم"
+      }
+    },
+    {
+      "id": "noon-mushaddadah.1",
+      "hukum": "noon-mushaddadah",
+      "case": "نّ",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت النون مشددة"
+      }
+    },
+    {
+      "id": "meem-mushaddadah.1",
+      "hukum": "meem-mushaddadah",
+      "case": "مّ",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا جاءت الميم مشددة"
+      }
+    },
+    {
+      "id": "madd-tabee-kalimi.1",
+      "hukum": "madd-tabee-kalimi",
+      "case": "[بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [ا ى الألف الخنجرية]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الألف الساكنة المسبوقة بحرف مفتوح (باستثناء الهمزة المفتوحة)"
+      }
+    },
+    {
+      "id": "madd-tabee-kalimi.2",
+      "hukum": "madd-tabee-kalimi",
+      "case": "[بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [وْ و]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الواو الساكنة المسبوقة بحرف مضموم (باستثناء الهمزة المضمومة)"
+      }
+    },
+    {
+      "id": "madd-tabee-kalimi.3",
+      "hukum": "madd-tabee-kalimi",
+      "case": "[ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ ] + [ي يْ]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الياء الساكنة المسبوقة بحرف مكسور (باستثناء الهمزة المكسورة)"
+      }
+    },
+    {
+      "id": "leen-waw.1",
+      "hukum": "leen-waw",
+      "case": "[أَ ؤَ ئَ ءَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [و وْ]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الواو الساكنة المسبوقة بحرف مفتوح"
+      },
+      "startFrom": "[بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [و وْ]"
+    },
+    {
+      "id": "leen-yaa.1",
+      "hukum": "leen-yaa",
+      "case": "[أَ ؤَ ئَ ءَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [ي يْ]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الياء الساكنة المسبوقة بحرف مفتوح"
+      },
+      "startFrom": "[بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [ي يْ]"
+    },
+    {
+      "id": "madd-iwad.1",
+      "hukum": "madd-iwad",
+      "case": "[ ًا ءً ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "تنوين الفتح عند الوقف عليه باستثناء تنوين الفتح على التاء المربوطة"
+      }
+    },
+    {
+      "id": "madd-silah-sughra.1",
+      "hukum": "madd-silah-sughra",
+      "case": "[ ه ] + [واو صغيرة]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "disputed",
+      "label": {
+        "ar": "الهاء في آخر الكلمة متبوعة بالواو الصغيرة في حال الوصل فقط"
+      },
+      "disputed": {
+        "finding": "Fires on the silah of the pronoun hā written with a small waw where the next word opens with hamza (162 spans in 154 ayahs), and rules it ṣilah ṣughrā. There it is ṣilah kubrā: the silah of the hā that meets a hamza is lengthened as the munfasil is, and the mushaf marks every one of these places with the maddah over the small waw. Ibn al-Jazarī's Muqaddimah gives the governing principle in bāb al-madd wa-l-qaṣr («وجائزٌ إذا أتى منفصلا»): a madd letter followed by a hamza in the next word is lengthened as munfasil, and the silah letter is a madd letter in waṣl. madd-silah-kubra.1 now emits the kubrā spans at exactly these places. This rule cannot step aside there without negation (gap unsupported-negation), so both spans are published until the notation can say 'not before a hamza'. The other 1066 spans of this rule are not in question.",
+        "raised_by": "review against the Verses app's QUL tajweed data, 2026-12-05; every span that overlaps madd-silah-kubra.1 listed",
+        "occurrences": [
+          "2:80",
+          "2:112",
+          "2:126",
+          "2:131",
+          "2:181",
+          "2:245",
+          "2:255",
+          "2:275",
+          "2:283",
+          "3:7",
+          "3:30",
+          "3:83",
+          "3:152",
+          "4:11",
+          "4:12",
+          "4:171",
+          "4:176",
+          "5:54",
+          "5:89",
+          "5:94",
+          "5:115",
+          "6:17",
+          "6:71",
+          "6:84",
+          "6:120",
+          "6:145",
+          "7:59",
+          "7:65",
+          "7:83",
+          "7:131",
+          "7:150",
+          "7:157",
+          "7:160",
+          "7:176",
+          "8:1",
+          "8:16",
+          "8:24",
+          "8:28",
+          "8:34",
+          "8:67",
+          "9:22",
+          "9:59",
+          "9:62",
+          "9:71",
+          "9:114",
+          "10:81",
+          "10:107",
+          "11:8",
+          "11:40",
+          "11:50",
+          "11:102",
+          "11:104",
+          "12:22",
+          "12:31",
+          "12:74",
+          "12:78",
+          "12:79",
+          "13:39",
+          "14:47",
+          "15:21",
+          "16:13",
+          "17:42",
+          "17:57",
+          "17:62",
+          "18:34",
+          "18:37",
+          "18:50",
+          "19:21",
+          "19:35",
+          "19:49",
+          "21:60",
+          "21:72",
+          "21:83",
+          "21:90",
+          "22:13",
+          "22:34",
+          "22:40",
+          "22:73",
+          "23:23",
+          "23:32",
+          "23:50",
+          "24:61",
+          "25:35",
+          "26:25",
+          "26:34",
+          "26:65",
+          "26:170",
+          "27:9",
+          "27:21",
+          "27:57",
+          "28:8",
+          "28:16",
+          "29:17",
+          "29:19",
+          "29:27",
+          "29:32",
+          "29:62",
+          "29:68",
+          "31:22",
+          "31:23",
+          "32:5",
+          "33:6",
+          "33:12",
+          "33:33",
+          "33:36",
+          "34:23",
+          "34:33",
+          "36:47",
+          "36:69",
+          "36:82",
+          "37:134",
+          "38:17",
+          "38:19",
+          "38:30",
+          "38:41",
+          "38:43",
+          "38:44",
+          "39:18",
+          "39:32",
+          "40:12",
+          "40:26",
+          "40:28",
+          "41:9",
+          "41:44",
+          "42:10",
+          "44:22",
+          "46:5",
+          "48:29",
+          "51:27",
+          "53:50",
+          "54:10",
+          "54:24",
+          "56:59",
+          "56:64",
+          "56:79",
+          "57:11",
+          "58:20",
+          "59:8",
+          "60:4",
+          "61:6",
+          "62:7",
+          "64:15",
+          "65:3",
+          "65:5",
+          "65:6",
+          "66:5",
+          "69:37",
+          "71:21",
+          "73:3",
+          "89:25",
+          "89:26",
+          "90:7",
+          "92:11",
+          "104:3"
+        ]
+      }
+    },
+    {
+      "id": "madd-silah-sughra.2",
+      "hukum": "madd-silah-sughra",
+      "case": "[ ه ] + [ياء صغيرة]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "disputed",
+      "label": {
+        "ar": "الهاء في آخر الكلمة متبوعة بالياء الصغيرة المعقوصة في حال الوصل فقط"
+      },
+      "disputed": {
+        "finding": "Fires on the silah of the pronoun hā written with a small yaa where the next word opens with hamza (159 spans in 156 ayahs), and rules it ṣilah ṣughrā. There it is ṣilah kubrā: the silah of the hā that meets a hamza is lengthened as the munfasil is, and the mushaf marks every one of these places with the maddah over the small yaa. Ibn al-Jazarī's Muqaddimah gives the governing principle in bāb al-madd wa-l-qaṣr («وجائزٌ إذا أتى منفصلا»): a madd letter followed by a hamza in the next word is lengthened as munfasil, and the silah letter is a madd letter in waṣl. madd-silah-kubra.1 now emits the kubrā spans at exactly these places. This rule cannot step aside there without negation (gap unsupported-negation), so both spans are published until the notation can say 'not before a hamza'. The other 776 spans of this rule are not in question.",
+        "raised_by": "review against the Verses app's QUL tajweed data, 2026-12-05; every span that overlaps madd-silah-kubra.1 listed",
+        "occurrences": [
+          "2:26",
+          "2:27",
+          "2:67",
+          "2:90",
+          "2:93",
+          "2:102",
+          "2:109",
+          "2:121",
+          "2:196",
+          "2:248",
+          "2:255",
+          "2:258",
+          "3:65",
+          "3:75",
+          "3:91",
+          "3:103",
+          "4:32",
+          "4:50",
+          "4:58",
+          "4:92",
+          "4:117",
+          "4:140",
+          "5:7",
+          "5:117",
+          "6:21",
+          "6:57",
+          "6:70",
+          "6:80",
+          "6:91",
+          "6:99",
+          "6:110",
+          "6:138",
+          "6:141",
+          "7:3",
+          "7:37",
+          "7:54",
+          "7:60",
+          "7:66",
+          "7:80",
+          "7:82",
+          "7:142",
+          "7:165",
+          "9:1",
+          "9:3",
+          "9:7",
+          "9:9",
+          "9:28",
+          "9:52",
+          "9:84",
+          "9:99",
+          "9:124",
+          "10:12",
+          "10:16",
+          "10:17",
+          "10:51",
+          "11:25",
+          "11:57",
+          "12:7",
+          "12:21",
+          "12:36",
+          "12:37",
+          "12:40",
+          "12:47",
+          "12:54",
+          "12:66",
+          "13:7",
+          "13:16",
+          "13:18",
+          "13:21",
+          "13:25",
+          "13:36",
+          "15:56",
+          "15:88",
+          "16:2",
+          "16:12",
+          "16:59",
+          "16:106",
+          "17:47",
+          "17:66",
+          "17:72",
+          "17:107",
+          "18:14",
+          "18:15",
+          "18:19",
+          "18:26",
+          "18:35",
+          "18:50",
+          "18:110",
+          "20:31",
+          "20:53",
+          "20:131",
+          "20:133",
+          "21:24",
+          "21:81",
+          "21:92",
+          "22:65",
+          "22:74",
+          "23:52",
+          "23:117",
+          "24:17",
+          "24:63",
+          "25:3",
+          "26:31",
+          "27:7",
+          "27:12",
+          "27:54",
+          "27:56",
+          "27:63",
+          "28:29",
+          "28:32",
+          "28:53",
+          "29:6",
+          "29:23",
+          "29:24",
+          "29:28",
+          "29:29",
+          "30:20",
+          "30:21",
+          "30:23",
+          "30:25",
+          "30:45",
+          "30:46",
+          "30:48",
+          "31:31",
+          "33:53",
+          "34:14",
+          "35:11",
+          "35:30",
+          "35:41",
+          "36:23",
+          "37:124",
+          "37:144",
+          "38:58",
+          "39:3",
+          "39:33",
+          "39:38",
+          "39:45",
+          "41:39",
+          "42:6",
+          "42:9",
+          "42:13",
+          "42:24",
+          "42:33",
+          "43:26",
+          "46:21",
+          "46:32",
+          "52:34",
+          "55:39",
+          "57:9",
+          "57:19",
+          "67:13",
+          "67:22",
+          "71:1",
+          "72:20",
+          "72:26",
+          "83:12"
+        ]
+      }
+    },
+    {
+      "id": "seven-alefs.1",
+      "hukum": "seven-alefs",
+      "case": "لَّٰكِنَّا۠",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "label": {
+        "ar": "كلمة \"لكنا\" في الكهف 38"
+      },
+      "startFrom": "لكنا"
+    },
+    {
+      "id": "seven-alefs.2",
+      "hukum": "seven-alefs",
+      "case": "قَوَارِيرَا۠",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "label": {
+        "ar": "كلمة \"قواريرا\" في الإنسان 15"
+      },
+      "startFrom": "قواريرا"
+    },
+    {
+      "id": "seven-alefs.3",
+      "hukum": "seven-alefs",
+      "case": "ٱلظُّنُونَا۠",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "label": {
+        "ar": "كلمة \"الظنونا\" في الأحزاب 10"
+      },
+      "startFrom": "الظنونا"
+    },
+    {
+      "id": "seven-alefs.4",
+      "hukum": "seven-alefs",
+      "case": "ٱلرَّسُولَا۠",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "label": {
+        "ar": "كلمة \"الرسولا\" في الأحزاب 66"
+      },
+      "startFrom": "الرسولا"
+    },
+    {
+      "id": "seven-alefs.5",
+      "hukum": "seven-alefs",
+      "case": "ٱلسَّبِيلَا۠",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "label": {
+        "ar": "كلمة \"السبيلا\" في الأحزاب 67"
+      },
+      "startFrom": "السبيلا"
+    },
+    {
+      "id": "seven-alefs.6",
+      "hukum": "seven-alefs",
+      "case": "أَنَا۠",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "label": {
+        "ar": "كلمة \"أنا\" حيثما وردت بشرط أن لا يأتي بعدها همز وصل"
+      },
+      "startFrom": "أنا + [ء أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي]"
+    },
+    {
+      "id": "seven-alefs-khulf.1",
+      "hukum": "seven-alefs-khulf",
+      "case": "سَلَاسِلَاْ",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "كلمة \"سلاسلا\" في الإنسان 4"
+      },
+      "startFrom": "سلاسلا"
+    },
+    {
+      "id": "madd-badal.1",
+      "hukum": "madd-badal",
+      "case": "[أَ ؤَ ئَ ءَ] + [ا ى الألف الخنجرية]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الألف الساكنة المسبوقة بهمزة مفتوحة"
+      }
+    },
+    {
+      "id": "madd-badal.2",
+      "hukum": "madd-badal",
+      "case": "[أُ ؤُ ئُ ءُ] + [و وْ]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الواو الساكنة المسبوقة بهمزة مضمومة"
+      }
+    },
+    {
+      "id": "madd-badal.3",
+      "hukum": "madd-badal",
+      "case": "[أِ ؤِ ئِ ءِ] + [يْ ي]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "الياء الساكنة المسبوقة بهمزة مكسورة"
+      }
+    },
+    {
+      "id": "madd-muttasil.1",
+      "hukum": "madd-muttasil",
+      "case": "[أَ ؤَ ئَ ءَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [ا ى الألف الخنجرية] + [أ ؤ ئ ء]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "disputed",
+      "label": {
+        "ar": "الألف الساكنة المسبوقة بحرف مفتوح والمتبوعة بهمزة في نفس الكلمة"
+      },
+      "disputed": {
+        "finding": "Fires on the madd of the vocative particle yā and the particle of tanbīh hā where the mushaf joins them in writing to the word after them (234 spans in 229 ayahs, from 2:21 and 2:31 on), and rules it muttasil. The ruling there is munfasil: each particle is a word of its own, joined to the next only in the rasm, so its madd letter ends one word and the hamza opens another. Ibn al-Jazarī, al-Muqaddimah al-Jazariyyah, bāb al-madd wa-l-qaṣr: «وواجبٌ إنْ جاءَ قبلَ همزةٍ متَّصِلا إنْ جُمِعا بكِلْمةٍ وجائزٌ إذا أتى منفصلا» — muttasil is when the madd and the hamza are in one word, and these are two. madd-munfasil.5, matched on the rasm (where the particle's alef is a superscript alef), now emits the munfasil spans at exactly these places. This rule cannot step aside there, because the notation has no negation (gap unsupported-negation), so both spans are published until it can say 'not after a word-initial yā or hā'. The other 1,860 spans of this rule are not in question.",
+        "raised_by": "review against the Verses app's QUL tajweed data, 2026-12-05; every span that overlaps madd-munfasil.5 listed",
+        "occurrences": [
+          "2:21",
+          "2:31",
+          "2:33",
+          "2:35",
+          "2:85",
+          "2:104",
+          "2:153",
+          "2:168",
+          "2:172",
+          "2:178",
+          "2:179",
+          "2:183",
+          "2:197",
+          "2:208",
+          "2:254",
+          "2:264",
+          "2:267",
+          "2:278",
+          "2:282",
+          "3:64",
+          "3:65",
+          "3:66",
+          "3:70",
+          "3:71",
+          "3:98",
+          "3:99",
+          "3:100",
+          "3:102",
+          "3:118",
+          "3:119",
+          "3:130",
+          "3:149",
+          "3:156",
+          "3:200",
+          "4:1",
+          "4:19",
+          "4:29",
+          "4:41",
+          "4:43",
+          "4:47",
+          "4:51",
+          "4:59",
+          "4:71",
+          "4:78",
+          "4:94",
+          "4:109",
+          "4:135",
+          "4:136",
+          "4:143",
+          "4:144",
+          "4:170",
+          "4:171",
+          "4:174",
+          "5:1",
+          "5:2",
+          "5:6",
+          "5:8",
+          "5:11",
+          "5:15",
+          "5:19",
+          "5:35",
+          "5:41",
+          "5:51",
+          "5:53",
+          "5:54",
+          "5:57",
+          "5:59",
+          "5:67",
+          "5:68",
+          "5:77",
+          "5:87",
+          "5:90",
+          "5:94",
+          "5:95",
+          "5:100",
+          "5:101",
+          "5:105",
+          "5:106",
+          "6:53",
+          "6:89",
+          "7:19",
+          "7:38",
+          "7:49",
+          "7:139",
+          "7:158",
+          "8:15",
+          "8:20",
+          "8:24",
+          "8:27",
+          "8:29",
+          "8:45",
+          "8:49",
+          "8:64",
+          "8:65",
+          "8:70",
+          "9:23",
+          "9:28",
+          "9:34",
+          "9:38",
+          "9:73",
+          "9:119",
+          "9:123",
+          "10:18",
+          "10:23",
+          "10:57",
+          "10:104",
+          "10:108",
+          "11:18",
+          "11:44",
+          "11:78",
+          "11:109",
+          "12:4",
+          "12:11",
+          "12:17",
+          "12:43",
+          "12:63",
+          "12:65",
+          "12:78",
+          "12:81",
+          "12:84",
+          "12:88",
+          "12:97",
+          "12:100",
+          "15:6",
+          "15:66",
+          "15:68",
+          "15:71",
+          "16:86",
+          "16:89",
+          "17:20",
+          "17:102",
+          "18:15",
+          "19:28",
+          "19:42",
+          "19:43",
+          "19:44",
+          "19:45",
+          "20:117",
+          "20:120",
+          "21:44",
+          "21:65",
+          "21:99",
+          "22:1",
+          "22:5",
+          "22:49",
+          "22:73",
+          "22:77",
+          "23:51",
+          "24:21",
+          "24:27",
+          "24:58",
+          "25:17",
+          "26:54",
+          "27:16",
+          "27:18",
+          "27:29",
+          "27:32",
+          "27:38",
+          "28:26",
+          "28:38",
+          "28:63",
+          "29:47",
+          "31:33",
+          "33:1",
+          "33:9",
+          "33:13",
+          "33:28",
+          "33:41",
+          "33:45",
+          "33:49",
+          "33:50",
+          "33:53",
+          "33:56",
+          "33:59",
+          "33:69",
+          "33:70",
+          "34:40",
+          "35:3",
+          "35:5",
+          "35:15",
+          "37:102",
+          "38:15",
+          "39:51",
+          "43:29",
+          "43:49",
+          "43:88",
+          "44:22",
+          "44:34",
+          "47:7",
+          "47:33",
+          "47:38",
+          "49:1",
+          "49:2",
+          "49:6",
+          "49:11",
+          "49:12",
+          "49:13",
+          "57:28",
+          "58:9",
+          "58:11",
+          "58:12",
+          "59:2",
+          "59:18",
+          "60:1",
+          "60:10",
+          "60:12",
+          "60:13",
+          "61:2",
+          "61:10",
+          "61:14",
+          "62:6",
+          "62:9",
+          "63:9",
+          "64:14",
+          "65:1",
+          "65:10",
+          "66:1",
+          "66:6",
+          "66:7",
+          "66:8",
+          "66:9",
+          "73:1",
+          "74:1",
+          "76:27",
+          "82:6",
+          "83:32",
+          "84:6",
+          "89:27",
+          "109:1"
+        ]
+      }
+    },
+    {
+      "id": "madd-muttasil.2",
+      "hukum": "madd-muttasil",
+      "case": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [و وْ] + [أ ؤ ئ ء]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "corrections": [
+        {
+          "field": "case",
+          "was": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [ا ى الألف الخنجرية] + [أ ؤ ئ ء]",
+          "reason": "The rule describes الواو الساكنة (a sakin waw), but the middle group searched for alef. The uncorrected pattern matched nothing at all, so this obligatory madd was absent from the corpus; the corrected pattern finds 54 occurrences (سُوء at 2:49, رُوء at 2:228, …)."
+        }
+      ],
+      "label": {
+        "ar": "الواو الساكنة المسبوقة بحرف مضموم والمتبوعة بهمزة في نفس الكلمة"
+      }
+    },
+    {
+      "id": "madd-muttasil.3",
+      "hukum": "madd-muttasil",
+      "case": "[أِ ؤِ ئِ ءِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ ] + [يْ ي] + [أ ؤ ئ ء]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "corrections": [
+        {
+          "field": "case",
+          "was": "[أِ ؤِ ئِ ءِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ ] + [ا ى الألف الخنجرية] + [أ ؤ ئ ء]",
+          "reason": "The rule describes الياء الساكنة (a sakin yaa), but the middle group searched for alef. The uncorrected pattern matched 10 occurrences, all of them wrong (مِائة at 2:259, 2:261, 8:65, 8:66, …), and missed 28 correct ones (خطيئة at 2:81, نِيء at 4:4, …)."
+        }
+      ],
+      "label": {
+        "ar": "الياء الساكنة المسبوقة بحرف مكسور والمتبوعة بهمزة في نفس الكلمة"
+      }
+    },
+    {
+      "id": "madd-munfasil.1",
+      "hukum": "madd-munfasil",
+      "case": "[أَ ؤَ ئَ ءَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [ا ىا ى الألف الخنجرية] + [أ إ ؤ ئ ء]",
+      "focus": [1, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "needsReview": true,
+      "corrections": [
+        {
+          "field": "case",
+          "was": "[أَ ؤَ ئَ ءَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [ا ى الألف الخنجرية] + [أ ؤ ئ ء]",
+          "reason": "The hamza group left out إ, so every المد المنفصل before a word that opens with hamza-below was missed: أَلَآ إِنَّهُمۡ، إِلَّآ إِبۡلِيسَ، يَٰبَنِيٓ إِسۡرَٰٓءِيلَ. In quran-ws/quran-text 529 places carry the maddah of this madd before such a word; none matched."
+        },
+        {
+          "field": "case",
+          "was": "[أَ ؤَ ئَ ءَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [ا ى الألف الخنجرية] + [أ إ ؤ ئ ء]",
+          "reason": "An alef maqsura carrying a superscript alef at the end of a word, before a word that opens with hamza, was never matched: normalisation turns the superscript alef into an alef, so the text reads alef maqsura + alef and the group's single alef maqsura was followed by a letter, not a mark. 332 places in the mushaf write this madd with its maddah (2:7, 2:29, 2:51 among them) and none was ruled munfasil; they carried only madd-tabee-kalimi.1. The alternative ىا is that normalised pair. Source: al-Muqaddimah al-Jazariyyah, bāb al-madd wa-l-qaṣr, «وجائزٌ إذا أتى منفصلا» — a madd letter ending one word with the hamza opening the next is munfasil whatever the madd letter's shape in the rasm."
+        }
+      ],
+      "label": {
+        "ar": "الألف الساكنة المسبوقة بحرف مفتوح في نهاية الكلمة والمتبوعة بهمزة في بداية الكلمة التالية"
+      }
+    },
+    {
+      "id": "madd-munfasil.2",
+      "hukum": "madd-munfasil",
+      "case": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [و وْ ] + [أ إ ؤ ئ ء]",
+      "focus": [1, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "needsReview": true,
+      "corrections": [
+        {
+          "field": "case",
+          "was": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [و وْ ] + [أ ؤ ئ ء]",
+          "reason": "The hamza group left out إ, so every المد المنفصل before a word that opens with hamza-below was missed: أَلَآ إِنَّهُمۡ، إِلَّآ إِبۡلِيسَ، يَٰبَنِيٓ إِسۡرَٰٓءِيلَ. In quran-ws/quran-text 529 places carry the maddah of this madd before such a word; none matched."
+        },
+        {
+          "field": "case",
+          "was": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [ا ى ] + [أ ؤ ئ ء]",
+          "reason": "The rule describes الواو الساكنة (a sakin waw), but the middle group searched for alef — copied from the sibling alef rule (legacy #169) without updating the group. Taken from the editorial annotation recorded alongside the rule in the source corpus, which has the waw group. Matches 0 occurrences either way, so no highlighting changes; corrected for consistency with #172."
+        }
+      ],
+      "label": {
+        "ar": "الواو الساكنة المسبوقة بحرف مضموم في نهاية الكلمة والمتبوعة بهمزة في بداية الكلمة التالية"
+      },
+      "startFrom": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [و وْ ] + [أ ؤ ئ ء]"
+    },
+    {
+      "id": "madd-munfasil.3",
+      "hukum": "madd-munfasil",
+      "case": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [و وْ] + ا + [أ إ ؤ ئ ء]",
+      "focus": [1, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "needsReview": true,
+      "corrections": [
+        {
+          "field": "case",
+          "was": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [وا وْا] + [أ إ ؤ ئ ء]",
+          "reason": "The madd letter and the silent alef after it (قَالُوٓا۟) were one group, so the focus, the letter the ruling is on, took the alef too and coloured a letter that is not read. They are now two groups; the match is unchanged and the focus is the waw alone."
+        },
+        {
+          "field": "case",
+          "was": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [وا وْا] + [أ ؤ ئ ء]",
+          "reason": "The hamza group left out إ, so every المد المنفصل before a word that opens with hamza-below was missed: أَلَآ إِنَّهُمۡ، إِلَّآ إِبۡلِيسَ، يَٰبَنِيٓ إِسۡرَٰٓءِيلَ. In quran-ws/quran-text 529 places carry the maddah of this madd before such a word; none matched."
+        }
+      ],
+      "label": {
+        "ar": "واو الجماعة الساكنة المسبوقة بحرف مضموم والمتبوعة بهمزة في بداية الكلمة التالية (الألف بعد الواو هي ألف التفريق)"
+      }
+    },
+    {
+      "id": "madd-munfasil.4",
+      "hukum": "madd-munfasil",
+      "case": "[أِ ؤِ ئِ ءِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ ] + [ي يْ] + [أ إ ؤ ئ ء]",
+      "focus": [1, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "needsReview": true,
+      "corrections": [
+        {
+          "field": "case",
+          "was": "[أِ ؤِ ئِ ءِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ ] + [ي يْ] + [أ ؤ ئ ء]",
+          "reason": "The hamza group left out إ, so every المد المنفصل before a word that opens with hamza-below was missed: أَلَآ إِنَّهُمۡ، إِلَّآ إِبۡلِيسَ، يَٰبَنِيٓ إِسۡرَٰٓءِيلَ. In quran-ws/quran-text 529 places carry the maddah of this madd before such a word; none matched."
+        },
+        {
+          "field": "case",
+          "was": "[أِ ؤِ ئِ ءِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ ] + [ا ى الألف الخنجرية] + [أ ؤ ئ ء]",
+          "reason": "The rule describes الياء الساكنة (a sakin yaa), but the middle group searched for alef — copied from the sibling alef rule (legacy #169) without updating the group. Taken from the editorial annotation recorded alongside the rule in the source corpus, which has the yaa group. The uncorrected pattern matched 3 occurrences, all of them wrong (مِائة at 2:261, 8:65, 8:66), and missed 79 correct ones (إِنِّي أَعْلَمُ at 2:30, …)."
+        }
+      ],
+      "label": {
+        "ar": "الياء الساكنة المسبوقة بحرف مكسور في نهاية الكلمة والمتبوعة بهمزة في بداية الكلمة التالية"
+      },
+      "startFrom": "[أِ ؤِ ئِ ءِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ ] + [ي يْ] + [أ ؤ ئ ء]"
+    },
+    {
+      "id": "raa-either-permissible.3",
+      "hukum": "raa-either-permissible",
+      "case": "[مِصْرَ مِّصْرَ الْقِطْرِ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء ساكنة عند الوقف وقبلها حرف استعلاء ساكن وقبله مكسور"
+      },
+      "notes": {
+        "ar": "حال الوقف فقط"
+      }
+    },
+    {
+      "id": "raa-either-permissible.4",
+      "hukum": "raa-either-permissible",
+      "case": "[نُذُرِ يَسْرِ أَسْرِ]",
+      "scope": "within-word",
+      "status": "stable",
+      "label": {
+        "ar": "إذا كانت الراء مكسورة في آخر الكلمة وحذفت ياؤها عند الوقف"
+      },
+      "notes": {
+        "ar": "حال الوقف فقط"
+      }
+    },
+    {
+      "id": "qalqalah-sughra.1",
+      "hukum": "qalqalah-sughra",
+      "case": "[قْ طْ بْ جْ دْ] + غير مدغم + [ء أ ؤ ئ ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة ى]",
+      "focus": [0, 0],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء أحد حروف القلقلة (ق ط ب ج د) ساكنا في وسط الكلمة"
+      },
+      "notes": {
+        "ar": "القلقلة الصغرى تكون في الحرف الساكن في وسط الكلمة. اشتراط حرف بعده في الكلمة نفسها هو ما يميزها عن القلقلة المتطرفة."
+      },
+      "corrections": [
+        {
+          "field": "case",
+          "was": "[قْ طْ بْ جْ دْ] + [ء أ ؤ ئ ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة ى]",
+          "reason": "قلقلة does not occur on a letter that is merged into the next. The mushaf leaves such a letter bare and insertImpliedSukoon supplies a sukoon so the إدغام rules can match it, which made 47 assimilations across 43 words — أَرَدتُّمۡ، عَٰهَدتُّمۡ، بَسَطتَ — look like قلقلة صغرى. 2,970 occurrences become 2,923."
+        }
+      ]
+    },
+    {
+      "id": "qalqalah-mutatarrifa.1",
+      "hukum": "qalqalah-mutatarrifa",
+      "case": "[قْ طْ بْ جْ دْ] + غير مدغم + نهاية الكلمة",
+      "focus": [0, 0],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء أحد حروف القلقلة (ق ط ب ج د) ساكنا في آخر الكلمة"
+      },
+      "notes": {
+        "ar": "الحرف ساكن في الرسم، فالقلقلة واقعة وصلا ووقفا: صغرى عند الوصل، كبرى عند الوقف عليه. أما الحرف المتحرك في آخر الكلمة فلا قلقلة فيه إلا إذا وقف القارئ عليه فسكن، وذلك اختيار من القارئ لا وصف للنص، فلا يُعلَّم عليه هنا."
+      },
+      "corrections": [
+        {
+          "field": "case",
+          "was": "[ق ط ب ج د] + نهاية الكلمة",
+          "reason": "The rule matched every qalqalah letter at the end of a word, whatever its vowel — so صِرَٰطَ and ٱلۡمَغۡضُوبِ in al-Fatiha were marked as qalqalah although neither is قلقلة when the reciter continues. Qalqalah needs the letter to be sakin; a vowelled final letter becomes sakin only if the reciter stops on it, which is a choice rather than a property of the text. Restricted to letters written sakin: 4,470 occurrences across 2,851 ayahs became 512 across 478."
+        },
+        {
+          "field": "case",
+          "was": "[قْ طْ بْ جْ دْ] + نهاية الكلمة",
+          "reason": "Same merged-letter problem across a word boundary: ٱضۡرِب بِّعَصَاكَ، قَد تَّبَيَّنَ، ٱرۡكَب مَّعَنَا were marked although the letter is assimilated into the next word and never released. 512 occurrences become 492."
+        }
+      ]
+    },
+    {
+      "id": "qalqalah-kubra.1",
+      "hukum": "qalqalah-kubra",
+      "case": "[ق ط ب ج د] + نهاية الآية",
+      "focus": [0, 0],
+      "scope": "within-word",
+      "status": "disputed",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء أحد حروف القلقلة (ق ط ب ج د) في آخر الآية"
+      },
+      "notes": {
+        "ar": "القلقلة الكبرى تكون بالوقف على الحرف المتطرف، والوقف على رؤوس الآي سنة، فالحكم واقع في الغالب. ومن وصل الآية بما بعدها فلا قلقلة فيه إن كان الحرف متحركا. وقد اقتُصر على رؤوس الآي دون سائر الكلمات لأن الوقف في غيرها اختيار من القارئ لا يدل عليه الرسم."
+      },
+      "disputed": {
+        "finding": "Fires on the qāf of the opening of 42:2, where the auditor holds there is no qalqala at all. Its reasoning, recorded as given: the opening is recited ʿayn sīn qāf, so the letter stopped on is the fāʾ of the name قاف, not the qāf — the qāf is the first letter of a three-letter name and is not sākin at the stop, and fāʾ is not a qalqala letter. The correct annotation is none. The auditor checked all 29 openings and found this the only instance: 50:1 and 38:1 correctly stay silent because they continue into more text. Same class as the madd-lazim-harfi.1 finding — the engine reading a letter NAME as if it were a letter. One false span in the muṣḥaf, out of 422 the rule emits; the other 421 are not in question. Unresolved pending a human scholar. Narrowing the pattern would be writing a rule, which is not done here.",
+        "raised_by": "integration audit, 2026-09-12; all 29 openings checked",
+        "occurrences": [
+          "42:2"
+        ]
+      }
+    },
+    {
+      "id": "madd-lazim-kalimi-muthaqqal.1",
+      "hukum": "madd-lazim-kalimi-muthaqqal",
+      "case": "[ا ى الألف الخنجرية] + [بّ تّ ثّ جّ حّ خّ دّ ذّ رّ زّ سّ شّ صّ ضّ طّ ظّ عّ غّ فّ قّ كّ لّ مّ نّ هّ وّ يّ]",
+      "focus": [0, 0],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء بعد الألف المدية حرف مشدد في الكلمة نفسها"
+      }
+    },
+    {
+      "id": "madd-lazim-kalimi-muthaqqal.2",
+      "hukum": "madd-lazim-kalimi-muthaqqal",
+      "case": "[و وْ] + [بّ تّ ثّ جّ حّ خّ دّ ذّ رّ زّ سّ شّ صّ ضّ طّ ظّ عّ غّ فّ قّ كّ لّ مّ نّ هّ وّ يّ]",
+      "focus": [0, 0],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء بعد الواو المدية حرف مشدد في الكلمة نفسها"
+      }
+    },
+    {
+      "id": "madd-lazim-kalimi-muthaqqal.3",
+      "hukum": "madd-lazim-kalimi-muthaqqal",
+      "case": "[أِ ؤِ ئِ ءِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ ] + [ي يْ] + [بّ تّ ثّ جّ حّ خّ دّ ذّ رّ زّ سّ شّ صّ ضّ طّ ظّ عّ غّ فّ قّ كّ لّ مّ نّ هّ وّ يّ]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء بعد الياء المدية حرف مشدد في الكلمة نفسها"
+      },
+      "corrections": [
+        {
+          "field": "case",
+          "was": "[ي يْ] + [بّ تّ ثّ جّ حّ خّ دّ ذّ رّ زّ سّ شّ صّ ضّ طّ ظّ عّ غّ فّ قّ كّ لّ مّ نّ هّ وّ يّ]",
+          "reason": "The label says الياء المدية, and a madd yaa is preceded by a kasra; the pattern checked only that a yaa preceded a shadda. Its one match in the whole mushaf was بِأَييِّكُمُ (68:6), where the yaa follows a fatha and carries no maddah — an orthographic second yaa, not a madd letter. With the kasra required the count is zero, which is the correct answer: this madd does not occur with yaa in the Quran."
+        }
+      ]
+    },
+    {
+      "id": "madd-lazim-kalimi-mukhaffaf.1",
+      "hukum": "madd-lazim-kalimi-mukhaffaf",
+      "case": "[ءَآلۡـَٰٔنَ]",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء بعد الألف المدية حرف ساكن سكونا أصليا غير مشدد في الكلمة نفسها"
+      },
+      "notes": {
+        "ar": "لا يقع هذا في القرآن إلا في كلمة ءَآلۡـَٰٔنَ في موضعين من سورة يونس (٥١ و٩١)، والرسم فيهما متطابق حرفا بحرف. وقد جُعلت القاعدة على اللفظ نفسه لا على وصف بنيته، لأن الوصف البنيوي يشمل معه فواتح السور وكلمات مد الفرق، وهي أحكام أخرى."
+      }
+    },
+    {
+      "id": "madd-lazim-harfi.1",
+      "hukum": "madd-lazim-harfi",
+      "case": "[لٓ مٓ سٓ صٓ عٓ قٓ كٓ نٓ]",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "disputed",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء في فواتح السور حرف هجاؤه ثلاثة أحرف أوسطها حرف مد (ل م س ص ع ق ك ن)"
+      },
+      "notes": {
+        "ar": "يُطابَق على الرسم لا على النص المُطبَّع، لأن علامة المد (ٓ) تُحذف في التطبيع. والتفريق بين المثقل والمخفف يقوم على إدغام آخر الحرف فيما بعده، وهو ما لا تستطيع الصيغة التعبير عنه، فجُمعا في حكم واحد."
+      },
+      "disputed": {
+        "finding": "Rules the ʿayn of the ḥurūf muqaṭṭaʿāt as madd lāzim ḥarfī. The auditor holds that this is wrong. Its reasoning, recorded as given: the eight letters نقص عسلكم are the right set to gather, but ʿayn is the standing exception. Its name عَيْن has a līn letter in the middle, not a madd letter, so it takes madd līn ḥarfī with two accepted wujūh — tawassuṭ or ṭūl — where madd lāzim is obligatorily six ḥarakāt. Ruling it flatly lāzim removes a خلاف that every primer preserves (وعينُ ذو وجهين). Unresolved: the auditor reasoned from the standard treatment and did not cite a page, and neither the auditor nor this repository is a qualified reviewer. Pending a human scholar. No pattern, no Arabic and no ruling has been changed here — only the claim that the question is settled.",
+        "raised_by": "scholarly audit, 2026-09-12; reasoned from the standard treatment, no page cited",
+        "occurrences": [
+          "19:1",
+          "42:2"
+        ]
+      }
+    },
+    {
+      "id": "madd-arid-lissukoon.1",
+      "hukum": "madd-arid-lissukoon",
+      "case": "[أَ ؤَ ئَ ءَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ ] + [ا ى الألف الخنجرية] + [ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة] + نهاية الآية",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء بعد الألف المدية حرف هو آخر الآية، فسُكِّن للوقف"
+      },
+      "notes": {
+        "ar": "يكون عند الوقف على رؤوس الآي: يُسكَّن الحرف الأخير للوقف فيقع حرف المد قبله ساكنا عارضا، ويجوز فيه القصر والتوسط والطول. أما إن كان الحرف الأخير همزة فهو مد متصل، وله حكمه."
+      }
+    },
+    {
+      "id": "madd-arid-lissukoon.2",
+      "hukum": "madd-arid-lissukoon",
+      "case": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [و وْ] + [ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة] + نهاية الآية",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء بعد الواو المدية حرف هو آخر الآية، فسُكِّن للوقف"
+      },
+      "notes": {
+        "ar": "يكون عند الوقف على رؤوس الآي: يُسكَّن الحرف الأخير للوقف فيقع حرف المد قبله ساكنا عارضا، ويجوز فيه القصر والتوسط والطول. أما إن كان الحرف الأخير همزة فهو مد متصل، وله حكمه."
+      }
+    },
+    {
+      "id": "madd-arid-lissukoon.3",
+      "hukum": "madd-arid-lissukoon",
+      "case": "[أِ ؤِ ئِ ءِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ ] + [ي يْ] + [ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة] + نهاية الآية",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "إذا جاء بعد الياء المدية حرف هو آخر الآية، فسُكِّن للوقف"
+      },
+      "notes": {
+        "ar": "يكون عند الوقف على رؤوس الآي: يُسكَّن الحرف الأخير للوقف فيقع حرف المد قبله ساكنا عارضا، ويجوز فيه القصر والتوسط والطول. أما إن كان الحرف الأخير همزة فهو مد متصل، وله حكمه."
+      }
+    },
+    {
+      "id": "madd-arid-lissukoon.4",
+      "hukum": "madd-arid-lissukoon",
+      "case": "[أُ ؤُ ئُ ءُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ ظُ عُ غُ فُ قُ كُ لُ مُ نُ هُ وُ يُ ] + [واو صغيرة] + [ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة] + نهاية الآية",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "notes": {
+        "ar": "يكون عند الوقف على رؤوس الآي: يُسكَّن الحرف الأخير للوقف فيقع حرف المد قبله ساكنا عارضا، ويجوز فيه القصر والتوسط والطول. أما إن كان الحرف الأخير همزة فهو مد متصل، وله حكمه."
+      },
+      "label": {
+        "ar": "إذا كُتبت الواو المدية واوا صغيرة (ٱلۡغَاوُۥنَ) وجاء بعدها حرف هو آخر الآية"
+      }
+    },
+    {
+      "id": "madd-munfasil.5",
+      "hukum": "madd-munfasil",
+      "case": "بداية الكلمة + [يَ هَ وَيَ وَهَ أَهَ] + الألف الخنجرية + [أ إ ؤ ئ ء ٔ]",
+      "focus": [2, 2],
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "ألف «يا» النداء أو «ها» التنبيه في أول الكلمة، وبعدها همزة هي أول الكلمة التي اتصلت بها رسمًا"
+      },
+      "notes": {
+        "ar": "«يا» حرف نداء و«ها» حرف تنبيه، كل منهما كلمة مستقلة وُصلت بما بعدها في الرسم وحُذفت ألفها فكُتبت ألفًا خنجرية، فالمد فيها منفصل حكمًا وإن اتصل رسمًا. ويُطابَق على الرسم لا على النص المُطبَّع لأن التطبيع يجعل الألف الخنجرية ألفًا تامة، فيلتبس بما ألفه أصلية في الكلمة نفسها، كاسم الفعل «ها» في 69:19 فمده متصل، وألفه مرسومة ألفًا تامة."
+      }
+    },
+    {
+      "id": "madd-muttasil.4",
+      "hukum": "madd-muttasil",
+      "case": "[أِ ؤِ ئِ ءِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ ظِ عِ غِ فِ قِ كِ لِ مِ نِ هِ وِ يِ] + اْ + [يْ ي] + [أ ؤ ئ ء]",
+      "focus": [2, 2],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "الياء الساكنة المسبوقة بحرف مكسور بينهما ألف زائدة لا تُقرأ، والمتبوعة بهمزة في نفس الكلمة"
+      },
+      "notes": {
+        "ar": "الألف المرسومة بعد الحرف المكسور زائدة رسمًا لا تُنطق، فالياء بعدها حرف مد والهمزة بعدها في الكلمة نفسها، فهو مد متصل."
+      }
+    },
+    {
+      "id": "madd-silah-kubra.1",
+      "hukum": "madd-silah-kubra",
+      "case": "[ ه ] + [واو صغيرة ياء صغيرة] + [أ إ ؤ ئ ء]",
+      "focus": [1, 1],
+      "scope": "across-words",
+      "matchAgainst": "original",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "هاء الضمير الموصولة بواو صغيرة أو ياء صغيرة، وبعدها همزة في أول الكلمة التالية، في حال الوصل"
+      },
+      "notes": {
+        "ar": "هي صلة الهاء إذا وقعت قبل همزة، فتُمد مقدار المد المنفصل (أربع أو خمس حركات لحفص من طريق الشاطبية) وتُرسم في المصحف بعلامة المد فوق الواو أو الياء الصغيرة. ويُطابَق على الرسم لأن التطبيع يحذف الواو والياء الصغيرتين. ولا تكون إلا وصلا، فإن وُقف على الهاء سقطت الصلة."
+      }
+    },
+    {
+      "id": "suqut-hamzat-al-wasl.1",
+      "hukum": "suqut-hamzat-al-wasl",
+      "case": "[ء أ ؤ ئ إ آ ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة ى] + ٱ",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "همزة الوصل بعد حرف متصل بها في الكلمة نفسها، كالباء والواو والفاء واللام: بِٱلۡغَيۡبِ، وَٱلَّذِينَ، فَٱتَّقُواْ"
+      },
+      "notes": {
+        "ar": "تثبت همزة الوصل في الابتداء وتسقط في الوصل. ولا تُعلَّم في أول الآية لأن القارئ يبتدئ بها هناك فينطق بها؛ ولذلك اشتُرط أن يسبقها حرف في الآية نفسها. وفُرِّقت بين قاعدتين بحسب موضعها، لأن بعض المصاحف الملونة تلوّن التي في وسط الكلمة دون التي في أولها."
+      }
+    },
+    {
+      "id": "laam-shamsiyyah.1",
+      "hukum": "laam-shamsiyyah",
+      "case": "ٱ + لْ + [تّ ثّ دّ ذّ رّ زّ سّ شّ صّ ضّ طّ ظّ نّ]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "لام التعريف إذا جاء بعدها حرف شمسي غير اللام، فتُدغم فيه"
+      },
+      "notes": {
+        "ar": "تُكتب اللام ولا تُلفظ، ويُشدَّد الحرف الذي بعدها."
+      }
+    },
+    {
+      "id": "laam-shamsiyyah.2",
+      "hukum": "laam-shamsiyyah",
+      "case": "ٱ + لْ + لّ + [ء أ ؤ ئ إ ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن و ي ة ى]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "لام التعريف إذا جاء بعدها لام مشددة، مثل: ٱللَّغْوِ، ٱللَّطِيفُ، ٱللُّؤْلُؤُ"
+      },
+      "notes": {
+        "ar": "لا يشمل لفظ الجلالة؛ فلامه مصنفة في الإدغام الكامل للمتماثلين (mutamathilain-idgham-kamil.23)، والفصل في عدّها لامًا شمسية مسألة تصنيف لم يُبتّ فيها هنا."
+      }
+    },
+    {
+      "id": "laam-shamsiyyah.3",
+      "hukum": "laam-shamsiyyah",
+      "case": "ٱ + لْ + لّ + هْ",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "لام التعريف في كلمة «ٱللَّهْوِ» وما كان على صورتها"
+      },
+      "notes": {
+        "ar": "فُصلت عن laam-shamsiyyah.2 لأن الهاء الساكنة هي ما يفرقها عن لفظ الجلالة، والهاء فيه متحركة."
+      }
+    },
+    {
+      "id": "silent-letter.1",
+      "hukum": "silent-letter",
+      "case": "[اْ وْ يْ]",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "الألف أو الواو أو الياء المعلَّمة بعلامة الحرف الزائد، فلا تُلفظ وصلًا ولا وقفًا"
+      },
+      "notes": {
+        "ar": "في هذه الطبعة تُرمَّز علامة الحرف الزائد (الصفر المستدير) بالسكون U+0652، والسكون الحقيقي U+06E1؛ فالقاعدة تقرأ النص الأصلي قبل التطبيع. مثالها: ألف واو الجماعة في «كَفَرُواْ»، والواو في «أُوْلَٰٓئِكَ»، والألف في «مِاْئَةَ»، والياء في «أَفَإِيْن»."
+      }
+    },
+    {
+      "id": "silent-letter.2",
+      "hukum": "silent-letter",
+      "case": "وٰ",
+      "scope": "within-word",
+      "matchAgainst": "original",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "الواو المرسومة مكان الألف وعليها ألف خنجرية، مثل: ٱلصَّلَوٰةَ، ٱلزَّكَوٰةَ، ٱلۡحَيَوٰةِ"
+      },
+      "notes": {
+        "ar": "تُكتب الواو ولا تُلفظ، ويُقرأ مكانها ألف. ولا يدخل فيها ما كانت الواو فيه متحركة مثل «ٱلسَّمَٰوَٰتِ»، ولذلك كُتب الحرفان رمزًا واحدًا لا يُسمح بحركة بينهما."
+      }
+    },
+    {
+      "id": "suqut-hamzat-al-wasl.2",
+      "hukum": "suqut-hamzat-al-wasl",
+      "case": "[ء أ ؤ ئ إ آ ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة ى] + ٱ",
+      "focus": [1, 1],
+      "scope": "across-words",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "همزة الوصل في أول الكلمة، بعد آخر الكلمة التي قبلها: ٱلۡكِتَٰبُ في ذَٰلِكَ ٱلۡكِتَٰبُ"
+      },
+      "notes": {
+        "ar": "تثبت همزة الوصل في الابتداء وتسقط في الوصل. ولا تُعلَّم في أول الآية لأن القارئ يبتدئ بها هناك فينطق بها؛ ولذلك اشتُرط أن يسبقها حرف في الآية نفسها. وفُرِّقت بين قاعدتين بحسب موضعها، لأن بعض المصاحف الملونة تلوّن التي في وسط الكلمة دون التي في أولها."
+      }
+    },
+    {
+      "id": "laam-shamsiyyah.4",
+      "hukum": "laam-shamsiyyah",
+      "case": "لِ + لْ + [تّ ثّ دّ ذّ رّ زّ سّ شّ صّ ضّ طّ ظّ نّ]",
+      "focus": [1, 1],
+      "scope": "within-word",
+      "status": "stable",
+      "needsReview": true,
+      "statusReason": "Authored for this corpus rather than inherited from the source. The pattern was derived from the text and pinned to passages whose ruling is not in dispute (see scripts/verify-rules.ts), but it has not been signed off by a qualified reviewer.",
+      "label": {
+        "ar": "لام التعريف بعد لام الجر، وقد حُذفت همزة الوصل خطًّا، وبعدها حرف شمسي: لِلذَّكَرِ، لِلنَّاسِ"
+      },
+      "notes": {
+        "ar": "إذا دخلت لام الجر على المعرَّف بأل حُذفت همزة الوصل من الرسم، فتلي لامُ التعريف لامَ الجر مباشرة. وحكمها حكم لام التعريف: تُكتب ولا تُلفظ إذا جاء بعدها حرف شمسي."
+      }
+    }
+  ]
+}
