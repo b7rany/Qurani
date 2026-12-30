@@ -100,7 +100,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
                     items: [for (final item in surahs) DropdownMenuItem(value: item.number, child: Text(item.name, overflow: TextOverflow.ellipsis))],
                     onChanged: _busy ? null : (value) {
                       if (value == null) return;
-                      setState(() { _surah = value; _ayah = math.min(_ayah, surahs[value - 1].ayahCount).toInt(); _study = null; });
+                      setState(() { _surah = value; _ayah = math.min(_ayah, surahs[value - 1].ayahCount).toInt(); _study = null; _quranpedia = null; _supplementBusy = false; });
                     },
                   )),
                   const SizedBox(width: 10),
@@ -110,7 +110,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
                     items: [for (var number = 1; number <= selected.ayahCount; number++) DropdownMenuItem(value: number, child: Text('$number'))],
                     onChanged: _busy ? null : (value) {
                       if (value == null) return;
-                      setState(() { _ayah = value; _study = null; });
+                      setState(() { _ayah = value; _study = null; _quranpedia = null; _supplementBusy = false; });
                     },
                   )),
                 ]),
