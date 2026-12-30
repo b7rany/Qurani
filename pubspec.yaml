@@ -33,6 +33,7 @@ flutter:
     - assets/quran/quran.json
     - assets/quran/asma_allah_alhusna.json
     - assets/quran/reciters.json
+    - assets/quran/tajweed_rules.json
 
 flutter_launcher_icons:
   android: true
