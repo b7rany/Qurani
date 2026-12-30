@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'quran_data.dart';
 import 'quran_study_database.dart';
+import 'quranpedia_study_service.dart';
 
 class QuranStudyScreen extends StatefulWidget {
   const QuranStudyScreen({super.key});
@@ -16,6 +17,8 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
   double _progress = 0;
   String? _error;
   Map<String, dynamic>? _study;
+  Map<String, dynamic>? _quranpedia;
+  bool _supplementBusy = false;
 
   @override
   void initState() {
@@ -50,10 +53,23 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     try {
       final result = await QuranStudyDatabase.readAyah(surah: _surah, ayah: _ayah);
       if (!mounted) return;
-      setState(() { _study = result; _busy = false; });
+      setState(() { _study = result; _busy = false; _quranpedia = null; });
+      _loadSupplementaryStudy();
     } catch (error) {
       if (!mounted) return;
       setState(() { _busy = false; _error = error.toString(); });
+    }
+  }
+
+  Future<void> _loadSupplementaryStudy() async {
+    setState(() => _supplementBusy = true);
+    try {
+      final result = await QuranpediaStudyService.loadAyah(surah: _surah, ayah: _ayah);
+      if (!mounted) return;
+      setState(() { _quranpedia = result; _supplementBusy = false; });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _supplementBusy = false);
     }
   }
 
@@ -162,6 +178,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
         ])));
 
     final info = data['surahInfo'] as Map? ?? const {};
+    final stats = data['surahStats'] as Map? ?? const {};
     final parts = [info['surahNameInfo'], info['surahNujoolInfo'], info['surahGoals'], info['surahFadael']]
       .where((value) => value != null && value.toString().trim().isNotEmpty);
     if (parts.isNotEmpty) widgets.add(_section('معلومات السورة ومقاصدها', Text(parts.map((value) => value.toString()).join('\n\n'))));
@@ -170,6 +187,99 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
       child: Text('بيانات التفسير وعلوم القرآن مقدمة من Tafsir Center for Quranic Studies (https://tafsir.net) بترخيص CC BY 4.0.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
     ));
     return widgets;
+  }
+
+  List<Widget> _buildQuranpediaSections() {
+    final data = _quranpedia;
+    if (_supplementBusy && data == null) {
+      return [const Card(child: Padding(
+        padding: EdgeInsets.all(16),
+        child: Row(children: [
+          SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+          SizedBox(width: 12),
+          Expanded(child: Text('جارٍ جلب الموضوعات والوقفات والقراءات والبلاغة...')),
+        ]),
+      ))];
+    }
+    if (data == null) {
+      return [const Card(child: Padding(
+        padding: EdgeInsets.all(14),
+        child: Text('المحتوى الإضافي غير متاح حالياً. سيُعرض تلقائياً عند توفر الاتصال أو عند وجود نسخة محفوظة.'),
+      ))];
+    }
+    final widgets = <Widget>[];
+    widgets.add(_dynamicSection('البلاغة والبيان', data['balagha'], (item) {
+      final book = item['book'] is Map ? item['book'] as Map : const {};
+      final passages = item['passages'] as List? ?? const [];
+      return _textEntry(book['name_ar']?.toString() ?? 'مصدر بلاغي',
+        passages.map((p) => p is Map ? p['text']?.toString() ?? '' : '').where((s) => s.isNotEmpty).join('\n\n'));
+    }));
+    widgets.add(_dynamicSection('الموضوعات القرآنية', data['topics'], (item) {
+      final parent = item['parent'] is Map ? item['parent']['name_ar']?.toString() : null;
+      return _textEntry(item['name_ar']?.toString() ?? 'موضوع', parent == null ? '' : 'التصنيف: $parent');
+    }));
+    widgets.add(_dynamicSection('الوقف والابتداء', data['waqf'], _bookEntry));
+    widgets.add(_dynamicSection('مناسبات الآيات والسور', data['munasabah'], _bookEntry));
+    widgets.add(_dynamicSection('الأمثال القرآنية', data['parables'], _bookEntry));
+    widgets.add(_dynamicSection('الوقفات التدبرية', data['reflections'], (item) {
+      final title = item['title']?.toString() ?? item['book']?['name_ar']?.toString() ?? 'وقفة تدبرية';
+      return _textEntry(title, item['text']?.toString() ?? item['content']?.toString() ?? '');
+    }));
+    widgets.add(_dynamicSection('معاني الكلمات وغريب القرآن', data['wordMeanings'], (item) {
+      final book = item['book'] is Map ? item['book']['name_ar']?.toString() : 'مصدر المعاني';
+      final words = item['words'] as List? ?? const [];
+      return _textEntry(book ?? 'مصدر المعاني', words.whereType<Map>().map((w) =>
+        '\${w['text'] ?? ''}: \${w['meaning'] ?? ''}').join('\n'));
+    }));
+    widgets.add(_dynamicSection('الإعراب النحوي التفصيلي', data['syntax'], (item) {
+      final words = item['words'] as List? ?? const [];
+      final lines = <String>[];
+      for (final word in words.whereType<Map>()) {
+        final tokens = word['tokens'] as List? ?? const [];
+        for (final token in tokens.whereType<Map>()) {
+          lines.add('\${word['text'] ?? ''} — \${token['part_of_speech_ar'] ?? ''}'
+            '\${token['relation_ar'] == null ? '' : '، \${token['relation_ar']}'}');
+        }
+      }
+      return _textEntry('تحليل الجملة', lines.join('\n'));
+    }));
+    widgets.add(_dynamicSection('القراءات العشر', data['qiraahs'], (item) {
+      final readings = item['readings'] as List? ?? const [];
+      final lines = <String>[];
+      for (final reading in readings.whereType<Map>()) {
+        lines.add(reading['text']?.toString() ?? '');
+        final riwayahs = reading['riwayahs'] as List? ?? const [];
+        for (final riwayah in riwayahs.whereType<Map>()) {
+          lines.add('— \${riwayah['name_ar'] ?? riwayah['riwayah'] ?? ''}');
+        }
+      }
+      return _textEntry(item['word']?.toString() ?? 'موضع القراءة', lines.join('\n'));
+    }));
+    widgets.add(_dynamicSection('الآيات المتشابهة', data['mutashabihat'], (item) {
+      return _textEntry(item['text']?.toString() ?? item['name_ar']?.toString() ?? 'نظير قرآني',
+        item['ayahs']?.toString() ?? item['description']?.toString() ?? '');
+    }));
+    widgets.add(const Padding(
+      padding: EdgeInsets.symmetric(vertical: 8),
+      child: Text('المصادر الإضافية: الموسوعة القرآنية Quranpedia. تُحفظ النتائج التي سبق جلبها لتتاح لاحقاً دون اتصال.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+    ));
+    return widgets;
+  }
+
+  Widget _bookEntry(Map item) {
+    final book = item['book'] is Map ? item['book'] as Map : const {};
+    final passages = item['passages'] as List? ?? const [];
+    return _textEntry(book['name_ar']?.toString() ?? 'كتاب',
+      passages.whereType<Map>().map((p) => p['text']?.toString() ?? '').where((s) => s.isNotEmpty).join('\n\n'));
+  }
+
+  Widget _dynamicSection(String title, dynamic raw, Widget Function(Map item) builder) {
+    final items = raw is List ? raw.whereType<Map>().toList() : <Map>[];
+    if (items.isEmpty) return const SizedBox.shrink();
+    return _section(title, Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [for (final item in items) builder(item)],
+    ));
   }
 
   String _valueOrEmpty(dynamic value, String fallback) {
