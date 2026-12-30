@@ -83,7 +83,7 @@ class TafsirMuyassarScreen extends StatefulWidget {
 }
 
 class _TafsirMuyassarScreenState extends State<TafsirMuyassarScreen> {
-  late int _surahNumber = widget.initialSurah.clamp(1, 114);
+  late int _surahNumber = widget.initialSurah.clamp(1, 114).toInt();
   final TextEditingController _searchController = TextEditingController();
   late final Future<List<Object>> _content = Future.wait<Object>([
     QuranData.load(),
