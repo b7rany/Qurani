@@ -511,13 +511,29 @@ class _QuranTextPage extends StatelessWidget {
                                 ),
                               ),
                             ),
+                          if (entry.key != 1 &&
+                              entry.key != 9 &&
+                              entry.value.first.ayahNumber == 1)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8, top: 2),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Text(
+                                  _basmala,
+                                  textAlign: TextAlign.center,
+                                  textDirection: TextDirection.rtl,
+                                  style: const TextStyle(
+                                    color: _ink,
+                                    fontSize: 22,
+                                    height: 1.8,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
                           Text.rich(
                             TextSpan(
                               children: [
-                                if (entry.key != 1 &&
-                                    entry.key != 9 &&
-                                    entry.value.first.ayahNumber == 1)
-                                  const TextSpan(text: '$_basmala '),
                                 for (final reference in entry.value) ...[
                                   TextSpan(
                                     text: data.surahs[reference.surahNumber - 1]
