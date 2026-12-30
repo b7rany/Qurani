@@ -150,7 +150,8 @@ void main() {
 
     await tapSectionChild(tester, 'madinah-mushaf');
     await pumpUntilFound(tester, find.text('مصحف المدينة'));
-    expect(find.byTooltip('الانتقال إلى صفحة'), findsOneWidget);
+    await pumpUntilFound(tester, find.byTooltip('الانتقال إلى صفحة'));
+    expect(find.text('الصفحة ١ من ٦٠٤'), findsOneWidget);
 
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
