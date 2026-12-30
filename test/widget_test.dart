@@ -59,6 +59,21 @@ void main() {
   );
 
   testWidgets(
+    'opens the offline Mukhtasar tafsir entry and explains its local library',
+    (tester) async {
+      await prepareApp(tester);
+      await tapVisible(tester, find.text('التفسير'));
+      await pumpUntilFound(tester, find.text('المختصر في التفسير'));
+      await tapVisible(tester, find.text('المختصر في التفسير'));
+      await pumpUntilFound(tester, find.text('الدراسة القرآنية'));
+      await pumpUntilFound(tester, find.text('تنزيل مكتبة التفسير والعلوم (214 ميغابايت)'));
+      expect(find.text('المختصر في التفسير'), findsNothing);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    },
+  );
+
+  testWidgets(
     'opens the real offline surah index',
     (tester) async {
       await prepareApp(tester);
