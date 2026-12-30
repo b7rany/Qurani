@@ -252,6 +252,13 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
       return _textEntry(book['name_ar']?.toString() ?? 'مصدر بلاغي',
         passages.map((p) => p is Map ? p['text']?.toString() ?? '' : '').where((s) => s.isNotEmpty).join('\n\n'));
     }));
+    widgets.add(_dynamicSection('التفسير بالمأثور', data['tafsirMathur'], (item) {
+      final narrators = item['narrators'] as List? ?? const [];
+      final narratorNames = narrators.whereType<Map>().map((n) => n['name_ar']?.toString() ?? '').where((n) => n.isNotEmpty).join('، ');
+      final takhrij = item['takhrij'] as List? ?? const [];
+      final body = [item['text']?.toString() ?? '', if (narratorNames.isNotEmpty) 'الرواة: $narratorNames', ...takhrij.map((v) => 'التخريج: $v')].where((v) => v.isNotEmpty).join('\\n\\n');
+      return _textEntry(item['type_ar']?.toString() ?? 'أثر مروي', body);
+    }));
     widgets.add(_dynamicSection('الموضوعات القرآنية', data['topics'], (item) {
       final parent = item['parent'] is Map ? item['parent']['name_ar']?.toString() : null;
       return _textEntry(item['name_ar']?.toString() ?? 'موضوع', parent == null ? '' : 'التصنيف: $parent');
@@ -262,8 +269,10 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     widgets.add(_dynamicSection('مناسبات الآيات والسور', data['munasabah'], _bookEntry));
     widgets.add(_dynamicSection('الأمثال القرآنية', data['parables'], _bookEntry));
     widgets.add(_dynamicSection('الوقفات التدبرية', data['reflections'], (item) {
-      final title = item['title']?.toString() ?? item['book']?['name_ar']?.toString() ?? 'وقفة تدبرية';
-      return _textEntry(title, item['text']?.toString() ?? item['content']?.toString() ?? '');
+      final author = item['author_ar']?.toString();
+      final source = item['source'] is Map ? item['source']['name_ar']?.toString() : null;
+      final title = [author, source].where((value) => value != null && value.isNotEmpty).join(' — ');
+      return _textEntry(title.isEmpty ? 'وقفة تدبرية' : title, item['text']?.toString() ?? item['content']?.toString() ?? '');
     }));
     widgets.add(_dynamicSection('معاني الكلمات وغريب القرآن', data['wordMeanings'], (item) {
       final book = item['book'] is Map ? item['book']['name_ar']?.toString() : 'مصدر المعاني';
