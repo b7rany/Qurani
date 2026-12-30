@@ -413,12 +413,6 @@ class _QuranTextPage extends StatelessWidget {
   static const _ink = Color(0xFF211B16);
   static const _green = Color(0xFF356B45);
 
-  bool _containsBasmala(String text) {
-    return text.contains('بِسْمِ') &&
-        text.contains('الرَّحْمَٰنِ') &&
-        text.contains('الرَّحِيمِ');
-  }
-
   int _juzForPage(int pageNumber) {
     const starts = <int>[
       1, 22, 42, 62, 82, 102, 121, 142, 162, 182,
@@ -513,26 +507,6 @@ class _QuranTextPage extends StatelessWidget {
                                     fontSize: 23,
                                     fontWeight: FontWeight.bold,
                                   ),
-                                ),
-                              ),
-                            ),
-                          if (entry.value.first.ayahNumber == 1 &&
-                              entry.key != 1 &&
-                              entry.key != 9 &&
-                              !_containsBasmala(
-                                data.surahs[entry.key - 1].ayahs.first,
-                              ))
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: 12),
-                              child: Text(
-                                'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                                textDirection: TextDirection.rtl,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: _ink,
-                                  fontSize: 25,
-                                  height: 1.8,
-                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),
