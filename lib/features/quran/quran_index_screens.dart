@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'quran_data.dart';
 import 'quran_last_read_position.dart';
@@ -328,6 +327,8 @@ class _QuranReadingScreenState extends State<QuranReadingScreen> {
                   onPageChanged: (index) => _onPageChanged(index, pageIndex),
                   itemBuilder: (context, index) => _QuranTextPage(
                     page: pageIndex.page(index + 1),
+                    data: data,
+                    arabicNumber: _arabicNumber,
                   ),
                 ),
               ),
@@ -389,26 +390,195 @@ class _QuranReadingResources {
 }
 
 class _QuranTextPage extends StatelessWidget {
-  const _QuranTextPage({required this.page});
+  const _QuranTextPage({
+    required this.page,
+    required this.data,
+    required this.arabicNumber,
+  });
 
   final QuranMushafPage page;
+  final QuranData data;
+  final String Function(int) arabicNumber;
+
+  static const _paper = Color(0xFFFFF9EB);
+  static const _ink = Color(0xFF211B16);
+  static const _green = Color(0xFF356B45);
+
+  int _juzForPage(int pageNumber) {
+    const starts = <int>[
+      1, 22, 42, 62, 82, 102, 121, 142, 162, 182,
+      201, 222, 242, 262, 282, 302, 322, 342, 362, 382,
+      402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
+    ];
+    for (var i = starts.length - 1; i >= 0; i--) {
+      if (pageNumber >= starts[i]) return i + 1;
+    }
+    return 1;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final pageNumber = page.number.toString().padLeft(3, '0');
+    final grouped = <int, List<QuranAyahReference>>{};
+    for (final reference in page.ayahs) {
+      grouped.putIfAbsent(reference.surahNumber, () => []).add(reference);
+    }
+    final firstSurah = page.ayahs.first.surahNumber;
+    final surah = data.surahs[firstSurah - 1];
+    final theme = Theme.of(context);
+
     return ColoredBox(
-      color: const Color(0xFFFFF9EB),
+      color: _paper,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-        child: Center(
-          child: SvgPicture.asset(
-            'assets/mushaf/hafs/$pageNumber.svg',
-            fit: BoxFit.contain,
-            semanticsLabel: 'صفحة المصحف ${page.number}',
-            placeholderBuilder: (_) => const Center(
-              child: CircularProgressIndicator(),
+        padding: const EdgeInsets.fromLTRB(15, 14, 15, 12),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  surah.name,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  'الجزء ${_arabicNumber(_juzForPage(page.number))}',
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-          ),
+            const SizedBox(height: 14),
+            Expanded(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: _paper,
+                  border: Border.all(color: const Color(0xFFD8C9A8), width: 0.8),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        for (final entry in grouped.entries) ...[
+                          if (entry.value.first.ayahNumber == 1)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 15, top: 5),
+                              child: Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 9,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: _green, width: 1.5),
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                                child: Text(
+                                  'سُورَةُ ${data.surahs[entry.key - 1].name}',
+                                  textAlign: TextAlign.center,
+                                  textDirection: TextDirection.rtl,
+                                  style: const TextStyle(
+                                    color: _ink,
+                                    fontSize: 23,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (entry.value.first.ayahNumber == 1 &&
+                              entry.key != 1 &&
+                              entry.key != 9)
+                            const Padding(
+                              padding: EdgeInsets.only(bottom: 12),
+                              child: Text(
+                                'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+                                textDirection: TextDirection.rtl,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: _ink,
+                                  fontSize: 25,
+                                  height: 1.8,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                for (final reference in entry.value) ...[
+                                  TextSpan(
+                                    text: data.surahs[reference.surahNumber - 1]
+                                        .ayahs[reference.ayahNumber - 1],
+                                  ),
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                                      child: Container(
+                                        width: 25,
+                                        height: 25,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(color: _green, width: 1.2),
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Text(
+                                          arabicNumber(reference.ayahNumber),
+                                          style: const TextStyle(
+                                            color: _green,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const TextSpan(text: ' '),
+                                ],
+                              ],
+                            ),
+                            textDirection: TextDirection.rtl,
+                            textAlign: TextAlign.justify,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: _ink,
+                              fontSize: 25,
+                              height: 2.15,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 13),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 9),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8E4D2),
+                border: Border.all(color: _green, width: 1.3),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                arabicNumber(page.number),
+                style: const TextStyle(
+                  color: _ink,
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
