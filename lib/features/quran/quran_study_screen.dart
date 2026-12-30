@@ -253,7 +253,9 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
       final parent = item['parent'] is Map ? item['parent']['name_ar']?.toString() : null;
       return _textEntry(item['name_ar']?.toString() ?? 'موضوع', parent == null ? '' : 'التصنيف: $parent');
     }));
+    widgets.add(_dynamicSection('مصادر إضافية لأسباب النزول', data['asbab'], _bookEntry));
     widgets.add(_dynamicSection('الوقف والابتداء', data['waqf'], _bookEntry));
+    widgets.add(_dynamicSection('الناسخ والمنسوخ', data['abrogation'], _bookEntry));
     widgets.add(_dynamicSection('مناسبات الآيات والسور', data['munasabah'], _bookEntry));
     widgets.add(_dynamicSection('الأمثال القرآنية', data['parables'], _bookEntry));
     widgets.add(_dynamicSection('الوقفات التدبرية', data['reflections'], (item) {
