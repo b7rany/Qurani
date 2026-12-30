@@ -34,7 +34,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     try {
       await QuranStudyDatabase.download(onProgress: (received, total) {
         if (!mounted) return;
-        setState(() { _progress = total > 0 ? (received / total).clamp(0.0, 1.0) : 0; });
+        setState(() { _progress = total > 0 ? (received / total).clamp(0.0, 1.0).toDouble() : 0; });
       });
       if (!mounted) return;
       setState(() { _installed = true; _busy = false; });
@@ -79,7 +79,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
                     items: [for (final item in surahs) DropdownMenuItem(value: item.number, child: Text(item.name, overflow: TextOverflow.ellipsis))],
                     onChanged: _busy ? null : (value) {
                       if (value == null) return;
-                      setState(() { _surah = value; _ayah = math.min(_ayah, surahs[value - 1].ayahCount); _study = null; });
+                      setState(() { _surah = value; _ayah = math.min(_ayah, surahs[value - 1].ayahCount).toInt(); _study = null; });
                     },
                   )),
                   const SizedBox(width: 10),
@@ -111,7 +111,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
                   const SizedBox(height: 8),
                   LinearProgressIndicator(value: _installed ? null : (_progress == 0 ? null : _progress)),
                   const SizedBox(height: 4),
-                  Text(_installed ? 'جارٍ تحميل بيانات الآية...' : 'جارٍ تنزيل المكتبة: \${(_progress * 100).round()}%', style: Theme.of(context).textTheme.bodySmall),
+                  Text(_installed ? 'جارٍ تحميل بيانات الآية...' : 'جارٍ تنزيل المكتبة: ${(_progress * 100).round()}%', style: Theme.of(context).textTheme.bodySmall),
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 8),
@@ -155,16 +155,16 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     widgets.add(_section('القراءات', qiraat.isEmpty
       ? const Text('لا توجد فروق قرائية مسجلة لهذه الآية في هذه القاعدة.')
       : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final item in qiraat) _textEntry('الكلمة رقم \${item['wordNo'] ?? '-'}', [
+          for (final item in qiraat) _textEntry('الكلمة رقم ${item['wordNo'] ?? '-'}', [
             item['content']?.toString() ?? '', item['note']?.toString() ?? '',
-          ].where((value) => value.trim().isNotEmpty).join('\\n')),
+          ].where((value) => value.trim().isNotEmpty).join('\n')),
           const Text('بيانات القراءات تُعرض كما وردت في المصدر، ولا تُغني عن التلقي والمشافهة على يد مقرئ متقن.', style: TextStyle(fontSize: 12)),
         ])));
 
     final info = data['surahInfo'] as Map? ?? const {};
     final parts = [info['surahNameInfo'], info['surahNujoolInfo'], info['surahGoals'], info['surahFadael']]
       .where((value) => value != null && value.toString().trim().isNotEmpty);
-    if (parts.isNotEmpty) widgets.add(_section('معلومات السورة ومقاصدها', Text(parts.map((value) => value.toString()).join('\\n\\n'))));
+    if (parts.isNotEmpty) widgets.add(_section('معلومات السورة ومقاصدها', Text(parts.map((value) => value.toString()).join('\n\n'))));
     return widgets;
   }
 
@@ -206,7 +206,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     return ListTile(
       contentPadding: EdgeInsets.zero, dense: true,
       title: Text(item['word']?.toString() ?? '', textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-      subtitle: Text(details.isEmpty ? 'لا توجد تفاصيل إضافية' : details.join('\\n')),
+      subtitle: Text(details.isEmpty ? 'لا توجد تفاصيل إضافية' : details.join('\n')),
     );
   }
 }
