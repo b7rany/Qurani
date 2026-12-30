@@ -546,7 +546,7 @@ class _QuranTextPage extends StatelessWidget {
                               ],
                             ),
                             textDirection: TextDirection.rtl,
-                            textAlign: TextAlign.justify,
+                            textAlign: TextAlign.right,
                             style: theme.textTheme.bodyLarge?.copyWith(
                               color: _ink,
                               fontSize: 25,
