@@ -89,6 +89,34 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   });
 
+  testWidgets('text reading shows basmala once at eligible surah openings', (tester) async {
+    await prepareQuranData(tester);
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+
+    const basmala = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
+    for (final surahNumber in [2, 9]) {
+      await tester.pumpWidget(
+        MaterialApp(home: QuranReadingScreen(surahNumber: surahNumber)),
+      );
+      await pumpUntilFound(tester, find.byKey(const ValueKey('quran-text-pages')));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final renderedText = tester
+          .widgetList<RichText>(find.byType(RichText))
+          .map((widget) => widget.text.toPlainText())
+          .join(' ');
+      if (surahNumber == 2) {
+        expect(renderedText.split(basmala).length - 1, 1);
+      } else {
+        expect(renderedText, isNot(contains(basmala)));
+      }
+    }
+
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
   testWidgets('last-read bookmark returns to the saved Mushaf page', (tester) async {
     SharedPreferences.setMockInitialValues({
       'quran_last_read_page': 3,
