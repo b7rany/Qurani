@@ -36,12 +36,6 @@ class _QuranRecitationScreenState extends State<QuranRecitationScreen> {
     super.dispose();
   }
 
-  Future<void> _refreshDownloadState(QuranReciter reciter, int ayahCount) async {
-    final downloaded = await QuranRecitationService.isSurahDownloaded(reciter, _surah, ayahCount);
-    if (!mounted) return;
-    setState(() => _downloaded = downloaded);
-  }
-
   Future<void> _play(QuranReciter reciter, int ayahCount) async {
     setState(() { _busy = true; _error = null; });
     try {
@@ -100,7 +94,6 @@ class _QuranRecitationScreenState extends State<QuranRecitationScreen> {
               if (!quranSnapshot.hasData) return const Center(child: CircularProgressIndicator());
               final surahs = quranSnapshot.data!.surahs;
               final selected = surahs[_surah - 1];
-              _refreshDownloadState(reciter, selected.ayahCount);
               return ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
@@ -110,7 +103,7 @@ class _QuranRecitationScreenState extends State<QuranRecitationScreen> {
                     decoration: const InputDecoration(labelText: 'القارئ', border: OutlineInputBorder()),
                     items: [for (final item in reciters) DropdownMenuItem(
                       value: item.id,
-                      child: Text('\${item.name} — \${item.bitrate}'),
+                      child: Text('${item.name} — ${item.bitrate}'),
                     )],
                     onChanged: _busy ? null : (value) {
                       if (value == null) return;
@@ -135,7 +128,7 @@ class _QuranRecitationScreenState extends State<QuranRecitationScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text('رواية حفص عن عاصم • \${selected.ayahCount} آية', style: Theme.of(context).textTheme.titleMedium),
+                          Text('رواية حفص عن عاصم • ${selected.ayahCount} آية', style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: 12),
                           FilledButton.icon(
                             onPressed: _busy ? null : () => _play(reciter, selected.ayahCount),
@@ -158,7 +151,7 @@ class _QuranRecitationScreenState extends State<QuranRecitationScreen> {
                             const SizedBox(height: 8),
                             LinearProgressIndicator(value: _progress == 0 ? null : _progress),
                             const SizedBox(height: 4),
-                            Text('التنزيل: \${(_progress * 100).round()}%', textAlign: TextAlign.center),
+                            Text('التنزيل: ${(_progress * 100).round()}%', textAlign: TextAlign.center),
                           ],
                         ],
                       ),
