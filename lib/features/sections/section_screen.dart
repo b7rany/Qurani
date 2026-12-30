@@ -6,6 +6,7 @@ import '../quran/quran_study_screen.dart';
 import '../quran/quran_recitation_screen.dart';
 import '../quran/quran_meaning_search_screen.dart';
 import '../quran/quran_topics_screen.dart';
+import '../quran/tajweed_rules_screen.dart';
 import '../sciences/allah_names_screen.dart';
 import '../quran/quran_index_screens.dart';
 import '../settings/section_display_settings.dart';
@@ -36,9 +37,14 @@ class SectionScreen extends StatelessWidget {
     BuildContext context,
     QuraniSection child,
   ) async {
-    const studySections = <String>{'tafsir-muyassar', 'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'balagha', 'tajweed', 'qiraat', 'reflection', 'waqf', 'mutashabihat', 'nasikh', 'munasabat'};
+    const studySections = <String>{'tafsir-muyassar', 'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'balagha', 'qiraat', 'reflection', 'waqf', 'mutashabihat', 'nasikh', 'munasabat'};
     if (studySections.contains(child.id)) {
       await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranStudyScreen()));
+      return;
+    }
+
+    if (child.id == 'tajweed') {
+      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const TajweedRulesScreen()));
       return;
     }
 
