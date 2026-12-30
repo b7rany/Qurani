@@ -139,22 +139,20 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   });
 
-  testWidgets('text reading is accessible from the Mushaf section', (tester) async {
+  testWidgets('Mushaf section contains only Madinah Mushaf and both indexes', (tester) async {
     await openQuranSection(tester);
-    await tapSectionChild(tester, 'text-reading');
-    await pumpUntilFound(tester, find.byKey(const ValueKey('quran-text-pages')));
-    await pumpUntilFound(tester, find.text('سورة الفاتحة'));
 
-    expect(find.text('سورة الفاتحة'), findsOneWidget);
-    final firstAyah = await tester.runAsync(() async {
-      final data = await QuranData.load();
-      return data.surahs.first.ayahs.first;
-    });
-    expect(find.textContaining(firstAyah!), findsOneWidget);
-    expect(find.byTooltip('حفظ علامة القراءة الحالية'), findsOneWidget);
-    expect(find.text('الصفحة ١ من ٦٠٤'), findsOneWidget);
+    expect(find.text('مصحف المدينة'), findsOneWidget);
+    expect(find.text('فهرس السور'), findsOneWidget);
+    expect(find.text('فهرس الآيات'), findsOneWidget);
+    expect(find.text('القراءة النصية'), findsNothing);
+    expect(find.byKey(const ValueKey('section-child-text-reading')), findsNothing);
+
+    await tapSectionChild(tester, 'madinah-mushaf');
+    await pumpUntilFound(tester, find.text('مصحف المدينة'));
+    expect(find.byTooltip('الانتقال إلى صفحة'), findsOneWidget);
 
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-  });
+  });;
 }
