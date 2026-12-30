@@ -5,14 +5,17 @@ import 'quran_study_database.dart';
 import 'quranpedia_study_service.dart';
 
 class QuranStudyScreen extends StatefulWidget {
-  const QuranStudyScreen({super.key});
+  const QuranStudyScreen({super.key, this.initialSurah = 1, this.initialAyah = 1});
+
+  final int initialSurah;
+  final int initialAyah;
   @override
   State<QuranStudyScreen> createState() => _QuranStudyScreenState();
 }
 
 class _QuranStudyScreenState extends State<QuranStudyScreen> {
-  int _surah = 1;
-  int _ayah = 1;
+  late int _surah = widget.initialSurah;
+  late int _ayah = widget.initialAyah;
   bool _checking = true, _installed = false, _busy = false;
   double _progress = 0;
   String? _error;
