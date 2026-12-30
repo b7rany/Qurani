@@ -11,6 +11,7 @@ import '../sciences/allah_names_screen.dart';
 import '../quran/quran_index_screens.dart';
 import '../settings/section_display_settings.dart';
 import '../settings/appearance_settings.dart';
+import '../library/personal_library_screen.dart';
 
 class QuraniSection {
   const QuraniSection({
@@ -37,6 +38,13 @@ class SectionScreen extends StatelessWidget {
     BuildContext context,
     QuraniSection child,
   ) async {
+    if (const {'bookmarks', 'favorites', 'collections'}.contains(child.id)) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(builder: (_) => const PersonalLibraryScreen()),
+      );
+      return;
+    }
+
     const studySections = <String>{'tafsir-muyassar', 'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'balagha', 'qiraat', 'reflection', 'waqf', 'mutashabihat', 'nasikh', 'munasabat'};
     if (studySections.contains(child.id)) {
       await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranStudyScreen()));
