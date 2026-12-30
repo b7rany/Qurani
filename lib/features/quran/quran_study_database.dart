@@ -156,4 +156,20 @@ class QuranStudyDatabase {
       'pageFawaed': pageFawaed.map((row) => row['content']).where((value) => value != null).toList(),
     };
   }
+  static Future<List<Map<String, Object?>>> searchByMeaning(String query, {int limit = 100}) async {
+    final normalized = query.trim();
+    if (normalized.length < 2) return const [];
+    final database = await QuranStudyDatabase.database();
+    final pattern = '%$normalized%';
+    final rows = await database.rawQuery(
+      'SELECT r.surahNo, r.ayahNo, r.wordNo, r.word, m.meaning '
+      'FROM word_content_meaning m '
+      'JOIN word_content_rasm r ON r.surahNo=m.surahNo AND r.ayahNo=m.ayahNo AND r.wordNo=m.wordNo '
+      'WHERE m.meaning LIKE ? OR r.word LIKE ? '
+      'ORDER BY r.surahNo, r.ayahNo, r.wordNo LIMIT ?',
+      [pattern, pattern, limit],
+    );
+    return rows;
+  }
+
 }
