@@ -17,7 +17,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const _sections = <QuraniSection>[
     QuraniSection(id: 'mushaf', icon: Icons.menu_book_rounded, title: 'المصحف', description: 'قراءة القرآن والتنقل بين السور والآيات', children: [
-      QuraniSection(id: 'text-reading', icon: Icons.subject_rounded, title: 'القراءة النصية', description: 'قراءة الآيات بالرسم العثماني مع الانتقال بين السور والآيات'),
       QuraniSection(id: 'madinah-mushaf', icon: Icons.auto_stories_rounded, title: 'مصحف المدينة', description: 'عرض صفحات المصحف بالرسم المعتمد'),
       QuraniSection(id: 'surah-index', icon: Icons.list_alt_rounded, title: 'فهرس السور', description: 'قائمة السور ومعلوماتها'),
       QuraniSection(id: 'ayah-index', icon: Icons.format_list_numbered_rounded, title: 'فهرس الآيات', description: 'الوصول إلى الآيات وأرقامها'),
@@ -109,7 +108,12 @@ class _HomeScreenState extends State<HomeScreen> {
             Card(
               child: InkWell(
                 borderRadius: BorderRadius.circular(18),
-                onTap: () => _openSection(context, _sections.first.children!.first),
+                onTap: () => _openSection(
+                  context,
+                  _sections.first.children!.firstWhere(
+                    (child) => child.id == 'madinah-mushaf',
+                  ),
+                ),
                 child: const Padding(
                   padding: EdgeInsets.all(16),
                   child: Row(children: [
