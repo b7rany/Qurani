@@ -82,6 +82,16 @@ class QuranpediaStudyService {
     return passages.where((item) => (item['passages'] as List).isNotEmpty).toList();
   }
 
+  static Future<List<Map<String, dynamic>>> loadTopics({String query = ''}) async {
+    final trimmed = query.trim();
+    final key = trimmed.isEmpty ? 'all_topics' : 'topic_search_${trimmed.hashCode}';
+    final result = await _getCached(key, '/v2/topics', query: {
+      if (trimmed.isNotEmpty) 'q': trimmed,
+      'per_page': '1000',
+    });
+    return _items(result);
+  }
+
   static Future<Map<String, dynamic>> loadAyah({required int surah, required int ayah}) async {
     final key = '$surah:$ayah';
     final futures = await Future.wait<Map<String, dynamic>>([
