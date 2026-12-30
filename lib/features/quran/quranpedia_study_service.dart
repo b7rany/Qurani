@@ -104,7 +104,7 @@ class QuranpediaStudyService {
     final passages = await Future.wait(candidates.map((book) async {
       final id = book['id'];
       if (id is! int) return <String, dynamic>{};
-      final result = await _getCached('balagha_$key\_$id', '/v2/ayahs/$key/books/$id');
+      final result = await _getCached('balagha-$key-$id', '/v2/ayahs/$key/books/$id');
       final meta = result['meta'] is Map ? Map<String, dynamic>.from(result['meta'] as Map) : <String, dynamic>{};
       return {'book': meta['book'] is Map ? meta['book'] : book, 'passages': _items(result)};
     }));
@@ -135,11 +135,11 @@ class QuranpediaStudyService {
       'topics': _items(futures[0]),
       'reflections': _items(futures[1]),
       'mutashabihat': _mutashabihatItems(futures[2]),
-      'tafsirMathur': _items(futures[6]),
+      'tafsirMathur': _items(futures[7]),
       'wordMeanings': _items(futures[3]),
       'qiraahs': _items(futures[4]),
       'syntax': _items(futures[5]),
-      'wordAnalysis': _items(futures[7]),
+      'wordAnalysis': _items(futures[6]),
       'waqf': extra[0],
       'munasabah': extra[1],
       'parables': extra[2],
