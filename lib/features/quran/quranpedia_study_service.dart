@@ -92,6 +92,25 @@ class QuranpediaStudyService {
     return _items(result);
   }
 
+
+  static Future<List<Map<String, dynamic>>> _balaghaPassages(int surah, int ayah) async {
+    final key = '$surah:$ayah';
+    final catalog = await _getCached('balagha_catalog_$key', '/v2/ayahs/$key/books',
+      query: {'kind': 'tafsir', 'language': 'ar', 'per_page': '100'});
+    final candidates = _items(catalog).where((book) {
+      final name = (book['name_ar'] ?? '').toString();
+      return name.contains('الكشاف') || name.contains('مجاز القرآن') || name.contains('البلاغة');
+    }).where((book) => book['has_text'] != false).take(4);
+    final passages = await Future.wait(candidates.map((book) async {
+      final id = book['id'];
+      if (id is! int) return <String, dynamic>{};
+      final result = await _getCached('balagha_$key\_$id', '/v2/ayahs/$key/books/$id');
+      final meta = result['meta'] is Map ? Map<String, dynamic>.from(result['meta'] as Map) : <String, dynamic>{};
+      return {'book': meta['book'] is Map ? meta['book'] : book, 'passages': _items(result)};
+    }));
+    return passages.where((item) => (item['passages'] as List).isNotEmpty).toList();
+  }
+
   static Future<Map<String, dynamic>> loadAyah({required int surah, required int ayah}) async {
     final key = '$surah:$ayah';
     final futures = await Future.wait<Map<String, dynamic>>([
@@ -101,6 +120,7 @@ class QuranpediaStudyService {
       _getCached('word_meanings_$key', '/v2/ayahs/$key/word-meanings'),
       _getCached('qiraahs_$key', '/v2/ayahs/$key/qiraahs'),
       _getCached('syntax_$key', '/v2/ayahs/$key/syntax'),
+      _getCached('words_$key', '/v2/ayahs/$key/words'),
       _getCached('tafsir_mathur_$key', '/v2/ayahs/$key/tafsir-mathur'),
     ]);
     final extra = await Future.wait<List<Map<String, dynamic>>>([
@@ -110,14 +130,7 @@ class QuranpediaStudyService {
       _bookPassages(surah, ayah, 'asbab_al_nuzul'),
       _bookPassages(surah, ayah, 'abrogation'),
     ]);
-    final balagha = await Future.wait([346, 348].map((bookId) async {
-      final result = await _getCached('balagha_${key}_$bookId', '/v2/ayahs/$key/books/$bookId');
-      final meta = result['meta'] is Map ? Map<String, dynamic>.from(result['meta'] as Map) : <String, dynamic>{};
-      return {
-        'book': meta['book'] ?? {'id': bookId, 'name_ar': bookId == 346 ? 'الكشاف عن حقائق التنزيل' : 'مجاز القرآن'},
-        'passages': _items(result),
-      };
-    }));
+    final balagha = await _balaghaPassages(surah, ayah);
     return {
       'topics': _items(futures[0]),
       'reflections': _items(futures[1]),
@@ -126,12 +139,13 @@ class QuranpediaStudyService {
       'wordMeanings': _items(futures[3]),
       'qiraahs': _items(futures[4]),
       'syntax': _items(futures[5]),
+      'wordAnalysis': _items(futures[7]),
       'waqf': extra[0],
       'munasabah': extra[1],
       'parables': extra[2],
       'asbab': extra[3],
       'abrogation': extra[4],
-      'balagha': balagha.where((item) => (item['passages'] as List).isNotEmpty).toList(),
+      'balagha': balagha,
       'source': 'الموسوعة القرآنية Quranpedia — إصدار البيانات 2026-12-28',
     };
   }
