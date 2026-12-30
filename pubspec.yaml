@@ -27,6 +27,7 @@ flutter:
   assets:
     - assets/mushaf/hafs/
     - assets/quran/quran.json
+    - assets/quran/asma_allah_alhusna.json
 
 flutter_launcher_icons:
   android: true
