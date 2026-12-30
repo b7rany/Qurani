@@ -412,6 +412,7 @@ class _QuranTextPage extends StatelessWidget {
   static const _paper = Color(0xFFFFF9EB);
   static const _ink = Color(0xFF211B16);
   static const _green = Color(0xFF356B45);
+  static const _basmala = 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ';
 
   int _juzForPage(int pageNumber) {
     const starts = <int>[
@@ -513,6 +514,10 @@ class _QuranTextPage extends StatelessWidget {
                           Text.rich(
                             TextSpan(
                               children: [
+                                if (entry.key != 1 &&
+                                    entry.key != 9 &&
+                                    entry.value.first.ayahNumber == 1)
+                                  const TextSpan(text: '$_basmala '),
                                 for (final reference in entry.value) ...[
                                   TextSpan(
                                     text: data.surahs[reference.surahNumber - 1]
