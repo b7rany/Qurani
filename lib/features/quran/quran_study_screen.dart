@@ -313,8 +313,10 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
       return _textEntry(item['word']?.toString() ?? 'موضع القراءة', lines.join('\n'));
     }));
     widgets.add(_dynamicSection('الآيات المتشابهة', data['mutashabihat'], (item) {
-      return _textEntry(item['text']?.toString() ?? item['name_ar']?.toString() ?? 'نظير قرآني',
-        item['ayahs']?.toString() ?? item['description']?.toString() ?? '');
+      final kind = item['kind']?.toString();
+      final label = kind == 'similar' ? 'متشابه قريب' : kind == 'identical' ? 'مطابق' : 'عبارة مشتركة';
+      final title = item['text']?.toString() ?? item['phrase']?.toString() ?? 'نظير قرآني';
+      return _textEntry('$title — $label', item['key']?.toString() ?? item['ayahs']?.toString() ?? item['description']?.toString() ?? '');
     }));
     widgets.add(const Padding(
       padding: EdgeInsets.symmetric(vertical: 8),
