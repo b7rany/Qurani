@@ -36,7 +36,7 @@ class SectionScreen extends StatelessWidget {
     BuildContext context,
     QuraniSection child,
   ) async {
-    const studySections = <String>{'tafsir-muyassar', 'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'balagha', 'tajweed', 'sciences-topics', 'qiraat', 'reflection', 'waqf', 'mutashabihat', 'nasikh', 'munasabat', 'topics-index'};
+    const studySections = <String>{'tafsir-muyassar', 'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'balagha', 'tajweed', 'qiraat', 'reflection', 'waqf', 'mutashabihat', 'nasikh', 'munasabat'};
     if (studySections.contains(child.id)) {
       await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranStudyScreen()));
       return;
