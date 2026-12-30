@@ -140,7 +140,6 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final pageInk = isDark ? Colors.white : Colors.black;
 
     return Scaffold(
       appBar: AppBar(
@@ -164,7 +163,9 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
           ),
         ],
       ),
-      body: Column(
+      body: ColoredBox(
+        color: isDark ? const Color(0xFF000000) : const Color(0xFFFFF9EB),
+        child: Column(
         children: [
           Expanded(
             child: _isLoading
@@ -192,10 +193,14 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
                             child: SvgPicture.asset(
                               assetPath,
                               fit: BoxFit.contain,
-                              colorFilter: ColorFilter.mode(
-                                pageInk,
-                                BlendMode.srcIn,
-                              ),
+                              colorFilter: isDark
+                                  ? const ColorFilter.matrix(<double>[
+                                      -1, 0, 0, 0, 255,
+                                      0, -1, 0, 0, 255,
+                                      0, 0, -1, 0, 255,
+                                      0, 0, 0, 1, 0,
+                                    ])
+                                  : null,
                               semanticsLabel: 'صفحة المصحف $page',
                               placeholderBuilder: (_) => const Center(
                                 child: CircularProgressIndicator(),
@@ -238,6 +243,7 @@ class _MadinahMushafScreenState extends State<MadinahMushafScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
