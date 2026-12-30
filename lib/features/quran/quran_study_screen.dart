@@ -165,6 +165,10 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     final parts = [info['surahNameInfo'], info['surahNujoolInfo'], info['surahGoals'], info['surahFadael']]
       .where((value) => value != null && value.toString().trim().isNotEmpty);
     if (parts.isNotEmpty) widgets.add(_section('معلومات السورة ومقاصدها', Text(parts.map((value) => value.toString()).join('\n\n'))));
+    widgets.add(const Padding(
+      padding: EdgeInsets.symmetric(vertical: 12),
+      child: Text('بيانات التفسير وعلوم القرآن مقدمة من Tafsir Center for Quranic Studies (https://tafsir.net) بترخيص CC BY 4.0.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+    ));
     return widgets;
   }
 
