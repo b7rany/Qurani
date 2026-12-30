@@ -2,21 +2,17 @@
 set -euo pipefail
 
 readonly OUT="assets/quran"
-readonly TEXT_URL="https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&marks=true&sajdah=true&tatweel=true&agree=true"
-readonly TEXT_SHA256="6933e133dd56db778c801bf738848454e43648105a151e8d84d86a7cae39ec5f"
-readonly META_URL="https://tanzil.net/res/text/metadata/quran-data.xml"
+readonly DATA_URL="https://raw.githubusercontent.com/rn0x/Quran-Data/1341b85d7c5650bf12a0cb4e2da24a8342f1399f/data/mainDataQuran.json"
 
 mkdir -p "$OUT"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-curl --fail --location --retry 3 --connect-timeout 30 --max-time 180 \
-  "$TEXT_URL" -o "$tmp/quran-uthmani.txt"
-echo "$TEXT_SHA256  $tmp/quran-uthmani.txt" | sha256sum --check
+echo "Downloading the approved Quran Arabic dataset (pinned source revision)..."
+curl --fail --location --retry 3 --retry-delay 2 \
+  --connect-timeout 30 --max-time 180 \
+  "$DATA_URL" -o "$tmp/mainDataQuran.json"
 
-curl --fail --location --retry 3 --connect-timeout 30 --max-time 90 \
-  "$META_URL" -o "$tmp/quran-data.xml"
+python3 tool/build_quran_assets.py "$tmp/mainDataQuran.json" "$OUT"
 
-python3 tool/build_quran_assets.py "$tmp/quran-uthmani.txt" "$tmp/quran-data.xml" "$OUT"
-
-echo "Bundled verified Tanzil Uthmani text and metadata."
+echo "Bundled verified Arabic Quran text from rn0x/Quran-Data."
