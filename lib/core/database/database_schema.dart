@@ -3,7 +3,7 @@
 /// Qur'an text and tafsir content are intentionally kept out of this schema
 /// until verified source datasets and licensing are established.
 abstract final class QuraniDatabaseSchema {
-  static const version = 1;
+  static const version = 2;
   static const fileName = 'qurani.db';
 
   static const createStatements = <String>[
@@ -36,6 +36,24 @@ abstract final class QuraniDatabaseSchema {
       ayah_number INTEGER NOT NULL CHECK (ayah_number >= 1),
       created_at TEXT NOT NULL,
       UNIQUE (surah_number, ayah_number)
+    )
+    ''',
+    '''
+    CREATE TABLE favorite_lists (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL UNIQUE,
+      created_at TEXT NOT NULL
+    )
+    ''',
+    '''
+    CREATE TABLE favorite_list_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      list_id INTEGER NOT NULL,
+      surah_number INTEGER NOT NULL CHECK (surah_number BETWEEN 1 AND 114),
+      ayah_number INTEGER NOT NULL CHECK (ayah_number >= 1),
+      created_at TEXT NOT NULL,
+      UNIQUE (list_id, surah_number, ayah_number),
+      FOREIGN KEY (list_id) REFERENCES favorite_lists(id) ON DELETE CASCADE
     )
     ''',
     '''
@@ -79,6 +97,7 @@ abstract final class QuraniDatabaseSchema {
     ''',
     'CREATE INDEX idx_bookmarks_surah ON bookmarks(surah_number, ayah_number)',
     'CREATE INDEX idx_favorites_surah ON favorites(surah_number, ayah_number)',
+    'CREATE INDEX idx_favorite_list_items_list ON favorite_list_items(list_id)',
     'CREATE INDEX idx_collection_verses_collection ON collection_verses(collection_id)',
     'CREATE INDEX idx_memorization_status ON memorization_progress(status)',
   ];
