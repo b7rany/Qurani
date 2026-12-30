@@ -51,11 +51,7 @@ class QuranRecitationService {
     final prefs = await SharedPreferences.getInstance();
     final downloadedAt = prefs.getInt(_downloadKey(reciter, surah));
     final directory = await _surahDirectory(reciter, surah);
-    if (downloadedAt == null || DateTime.now().millisecondsSinceEpoch - downloadedAt > const Duration(days: 7).inMilliseconds) {
-      if (await directory.exists()) await directory.delete(recursive: true);
-      await prefs.remove(_downloadKey(reciter, surah));
-      return false;
-    }
+    if (downloadedAt == null) return false;
     for (var ayah = 1; ayah <= ayahCount; ayah++) {
       if (!await File('${directory.path}/${_fileName(surah, ayah)}').exists()) return false;
     }
@@ -104,12 +100,10 @@ class QuranRecitationService {
     required int surah,
     required int ayahCount,
   }) async {
-    final completeOffline = await isSurahDownloaded(reciter, surah, ayahCount);
+    // Keep partial downloads: playback can use local files for downloaded
+    // ayahs and stream only the missing ones; a later download can resume. 
+    await isSurahDownloaded(reciter, surah, ayahCount);
     final directory = await _surahDirectory(reciter, surah);
-    if (!completeOffline && await directory.exists()) {
-      await directory.delete(recursive: true);
-      await directory.create(recursive: true);
-    }
     final sources = <AudioSource>[];
     for (var ayah = 1; ayah <= ayahCount; ayah++) {
       final file = File('${directory.path}/${_fileName(surah, ayah)}');
@@ -122,23 +116,14 @@ class QuranRecitationService {
 
 
   static Future<void> cleanupExpiredDownloads() async {
+    // Do not expire user downloads: they are expected to remain available
+    // until the user explicitly deletes them or uninstalls the app.
     final root = await getApplicationSupportDirectory();
     final recitations = Directory('${root.path}/recitations');
     if (!await recitations.exists()) return;
-    final prefs = await SharedPreferences.getInstance();
-    final now = DateTime.now().millisecondsSinceEpoch;
-    await for (final reciterDirectory in recitations.list(followLinks: false)) {
-      if (reciterDirectory is! Directory) continue;
-      await for (final surahDirectory in reciterDirectory.list(followLinks: false)) {
-        if (surahDirectory is! Directory) continue;
-        final surah = int.tryParse(surahDirectory.uri.pathSegments.where((part) => part.isNotEmpty).last);
-        if (surah == null) continue;
-        final key = 'recitation_downloaded_at_${reciterDirectory.uri.pathSegments.where((part) => part.isNotEmpty).last}_$surah';
-        final downloadedAt = prefs.getInt(key);
-        if (downloadedAt == null || now - downloadedAt > const Duration(days: 7).inMilliseconds) {
-          await surahDirectory.delete(recursive: true);
-          await prefs.remove(key);
-        }
+    await for (final entity in recitations.list(recursive: true, followLinks: false)) {
+      if (entity is File && entity.path.endsWith('.part')) {
+        await entity.delete();
       }
     }
   }
