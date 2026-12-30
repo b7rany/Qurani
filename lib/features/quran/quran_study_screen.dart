@@ -51,7 +51,9 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
   Future<void> _loadStudy() async {
     setState(() { _busy = true; _error = null; });
     try {
-      final result = await QuranStudyDatabase.readAyah(surah: _surah, ayah: _ayah);
+      final pageIndex = await QuranPageIndex.load();
+      final page = pageIndex.pageForAyah(_surah, _ayah);
+      final result = await QuranStudyDatabase.readAyah(surah: _surah, ayah: _ayah, page: page);
       if (!mounted) return;
       setState(() { _study = result; _busy = false; _quranpedia = null; });
       _loadSupplementaryStudy();
@@ -153,10 +155,21 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     final data = _study!;
     final widgets = <Widget>[];
     final tafsirs = data['tafsirs'] as List<dynamic>? ?? const [];
+    const tafsirSources = <String, String>{
+      'تفسير الطبري': 'أبو جعفر الطبري (ت 310هـ) — جامع البيان',
+      'تفسير ابن كثير': 'إسماعيل بن كثير (ت 774هـ) — تفسير القرآن العظيم',
+      'تفسير البغوي': 'الحسين بن مسعود البغوي (ت 510هـ) — معالم التنزيل',
+      'تفسير السعدي': 'عبد الرحمن السعدي (ت 1376هـ) — تيسير الكريم الرحمن',
+      'التفسير الميسر': 'مجمع الملك فهد لطباعة المصحف الشريف',
+      'المختصر في التفسير': 'مركز تفسير للدراسات القرآنية',
+    };
     widgets.add(_section('التفاسير', tafsirs.isEmpty
       ? const Text('لا يتوفر نص تفسير لهذه الآية في المصادر المحمّلة.')
       : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final item in tafsirs) _textEntry(item['title']?.toString() ?? 'تفسير', item['text']?.toString() ?? ''),
+          for (final item in tafsirs) _textEntry(
+            '${item['title'] ?? 'تفسير'} — ${tafsirSources[item['title']] ?? 'المصدر مثبت في بيانات القاعدة'}',
+            item['text']?.toString() ?? '',
+          ),
         ])));
     widgets.add(_section('أسباب النزول', Text(_valueOrEmpty(data['nuzool'], 'لم يُسجّل سبب نزول لهذه الآية في قاعدة البيانات.'))));
     widgets.add(_section('أحكام التجويد', Text(_valueOrEmpty(data['tajweed'], 'لا تتوفر علامات تجويد تفصيلية لهذه الآية في هذه القاعدة.'))));
@@ -179,6 +192,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
 
     final info = data['surahInfo'] as Map? ?? const {};
     final stats = data['surahStats'] as Map? ?? const {};
+    final pageFawaed = data['pageFawaed'] as List? ?? const [];
     final parts = [info['surahNameInfo'], info['surahNujoolInfo'], info['surahGoals'], info['surahFadael']]
       .where((value) => value != null && value.toString().trim().isNotEmpty);
     if (parts.isNotEmpty) widgets.add(_section('معلومات السورة ومقاصدها', Text(parts.map((value) => value.toString()).join('\n\n'))));
