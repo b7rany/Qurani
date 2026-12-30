@@ -17,7 +17,7 @@ class QuranpediaStudyService {
         'Accept': 'application/json',
         'User-Agent': 'Qurani/1.0 (offline Quran study app)',
       }).timeout(const Duration(seconds: 18));
-      if (response.statusCode != 200) throw Exception('Quranpedia HTTP \${response.statusCode}');
+      if (response.statusCode != 200) throw Exception('Quranpedia HTTP ${response.statusCode}');
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map) throw const FormatException('صيغة استجابة غير متوقعة');
       final result = Map<String, dynamic>.from(decoded);
@@ -41,13 +41,13 @@ class QuranpediaStudyService {
 
   static Future<List<Map<String, dynamic>>> _bookPassages(int surah, int ayah, String kind, {int limit = 3}) async {
     final key = '$surah:$ayah';
-    final catalog = await _getCached('books_\${key}_$kind', '/v2/ayahs/$key/books',
+    final catalog = await _getCached('books_${key}_$kind', '/v2/ayahs/$key/books',
       query: {'kind': kind, 'language': 'ar'});
     final books = _items(catalog).take(limit);
     final passages = await Future.wait(books.map((book) async {
       final id = book['id'];
       if (id is! int) return <String, dynamic>{};
-      final result = await _getCached('book_\${key}_$id', '/v2/ayahs/$key/books/$id');
+      final result = await _getCached('book_${key}_$id', '/v2/ayahs/$key/books/$id');
       final meta = result['meta'] is Map ? Map<String, dynamic>.from(result['meta'] as Map) : <String, dynamic>{};
       return {
         'book': meta['book'] is Map ? meta['book'] : book,
@@ -73,7 +73,7 @@ class QuranpediaStudyService {
       _bookPassages(surah, ayah, 'parables'),
     ]);
     final balagha = await Future.wait([346, 348].map((bookId) async {
-      final result = await _getCached('balagha_\${key}_$bookId', '/v2/ayahs/$key/books/$bookId');
+      final result = await _getCached('balagha_${key}_$bookId', '/v2/ayahs/$key/books/$bookId');
       final meta = result['meta'] is Map ? Map<String, dynamic>.from(result['meta'] as Map) : <String, dynamic>{};
       return {
         'book': meta['book'] ?? {'id': bookId, 'name_ar': bookId == 346 ? 'الكشاف عن حقائق التنزيل' : 'مجاز القرآن'},
