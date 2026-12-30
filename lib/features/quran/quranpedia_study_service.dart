@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,24 +12,34 @@ class QuranpediaStudyService {
   static Future<Map<String, dynamic>> _getCached(String key, String path, {Map<String, String>? query}) async {
     final prefs = await SharedPreferences.getInstance();
     final cacheKey = '$_cachePrefix$key';
+
+    // Offline-first: a previously fetched response is returned immediately.
+    // This avoids waiting for a network timeout when the device is offline.
+    final cached = prefs.getString(cacheKey);
+    if (cached != null) {
+      try {
+        final decoded = jsonDecode(cached);
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      } on FormatException {
+        await prefs.remove(cacheKey);
+      }
+    }
+
     try {
       final uri = Uri.https(_api, path, query);
       final response = await _client.get(uri, headers: {
         'Accept': 'application/json',
         'User-Agent': 'Qurani/1.0 (offline Quran study app)',
       }).timeout(const Duration(seconds: 18));
-      if (response.statusCode != 200) throw Exception('Quranpedia HTTP ${response.statusCode}');
+      if (response.statusCode != 200) {
+        throw HttpException('Quranpedia HTTP ${response.statusCode}');
+      }
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map) throw const FormatException('صيغة استجابة غير متوقعة');
       final result = Map<String, dynamic>.from(decoded);
       await prefs.setString(cacheKey, jsonEncode(result));
       return result;
     } catch (_) {
-      final cached = prefs.getString(cacheKey);
-      if (cached != null) {
-        final decoded = jsonDecode(cached);
-        if (decoded is Map) return Map<String, dynamic>.from(decoded);
-      }
       return {'data': <dynamic>[], 'offline': true};
     }
   }
