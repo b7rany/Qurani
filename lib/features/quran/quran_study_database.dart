@@ -128,11 +128,15 @@ class QuranStudyDatabase {
       [surah, ayah],
     );
     final qiraat = await db.rawQuery(
-      'SELECT wordNo, content, note FROM qeraat_info WHERE surahNo = ? AND ayahNo = ? ORDER BY wordNo',
+      "SELECT wordNo, content, note FROM qeraat_info WHERE surahNo = ? AND ayahNo = ? AND content LIKE '@%' ORDER BY wordNo",
       [surah, ayah],
     );
     final surahInfo = await db.rawQuery(
       'SELECT surahNameInfo, surahNujoolInfo, surahFadael, surahGoals FROM surah_content WHERE surahNo = ?',
+      [surah],
+    );
+    final surahStats = await db.rawQuery(
+      'SELECT surahName, makkiMadani, revelationSeq, ayahCount, wordCount, charCount, uniqueAyahCount, repeatedAyahs, sujud, longestWord, mostFreqWord FROM surah_stats WHERE surahNo = ?',
       [surah],
     );
 
@@ -144,6 +148,7 @@ class QuranStudyDatabase {
       'words': words,
       'qiraat': qiraat,
       'surahInfo': surahInfo.isEmpty ? <String, Object?>{} : surahInfo.first,
+      'surahStats': surahStats.isEmpty ? <String, Object?>{} : surahStats.first,
     };
   }
 }
