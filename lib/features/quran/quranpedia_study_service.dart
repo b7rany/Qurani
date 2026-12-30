@@ -146,7 +146,7 @@ class QuranpediaStudyService {
       'asbab': extra[3],
       'abrogation': extra[4],
       'balagha': balagha,
-      'source': 'الموسوعة القرآنية Quranpedia — إصدار البيانات 2026-12-28',
+      'source': 'الموسوعة القرآنية Quranpedia — إصدار البيانات 2026-12-29',
     };
   }
 }
