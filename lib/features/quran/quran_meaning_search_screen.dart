@@ -122,7 +122,7 @@ class _QuranMeaningSearchScreenState extends State<QuranMeaningSearchScreen> {
                   final surah = item['surahNo'] as int;
                   final ayah = item['ayahNo'] as int;
                   return ListTile(
-                    title: Text('${item['word'] ?? ''}  •  سورة $surah، الآية $ayah', textDirection: TextDirection.rtl),
+                    title: Text("${item['word'] ?? ''}  •  سورة $surah، الآية $ayah", textDirection: TextDirection.rtl),
                     subtitle: Text(item['meaning']?.toString() ?? '', maxLines: 3, overflow: TextOverflow.ellipsis),
                     trailing: const Icon(Icons.chevron_left),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
