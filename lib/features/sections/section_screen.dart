@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../mushaf/madinah_mushaf_screen.dart';
+import '../quran/quran_study_screen.dart';
 import '../sciences/allah_names_screen.dart';
 import '../quran/quran_index_screens.dart';
 import '../settings/section_display_settings.dart';
@@ -32,6 +33,12 @@ class SectionScreen extends StatelessWidget {
     BuildContext context,
     QuraniSection child,
   ) async {
+    const studySections = <String>{'tafsir-muyassar', 'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'tajweed', 'sciences-topics', 'qiraat', 'reflection'};
+    if (studySections.contains(child.id)) {
+      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranStudyScreen()));
+      return;
+    }
+
     if (child.id == 'allah-names') {
       await Navigator.of(context).push<void>(
         MaterialPageRoute<void>(builder: (_) => const AllahNamesScreen()),
