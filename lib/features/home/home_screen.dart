@@ -52,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
       QuraniSection(id: 'topics-index', icon: Icons.category_outlined, title: 'الفهرس الموضوعي', description: 'تصنيف الآيات حسب الموضوعات'),
       QuraniSection(id: 'duas', icon: Icons.volunteer_activism_outlined, title: 'الأدعية القرآنية', description: 'فهرس الأدعية الواردة في القرآن'),
       QuraniSection(id: 'reflection', icon: Icons.spa_outlined, title: 'التدبر والفوائد', description: 'فوائد وإضاءات مرتبطة بالآيات'),
+      QuraniSection(id: 'allah-names', icon: Icons.auto_awesome_rounded, title: 'أسماء الله الحسنى', description: 'الأسماء التسعة والتسعون ومعانيها وشواهدها'),
     ]),
     QuraniSection(id: 'memorization', icon: Icons.psychology_alt_outlined, title: 'الحفظ والمراجعة', description: 'متابعة الحفظ وتنظيم المراجعة', children: [
       QuraniSection(id: 'memorization-plan', icon: Icons.event_note_rounded, title: 'خطة الحفظ', description: 'تنظيم تقدم الحفظ الشخصي'),
