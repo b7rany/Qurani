@@ -84,7 +84,7 @@ class QuranpediaStudyService {
 
   static Future<List<Map<String, dynamic>>> loadTopics({String query = ''}) async {
     final trimmed = query.trim();
-    final key = trimmed.isEmpty ? 'all_topics' : 'topic_search_${trimmed.hashCode}';
+    final key = trimmed.isEmpty ? 'all_topics' : 'topic_search_${Uri.encodeComponent(trimmed)}';
     final result = await _getCached(key, '/v2/topics', query: {
       if (trimmed.isNotEmpty) 'q': trimmed,
       'per_page': '1000',
