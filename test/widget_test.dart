@@ -59,7 +59,7 @@ void main() {
   );
 
   testWidgets(
-    'opens the offline Mukhtasar tafsir entry and explains its local library',
+    'opens the Quran study screen from the Mukhtasar tafsir entry',
     (tester) async {
       await prepareApp(tester);
       await tapVisible(tester, find.text('التفسير'));
@@ -67,7 +67,8 @@ void main() {
       await tapVisible(tester, find.text('المختصر في التفسير'));
       await pumpUntilFound(tester, find.text('الدراسة القرآنية'));
       expect(find.text('الدراسة القرآنية'), findsOneWidget);
-      expect(find.text('المختصر في التفسير'), findsNothing);
+      expect(find.text('السورة'), findsOneWidget);
+      expect(find.text('الآية'), findsOneWidget);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
     },
