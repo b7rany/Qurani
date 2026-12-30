@@ -523,6 +523,7 @@ class _QuranTextPage extends StatelessWidget {
                                   textAlign: TextAlign.center,
                                   textDirection: TextDirection.rtl,
                                   style: const TextStyle(
+                                    fontFamily: 'QuraniUthmanic',
                                     color: _ink,
                                     fontSize: 22,
                                     height: 1.8,
@@ -569,6 +570,7 @@ class _QuranTextPage extends StatelessWidget {
                             textDirection: TextDirection.rtl,
                             textAlign: TextAlign.right,
                             style: theme.textTheme.bodyLarge?.copyWith(
+                              fontFamily: 'QuraniUthmanic',
                               color: _ink,
                               fontSize: 25,
                               height: 2.15,
