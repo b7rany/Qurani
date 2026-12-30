@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class QuranpediaStudyService {
   QuranpediaStudyService._();
   static const _api = 'api.quranpedia.net';
-  static const _cachePrefix = 'quranpedia_2026_12_28_';
+  static const _cachePrefix = 'quranpedia_2026_12_29_';
   static final http.Client _client = http.Client();
 
   static Future<Map<String, dynamic>> _getCached(String key, String path, {Map<String, String>? query}) async {
