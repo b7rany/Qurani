@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qurani/app.dart';
 import 'package:qurani/features/quran/quran_data.dart';
+import 'package:qurani/features/quran/quran_index_screens.dart';
 
 void main() {
   setUp(() {
