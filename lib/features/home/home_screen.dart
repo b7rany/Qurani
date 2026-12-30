@@ -22,9 +22,10 @@ class _HomeScreenState extends State<HomeScreen> {
       QuraniSection(id: 'ayah-index', icon: Icons.format_list_numbered_rounded, title: 'فهرس الآيات', description: 'الوصول إلى الآيات وأرقامها'),
     ]),
     QuraniSection(id: 'tafsir', icon: Icons.auto_stories_rounded, title: 'التفسير', description: 'التفاسير والمقارنة وأسباب النزول', children: [
-      QuraniSection(id: 'tafsir-muyassar', icon: Icons.menu_book_rounded, title: 'التفسير الميسر', description: 'شرح ميسر لمعاني الآيات'),
+      QuraniSection(id: 'tafsir-muyassar', icon: Icons.menu_book_rounded, title: 'التفسير الميسر', description: 'شرح ميسر لمعاني الآيات — متاح دون اتصال'),
+      QuraniSection(id: 'tafsir-mukhtasar', icon: Icons.auto_stories_rounded, title: 'المختصر في التفسير', description: 'تفسير موجز من مركز تفسير — يعمل دون اتصال بعد تنزيل المكتبة'),
       QuraniSection(id: 'tafsir-compare', icon: Icons.compare_rounded, title: 'مقارنة التفاسير', description: 'عرض التفاسير المعتمدة جنباً إلى جنب'),
-      QuraniSection(id: 'asbab', icon: Icons.history_edu_rounded, title: 'أسباب النزول', description: 'الروايات والمصادر المتعلقة بأسباب النزول'),
+      QuraniSection(id: 'asbab', icon: Icons.history_edu_rounded, title: 'أسباب النزول', description: 'بيانات أسباب النزول المحلية — دون اتصال بعد تنزيل المكتبة'),
       QuraniSection(id: 'word-meanings', icon: Icons.translate_rounded, title: 'معاني الكلمات', description: 'شرح المفردات وغريب القرآن'),
       QuraniSection(id: 'irab-balagha', icon: Icons.account_tree_rounded, title: 'الإعراب والبلاغة', description: 'الإعراب واللطائف البيانية من مصادرها'),
       QuraniSection(id: 'balagha', icon: Icons.auto_awesome_outlined, title: 'البلاغة والبيان', description: 'نصوص من الكشاف ومجاز القرآن'),
@@ -47,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
       QuraniSection(id: 'player', icon: Icons.play_circle_outline_rounded, title: 'مشغل التلاوة', description: 'التشغيل والتكرار والتحكم بالتنقل'),
     ]),
     QuraniSection(id: 'sciences', icon: Icons.school_outlined, title: 'علوم القرآن', description: 'موضوعات قرآنية ومعارف مساندة', children: [
-      QuraniSection(id: 'tajweed', icon: Icons.graphic_eq_rounded, title: 'أحكام التجويد', description: 'قواعد التجويد وعلاماتها'),
+      QuraniSection(id: 'tajweed', icon: Icons.graphic_eq_rounded, title: 'أحكام التجويد', description: 'قواعد رواية حفص المضمّنة — متاحة دون اتصال'),
       QuraniSection(id: 'qiraat', icon: Icons.record_voice_over_rounded, title: 'القراءات القرآنية', description: 'مواضع اختلاف القراءات الواردة في المصدر'),
       QuraniSection(id: 'sciences-topics', icon: Icons.menu_book_rounded, title: 'موضوعات علوم القرآن', description: 'موضوعات ومباحث مختارة من علوم القرآن'),
       QuraniSection(id: 'topics-index', icon: Icons.category_outlined, title: 'الفهرس الموضوعي', description: 'تصنيف الآيات حسب الموضوعات'),
