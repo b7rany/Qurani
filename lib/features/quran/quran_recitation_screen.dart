@@ -191,7 +191,7 @@ class _QuranRecitationScreenState extends State<QuranRecitationScreen> {
                     Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                   const SizedBox(height: 8),
                   const Text(
-                    'التنزيل يبدأ بطلب منك، وتحفظ الملفات داخل مساحة التطبيق الخاصة ولا تُصدّر. المصدر الصوتي EveryAyah، مع نسبة التلاوة إلى القارئ ومركز Quran Foundation.',
+                    'Quran data provided by Quran Foundation. التسجيلات من EveryAyah.com؛ وتُنسب إلى القارئ. التنزيل يبدأ بطلب منك، وتحفظ الملفات داخل مساحة التطبيق الخاصة ولا تُصدّر.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12),
                   ),
