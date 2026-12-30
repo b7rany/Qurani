@@ -1,0 +1,97 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+
+class QuranpediaStudyService {
+  QuranpediaStudyService._();
+  static const _api = 'api.quranpedia.net';
+  static const _cachePrefix = 'quranpedia_2026_12_28_';
+  static final http.Client _client = http.Client();
+
+  static Future<Map<String, dynamic>> _getCached(String key, String path, {Map<String, String>? query}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final cacheKey = '$_cachePrefix$key';
+    try {
+      final uri = Uri.https(_api, path, query);
+      final response = await _client.get(uri, headers: {
+        'Accept': 'application/json',
+        'User-Agent': 'Qurani/1.0 (offline Quran study app)',
+      }).timeout(const Duration(seconds: 18));
+      if (response.statusCode != 200) throw Exception('Quranpedia HTTP \${response.statusCode}');
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map) throw const FormatException('صيغة استجابة غير متوقعة');
+      final result = Map<String, dynamic>.from(decoded);
+      await prefs.setString(cacheKey, jsonEncode(result));
+      return result;
+    } catch (_) {
+      final cached = prefs.getString(cacheKey);
+      if (cached != null) {
+        final decoded = jsonDecode(cached);
+        if (decoded is Map) return Map<String, dynamic>.from(decoded);
+      }
+      return {'data': <dynamic>[], 'offline': true};
+    }
+  }
+
+  static List<Map<String, dynamic>> _items(Map<String, dynamic> response) {
+    final data = response['data'];
+    if (data is! List) return const [];
+    return data.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+  }
+
+  static Future<List<Map<String, dynamic>>> _bookPassages(int surah, int ayah, String kind, {int limit = 3}) async {
+    final key = '$surah:$ayah';
+    final catalog = await _getCached('books_\${key}_$kind', '/v2/ayahs/$key/books',
+      query: {'kind': kind, 'language': 'ar'});
+    final books = _items(catalog).take(limit);
+    final passages = await Future.wait(books.map((book) async {
+      final id = book['id'];
+      if (id is! int) return <String, dynamic>{};
+      final result = await _getCached('book_\${key}_$id', '/v2/ayahs/$key/books/$id');
+      final meta = result['meta'] is Map ? Map<String, dynamic>.from(result['meta'] as Map) : <String, dynamic>{};
+      return {
+        'book': meta['book'] is Map ? meta['book'] : book,
+        'passages': _items(result),
+      };
+    }));
+    return passages.where((item) => (item['passages'] as List).isNotEmpty).toList();
+  }
+
+  static Future<Map<String, dynamic>> loadAyah({required int surah, required int ayah}) async {
+    final key = '$surah:$ayah';
+    final futures = await Future.wait<Map<String, dynamic>>([
+      _getCached('topics_$key', '/v2/ayahs/$key/topics'),
+      _getCached('reflections_$key', '/v2/ayahs/$key/reflections'),
+      _getCached('mutashabihat_$key', '/v2/ayahs/$key/mutashabihat'),
+      _getCached('word_meanings_$key', '/v2/ayahs/$key/word-meanings'),
+      _getCached('qiraahs_$key', '/v2/ayahs/$key/qiraahs'),
+      _getCached('syntax_$key', '/v2/ayahs/$key/syntax'),
+    ]);
+    final extra = await Future.wait<List<Map<String, dynamic>>>([
+      _bookPassages(surah, ayah, 'waqf'),
+      _bookPassages(surah, ayah, 'munasabah'),
+      _bookPassages(surah, ayah, 'parables'),
+    ]);
+    final balagha = await Future.wait([346, 348].map((bookId) async {
+      final result = await _getCached('balagha_\${key}_$bookId', '/v2/ayahs/$key/books/$bookId');
+      final meta = result['meta'] is Map ? Map<String, dynamic>.from(result['meta'] as Map) : <String, dynamic>{};
+      return {
+        'book': meta['book'] ?? {'id': bookId, 'name_ar': bookId == 346 ? 'الكشاف عن حقائق التنزيل' : 'مجاز القرآن'},
+        'passages': _items(result),
+      };
+    }));
+    return {
+      'topics': _items(futures[0]),
+      'reflections': _items(futures[1]),
+      'mutashabihat': _items(futures[2]),
+      'wordMeanings': _items(futures[3]),
+      'qiraahs': _items(futures[4]),
+      'syntax': _items(futures[5]),
+      'waqf': extra[0],
+      'munasabah': extra[1],
+      'parables': extra[2],
+      'balagha': balagha.where((item) => (item['passages'] as List).isNotEmpty).toList(),
+      'source': 'الموسوعة القرآنية Quranpedia — إصدار البيانات 2026-12-28',
+    };
+  }
+}
