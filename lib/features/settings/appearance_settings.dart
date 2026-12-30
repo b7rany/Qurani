@@ -14,12 +14,6 @@ class AppearanceSettingsScreen extends StatefulWidget {
 class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
   ThemeMode _mode = QuraniApp.themeModeNotifier.value;
 
-  String get _value => switch (_mode) {
-        ThemeMode.light => 'light',
-        ThemeMode.dark => 'dark',
-        ThemeMode.system => 'system',
-      };
-
   Future<void> _selectMode(ThemeMode mode) async {
     setState(() => _mode = mode);
     QuraniApp.themeModeNotifier.value = mode;
