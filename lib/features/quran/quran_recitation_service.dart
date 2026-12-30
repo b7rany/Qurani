@@ -123,7 +123,7 @@ class QuranRecitationService {
 
   static Future<void> cleanupExpiredDownloads() async {
     final root = await getApplicationSupportDirectory();
-    final recitations = Directory('\${root.path}/recitations');
+    final recitations = Directory('${root.path}/recitations');
     if (!await recitations.exists()) return;
     final prefs = await SharedPreferences.getInstance();
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -133,7 +133,7 @@ class QuranRecitationService {
         if (surahDirectory is! Directory) continue;
         final surah = int.tryParse(surahDirectory.uri.pathSegments.where((part) => part.isNotEmpty).last);
         if (surah == null) continue;
-        final key = 'recitation_downloaded_at_\${reciterDirectory.uri.pathSegments.where((part) => part.isNotEmpty).last}_$surah';
+        final key = 'recitation_downloaded_at_${reciterDirectory.uri.pathSegments.where((part) => part.isNotEmpty).last}_$surah';
         final downloadedAt = prefs.getInt(key);
         if (downloadedAt == null || now - downloadedAt > const Duration(days: 7).inMilliseconds) {
           await surahDirectory.delete(recursive: true);
