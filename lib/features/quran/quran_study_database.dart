@@ -90,7 +90,7 @@ class QuranStudyDatabase {
     if (db != null && db.isOpen) await db.close();
   }
 
-  static Future<Map<String, dynamic>> readAyah({required int surah, required int ayah}) async {
+  static Future<Map<String, dynamic>> readAyah({required int surah, required int ayah, required int page}) async {
     final db = await database();
 
     Future<String?> readText(String sql) async {
@@ -139,6 +139,10 @@ class QuranStudyDatabase {
       'SELECT surahName, makkiMadani, revelationSeq, ayahCount, wordCount, charCount, uniqueAyahCount, repeatedAyahs, sujud, longestWord, mostFreqWord FROM surah_stats WHERE surahNo = ?',
       [surah],
     );
+    final pageFawaed = await db.rawQuery(
+      'SELECT content FROM mokhtasar_fawaed WHERE page = ? ORDER BY rowid',
+      [page],
+    );
 
     return {
       'tafsirs': tafsirs,
@@ -149,6 +153,7 @@ class QuranStudyDatabase {
       'qiraat': qiraat,
       'surahInfo': surahInfo.isEmpty ? <String, Object?>{} : surahInfo.first,
       'surahStats': surahStats.isEmpty ? <String, Object?>{} : surahStats.first,
+      'pageFawaed': pageFawaed.map((row) => row['content']).where((value) => value != null).toList(),
     };
   }
 }
