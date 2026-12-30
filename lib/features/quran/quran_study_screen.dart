@@ -288,6 +288,15 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
       return _textEntry(book ?? 'مصدر المعاني', words.whereType<Map>().map((w) =>
         '${w['text'] ?? ''}: ${w['meaning'] ?? ''}').join('\n'));
     }));
+    widgets.add(_dynamicSection('التحليل الصرفي والجذور', data['wordAnalysis'], (item) {
+      final segments = item['segments'] as List? ?? const [];
+      final details = <String>[
+        if (item['root'] != null) 'الجذر: ${item['root']}',
+        if (item['lemma'] != null) 'المدخل المعجمي: ${item['lemma']}',
+        ...segments.whereType<Map>().map((segment) => segment['description_ar']?.toString() ?? '').where((text) => text.isNotEmpty),
+      ];
+      return _textEntry(item['text']?.toString() ?? 'كلمة', details.join('\\n'));
+    }));
     widgets.add(_dynamicSection('الإعراب النحوي التفصيلي', data['syntax'], (item) {
       final words = item['words'] as List? ?? const [];
       final lines = <String>[];
@@ -320,7 +329,7 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
     }));
     widgets.add(const Padding(
       padding: EdgeInsets.symmetric(vertical: 8),
-      child: Text('المصادر الإضافية: الموسوعة القرآنية Quranpedia. تُحفظ النتائج التي سبق جلبها لتتاح لاحقاً دون اتصال.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+      child: Text('المصادر الإضافية: الموسوعة القرآنية Quranpedia. التحليل الصرفي من Quranic Arabic Corpus؛ تُحفظ النتائج التي سبق جلبها لتتاح لاحقاً دون اتصال.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
     ));
     return widgets;
   }
