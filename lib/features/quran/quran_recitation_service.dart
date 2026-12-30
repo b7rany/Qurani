@@ -70,8 +70,13 @@ class QuranRecitationService {
             throw HttpException('تعذر تنزيل الآية $ayah من السورة $surah (HTTP ${response.statusCode}).');
           }
           final temporary = File('${file.path}.part');
-          await temporary.writeAsBytes(response.bodyBytes, flush: true);
-          await temporary.rename(file.path);
+          try {
+            await temporary.writeAsBytes(response.bodyBytes, flush: true);
+            await temporary.rename(file.path);
+          } catch (_) {
+            if (await temporary.exists()) await temporary.delete();
+            rethrow;
+          }
           await Future<void>.delayed(const Duration(milliseconds: 100));
         }
         completed++;
