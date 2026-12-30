@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../sections/section_screen.dart';
-import '../quran/quran_recitation_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -86,11 +85,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadLayout() async {
-    try {
-      await QuranRecitationService.cleanupExpiredDownloads();
-    } catch (_) {
-      // A storage plugin may be unavailable in widget tests or restricted environments.
-    }
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
