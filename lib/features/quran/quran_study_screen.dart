@@ -126,8 +126,13 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
                   SizedBox(width: double.infinity, child: FilledButton.icon(
                     onPressed: _busy ? null : _loadStudy,
                     icon: const Icon(Icons.menu_book_rounded),
-                    label: const Text('عرض دراسة الآية'),
+                    label: const Text('عرض دراسة الآية دون اتصال'),
                   )),
+                OutlinedButton.icon(
+                  onPressed: _supplementBusy ? null : _loadSupplementaryStudy,
+                  icon: const Icon(Icons.cloud_download_outlined),
+                  label: const Text('جلب الموضوعات والوقفات والقراءات والبلاغة'),
+                ),
                 if (_busy && !_checking) ...[
                   const SizedBox(height: 8),
                   LinearProgressIndicator(value: _installed ? null : (_progress == 0 ? null : _progress)),
@@ -143,10 +148,13 @@ class _QuranStudyScreenState extends State<QuranStudyScreen> {
             ),
             const Divider(height: 1),
             Expanded(child: _study == null
-              ? Center(child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(_installed ? 'اختر السورة والآية ثم اضغط «عرض دراسة الآية».' : 'تُنزّل المكتبة مرة واحدة، ثم تصبح التفاسير والعلوم متاحة دون اتصال.', textAlign: TextAlign.center),
-                ))
+              ? ListView(padding: const EdgeInsets.all(12), children: [
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(_installed ? 'اختر السورة والآية ثم اضغط «عرض دراسة الآية دون اتصال».' : 'يمكنك جلب معلومات الآية الآن، أو تنزيل المكتبة المحلية الكبيرة لاستخدام التفاسير والتحليل دون اتصال.', textAlign: TextAlign.center),
+                  ),
+                  ..._buildQuranpediaSections(),
+                ])
               : ListView(padding: const EdgeInsets.all(12), children: _buildStudySections())),
           ]);
         },
