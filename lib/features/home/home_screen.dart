@@ -110,25 +110,39 @@ class _HomeScreenState extends State<HomeScreen> {
             QuraniPressable(
               child: Card(
                 child: InkWell(
-                borderRadius: BorderRadius.circular(18),
-                onTap: () => _openSection(
-                  context,
-                  _sections.first.children!.firstWhere(
-                    (child) => child.id == 'madinah-mushaf',
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => _openSection(
+                    context,
+                    _sections.first.children!.firstWhere(
+                      (child) => child.id == 'madinah-mushaf',
+                    ),
                   ),
-                ),
-                child: const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Row(children: [
-                    Icon(Icons.bookmark_added_outlined, size: 34),
-                    SizedBox(width: 14),
-                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('متابعة القراءة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-                      SizedBox(height: 4),
-                      Text('احفظ موضعك وتابع القراءة من حيث توقفت.'),
-                    ])),
-                    Icon(Icons.chevron_left_rounded),
-                  ]),
+                  child: const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Icon(Icons.bookmark_added_outlined, size: 34),
+                        SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'متابعة القراءة',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text('احفظ موضعك وتابع القراءة من حيث توقفت.'),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_left_rounded),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -183,25 +197,39 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-        key: ValueKey('section-main-${section.id}'),
-        onTap: () => _openSection(context, section),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(section.icon, size: 27, color: theme.colorScheme.primary),
-              const SizedBox(height: 7),
-              Text(section.title, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Expanded(child: Text(section.description, textAlign: TextAlign.center, maxLines: 2,
-                overflow: TextOverflow.ellipsis, style: theme.textTheme.labelSmall)),
-            ],
+          key: ValueKey('section-main-${section.id}'),
+          onTap: () => _openSection(context, section),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(section.icon, size: 27, color: theme.colorScheme.primary),
+                const SizedBox(height: 7),
+                Text(
+                  section.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Expanded(
+                  child: Text(
+                    section.description,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 
@@ -211,14 +239,25 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Card(
         margin: const EdgeInsets.only(bottom: 8),
         child: ListTile(
-        key: ValueKey('section-main-${section.id}'),
-        leading: Icon(section.icon, size: 28, color: theme.colorScheme.primary),
-        title: Text(section.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text(section.description, maxLines: 2, overflow: TextOverflow.ellipsis),
-        trailing: const Icon(Icons.chevron_left_rounded),
-        onTap: () => _openSection(context, section),
+          key: ValueKey('section-main-${section.id}'),
+          leading: Icon(
+            section.icon,
+            size: 28,
+            color: theme.colorScheme.primary,
+          ),
+          title: Text(
+            section.title,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          subtitle: Text(
+            section.description,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: const Icon(Icons.chevron_left_rounded),
+          onTap: () => _openSection(context, section),
+        ),
       ),
-    ),
     );
   }
 
