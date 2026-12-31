@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:qurani/core/motion/qurani_motion.dart';
+
+void main() {
+  testWidgets('QuraniPressable scales down while the pointer is held', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: QuraniPressable(
+              child: SizedBox(width: 120, height: 64),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(QuraniPressable)),
+    );
+    await tester.pump(const Duration(milliseconds: 60));
+
+    final pressed = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
+    expect(pressed.scale, 0.985);
+
+    await gesture.up();
+    await tester.pump(const Duration(milliseconds: 140));
+
+    final released = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
+    expect(released.scale, 1);
+  });
+
+  testWidgets('QuraniPressable respects reduced-motion settings', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: const Scaffold(
+            body: Center(
+              child: QuraniPressable(
+                child: SizedBox(width: 120, height: 64),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(QuraniPressable)),
+    );
+    await tester.pump(const Duration(milliseconds: 60));
+
+    final pressable = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
+    expect(pressable.scale, 1);
+
+    await gesture.up();
+    await tester.pump();
+  });
+}
