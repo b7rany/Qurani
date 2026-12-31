@@ -107,8 +107,9 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 6),
             Text('محتوى قرآني وأدوات دراسة تعمل دون اتصال.', style: theme.textTheme.bodyLarge),
             const SizedBox(height: 20),
-            Card(
-              child: InkWell(
+            QuraniPressable(
+              child: Card(
+                child: InkWell(
                 borderRadius: BorderRadius.circular(18),
                 onTap: () => _openSection(
                   context,
@@ -178,9 +179,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildGridCard(BuildContext context, QuraniSection section) {
     final theme = Theme.of(context);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    return QuraniPressable(
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
         key: ValueKey('section-main-${section.id}'),
         onTap: () => _openSection(context, section),
         child: Padding(
@@ -199,14 +201,16 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
   Widget _buildListCard(BuildContext context, QuraniSection section) {
     final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
+    return QuraniPressable(
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 8),
+        child: ListTile(
         key: ValueKey('section-main-${section.id}'),
         leading: Icon(section.icon, size: 28, color: theme.colorScheme.primary),
         title: Text(section.title, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -214,6 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
         trailing: const Icon(Icons.chevron_left_rounded),
         onTap: () => _openSection(context, section),
       ),
+    ),
     );
   }
 
