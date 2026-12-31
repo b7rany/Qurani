@@ -156,7 +156,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 duration: QuraniMotion.layoutDuration,
                 switchInCurve: QuraniMotion.layoutCurve,
                 switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: QuraniMotion.fadeThrough,
+                transitionBuilder: (child, animation) => QuraniMotion.fadeThrough(
+                  child,
+                  animation,
+                  reduceMotion:
+                      MediaQuery.maybeOf(context)?.disableAnimations ?? false,
+                ),
                 child: _layout == 'grid'
                     ? GridView.builder(
                         key: const ValueKey('home-grid'),
