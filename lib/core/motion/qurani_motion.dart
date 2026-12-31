@@ -7,9 +7,11 @@ abstract final class QuraniMotion {
   static const pageDuration = Duration(milliseconds: 320);
   static const pageReverseDuration = Duration(milliseconds: 240);
   static const layoutDuration = Duration(milliseconds: 280);
+  static const pressDuration = Duration(milliseconds: 110);
 
   static const pageCurve = Curves.easeOutCubic;
   static const layoutCurve = Curves.easeInOutCubic;
+  static const pressCurve = Curves.easeOutCubic;
 
   static PageRoute<T> pageRoute<T>({required WidgetBuilder builder}) {
     return PageRouteBuilder<T>(
@@ -52,6 +54,48 @@ abstract final class QuraniMotion {
       child: ScaleTransition(
         scale: Tween<double>(begin: 0.985, end: 1).animate(curved),
         child: child,
+      ),
+    );
+  }
+}
+
+/// Restrained tactile feedback for tappable cards and rows.
+class QuraniPressable extends StatefulWidget {
+  const QuraniPressable({
+    super.key,
+    required this.child,
+    this.scale = 0.985,
+  });
+
+  final Widget child;
+  final double scale;
+
+  @override
+  State<QuraniPressable> createState() => _QuraniPressableState();
+}
+
+class _QuraniPressableState extends State<QuraniPressable> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value || !mounted) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTapDown: reduceMotion ? null : (_) => _setPressed(true),
+      onTapUp: reduceMotion ? null : (_) => _setPressed(false),
+      onTapCancel: reduceMotion ? null : () => _setPressed(false),
+      child: AnimatedScale(
+        scale: _pressed && !reduceMotion ? widget.scale : 1,
+        duration: QuraniMotion.pressDuration,
+        curve: QuraniMotion.pressCurve,
+        child: widget.child,
       ),
     );
   }
