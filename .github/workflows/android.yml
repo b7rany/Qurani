@@ -44,8 +44,8 @@ jobs:
 
           source = build_file.read_text()
           updated, count = re.subn(
-              r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)",
-              r"\g<1>36",
+              r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)",
+              r"\\g<1>36",
               source,
               count=1,
           )
@@ -64,12 +64,44 @@ jobs:
           bash tool/prepare_quran.sh
       - name: Install dependencies
         run: flutter pub get
+      - name: Set plugin Android compile SDK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          roots = [
+              Path.home() / ".pub-cache" / "hosted" / "pub.dev",
+              Path.home() / ".pub-cache" / "hosted" / "pub.dartlang.org",
+          ]
+          matches = []
+          for root in roots:
+              if root.exists():
+                  matches.extend(root.glob("file_picker-*/android/build.gradle"))
+                  matches.extend(root.glob("file_picker-*/android/build.gradle.kts"))
+
+          if not matches:
+              raise SystemExit("Could not find file_picker Android Gradle file in pub cache")
+
+          for build_file in matches:
+              source = build_file.read_text()
+              updated, count = re.subn(
+                  r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)",
+                  r"\\g<1>36",
+                  source,
+                  count=1,
+              )
+              if count != 1:
+                  raise SystemExit(f"Could not safely update plugin compileSdk in {build_file}")
+              build_file.write_text(updated)
+              print(f"Updated {build_file} to compileSdk 36")
+          PY
       - name: Generate Android launcher icon
         run: dart run flutter_launcher_icons
       - name: Set Arabic app label and network permission
         run: |
           sed -i 's/android:label="[^"]*"/android:label="قرآني"/' android/app/src/main/AndroidManifest.xml
-          sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/i\\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
       - name: Analyze
         run: flutter analyze
       - name: Test
