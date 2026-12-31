@@ -62,6 +62,39 @@ void main() {
     await gesture.up();
     await tester.pump();
   });
+
+  testWidgets('fadeThrough can bypass transitions for reduced motion', (
+    tester,
+  ) async {
+    final controller = AnimationController(vsync: tester);
+    final child = const Text('المحتوى');
+    Widget? result;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Builder(
+            builder: (context) {
+              final reduceMotion =
+                  MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+              result = QuraniMotion.fadeThrough(
+                child,
+                controller,
+                reduceMotion: reduceMotion,
+              );
+              return result!;
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(identical(result, child), isTrue);
+    await tester.pumpWidget(const SizedBox.shrink());
+    controller.dispose();
+  });
+
   testWidgets('QuraniEntrance settles to its final visible state', (
     tester,
   ) async {
