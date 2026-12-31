@@ -44,7 +44,9 @@ abstract final class QuraniMotion {
     );
   }
 
-  static Widget fadeThrough(Widget child, Animation<double> animation) {
+  static Widget fadeThrough(Widget child, Animation<double> animation, {bool reduceMotion = false}) {
+    if (reduceMotion) return child;
+
     final curved = CurvedAnimation(
       parent: animation,
       curve: layoutCurve,
