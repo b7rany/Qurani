@@ -86,11 +86,11 @@ class _QuraniPressableState extends State<QuraniPressable> {
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
 
-    return GestureDetector(
+    return Listener(
       behavior: HitTestBehavior.translucent,
-      onTapDown: reduceMotion ? null : (_) => _setPressed(true),
-      onTapUp: reduceMotion ? null : (_) => _setPressed(false),
-      onTapCancel: reduceMotion ? null : () => _setPressed(false),
+      onPointerDown: reduceMotion ? null : (_) => _setPressed(true),
+      onPointerUp: reduceMotion ? null : (_) => _setPressed(false),
+      onPointerCancel: reduceMotion ? null : (_) => _setPressed(false),
       child: AnimatedScale(
         scale: _pressed && !reduceMotion ? widget.scale : 1,
         duration: QuraniMotion.pressDuration,
