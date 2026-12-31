@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../../core/database/qurani_database.dart';
 import '../quran/quran_data.dart';
