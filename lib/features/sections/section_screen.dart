@@ -225,17 +225,19 @@ class SectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             for (final child in children)
-              Card(
-                child: ListTile(
-                  key: ValueKey('section-child-${child.id}'),
-                  leading: Icon(
-                    child.icon,
-                    color: theme.colorScheme.primary,
+              QuraniPressable(
+                child: Card(
+                  child: ListTile(
+                    key: ValueKey('section-child-${child.id}'),
+                    leading: Icon(
+                      child.icon,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: Text(child.title),
+                    subtitle: Text(child.description),
+                    trailing: const Icon(Icons.chevron_left_rounded),
+                    onTap: () => _openChild(context, child),
                   ),
-                  title: Text(child.title),
-                  subtitle: Text(child.description),
-                  trailing: const Icon(Icons.chevron_left_rounded),
-                  onTap: () => _openChild(context, child),
                 ),
               ),
           ] else ...[
