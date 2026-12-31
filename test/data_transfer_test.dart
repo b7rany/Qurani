@@ -41,6 +41,19 @@ void main() {
     );
   });
 
+  test('rejects incomplete backups instead of silently clearing missing tables', () {
+    final backup = jsonEncode({
+      'format': 'qurani-personal-data',
+      'formatVersion': 1,
+      'data': {'bookmarks': <Object>[]},
+    });
+
+    expect(
+      () => QuraniDataTransfer.importJson(backup),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('rejects malformed table payloads before opening the database', () {
     final backup = jsonEncode({
       'format': 'qurani-personal-data',
