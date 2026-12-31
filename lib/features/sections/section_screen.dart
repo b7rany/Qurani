@@ -13,6 +13,7 @@ import '../quran/quran_index_screens.dart';
 import '../settings/section_display_settings.dart';
 import '../settings/appearance_settings.dart';
 import '../library/personal_library_screen.dart';
+import '../../core/motion/qurani_motion.dart';
 
 class QuraniSection {
   const QuraniSection({
@@ -41,58 +42,58 @@ class SectionScreen extends StatelessWidget {
   ) async {
     if (const {'bookmarks', 'favorites', 'collections'}.contains(child.id)) {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => const PersonalLibraryScreen()),
+        QuraniMotion.pageRoute<void>(builder: (_) => const PersonalLibraryScreen()),
       );
       return;
     }
 
     if (child.id == 'tafsir-muyassar') {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => const TafsirMuyassarScreen()),
+        QuraniMotion.pageRoute<void>(builder: (_) => const TafsirMuyassarScreen()),
       );
       return;
     }
 
     const studySections = <String>{'tafsir-mukhtasar', 'tafsir-compare', 'asbab', 'word-meanings', 'irab-balagha', 'balagha', 'qiraat', 'reflection', 'waqf', 'mutashabihat', 'nasikh', 'munasabat'};
     if (studySections.contains(child.id)) {
-      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranStudyScreen()));
+      await Navigator.of(context).push<void>(QuraniMotion.pageRoute<void>(builder: (_) => const QuranStudyScreen()));
       return;
     }
 
     if (child.id == 'tajweed') {
-      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const TajweedRulesScreen()));
+      await Navigator.of(context).push<void>(QuraniMotion.pageRoute<void>(builder: (_) => const TajweedRulesScreen()));
       return;
     }
 
     if (child.id == 'topics-index' || child.id == 'sciences-topics') {
-      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranTopicsScreen()));
+      await Navigator.of(context).push<void>(QuraniMotion.pageRoute<void>(builder: (_) => const QuranTopicsScreen()));
       return;
     }
     if (child.id == 'duas') {
-      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranTopicsScreen(initialQuery: 'الدعاء')));
+      await Navigator.of(context).push<void>(QuraniMotion.pageRoute<void>(builder: (_) => const QuranTopicsScreen(initialQuery: 'الدعاء')));
       return;
     }
 
     if (child.id == 'search-meaning') {
-      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranMeaningSearchScreen()));
+      await Navigator.of(context).push<void>(QuraniMotion.pageRoute<void>(builder: (_) => const QuranMeaningSearchScreen()));
       return;
     }
 
     if (const {'readers', 'downloads', 'player'}.contains(child.id)) {
-      await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => const QuranRecitationScreen()));
+      await Navigator.of(context).push<void>(QuraniMotion.pageRoute<void>(builder: (_) => const QuranRecitationScreen()));
       return;
     }
 
     if (child.id == 'allah-names') {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(builder: (_) => const AllahNamesScreen()),
+        QuraniMotion.pageRoute<void>(builder: (_) => const AllahNamesScreen()),
       );
       return;
     }
 
     if (child.id == 'text-reading') {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
+        QuraniMotion.pageRoute<void>(
           builder: (_) => const QuranReadingScreen(surahNumber: 1, initialPage: 1),
         ),
       );
@@ -101,7 +102,7 @@ class SectionScreen extends StatelessWidget {
 
     if (child.id == 'surah-index') {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
+        QuraniMotion.pageRoute<void>(
           builder: (_) => const QuranSurahIndexScreen(),
         ),
       );
@@ -110,7 +111,7 @@ class SectionScreen extends StatelessWidget {
 
     if (child.id == 'ayah-index') {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
+        QuraniMotion.pageRoute<void>(
           builder: (_) => const QuranAyahIndexScreen(),
         ),
       );
@@ -119,7 +120,7 @@ class SectionScreen extends StatelessWidget {
 
     if (child.id == 'madinah-mushaf') {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
+        QuraniMotion.pageRoute<void>(
           builder: (_) => const MadinahMushafScreen(),
         ),
       );
@@ -128,7 +129,7 @@ class SectionScreen extends StatelessWidget {
 
     if (child.id == 'appearance') {
       await Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
+        QuraniMotion.pageRoute<void>(
           builder: (_) => const AppearanceSettingsScreen(),
         ),
       );
@@ -144,7 +145,7 @@ class SectionScreen extends StatelessWidget {
           prefs.getString('home_section_layout') ?? 'grid';
 
       final selected = await Navigator.of(context).push<String>(
-        MaterialPageRoute(
+        QuraniMotion.pageRoute(
           builder: (_) => SectionDisplaySettings(
             initialLayout: current,
           ),
@@ -163,7 +164,7 @@ class SectionScreen extends StatelessWidget {
     if (!context.mounted) return;
 
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      QuraniMotion.pageRoute<void>(
         builder: (_) => SectionScreen(section: child),
       ),
     );
@@ -224,17 +225,21 @@ class SectionScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             for (final child in children)
-              Card(
-                child: ListTile(
-                  key: ValueKey('section-child-${child.id}'),
-                  leading: Icon(
-                    child.icon,
-                    color: theme.colorScheme.primary,
+              QuraniEntrance(
+                child: QuraniPressable(
+                  child: Card(
+                    child: ListTile(
+                      key: ValueKey('section-child-${child.id}'),
+                      leading: Icon(
+                        child.icon,
+                        color: theme.colorScheme.primary,
+                      ),
+                      title: Text(child.title),
+                      subtitle: Text(child.description),
+                      trailing: const Icon(Icons.chevron_left_rounded),
+                      onTap: () => _openChild(context, child),
+                    ),
                   ),
-                  title: Text(child.title),
-                  subtitle: Text(child.description),
-                  trailing: const Icon(Icons.chevron_left_rounded),
-                  onTap: () => _openChild(context, child),
                 ),
               ),
           ] else ...[
