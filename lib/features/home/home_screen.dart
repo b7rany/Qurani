@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../sections/section_screen.dart';
+import '../../core/motion/qurani_motion.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -135,21 +136,34 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 10),
             if (_loadingLayout)
               const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
-            else if (_layout == 'grid')
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: _sections.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  mainAxisExtent: 126,
-                ),
-                itemBuilder: (context, index) => _buildGridCard(context, _sections[index]),
-              )
             else
-              ..._sections.map((section) => _buildListCard(context, section)),
+              AnimatedSwitcher(
+                duration: QuraniMotion.layoutDuration,
+                switchInCurve: QuraniMotion.layoutCurve,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: QuraniMotion.fadeThrough,
+                child: _layout == 'grid'
+                    ? GridView.builder(
+                        key: const ValueKey('home-grid'),
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: _sections.length,
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          mainAxisExtent: 126,
+                        ),
+                        itemBuilder: (context, index) =>
+                            _buildGridCard(context, _sections[index]),
+                      )
+                    : Column(
+                        key: const ValueKey('home-list'),
+                        children: _sections
+                            .map((section) => _buildListCard(context, section))
+                            .toList(),
+                      ),
+              ),
             const SizedBox(height: 20),
             Text(
               'سيُفعّل المحتوى بعد اعتماد مصادره والتحقق منها. يمكنك الآن استعراض الأقسام وفروعها.',
@@ -204,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _openSection(BuildContext context, QuraniSection section) async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SectionScreen(section: section)));
+    await Navigator.of(context).push(QuraniMotion.pageRoute<void>(builder: (_) => SectionScreen(section: section)));
     if (mounted) await _loadLayout();
   }
 }
