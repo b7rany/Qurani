@@ -34,16 +34,18 @@ class QuraniDataTransfer {
   ];
 
   static Future<String> exportJson() async {
+    final db = await QuraniDatabase.instance.database;
+    final rowsByTable = <String, List<Map<String, Object?>>>{};
+    for (final table in _tables) {
+      rowsByTable[table] = await db.query(table);
+    }
     _validateRelationships(rowsByTable);
 
-    final db = await QuraniDatabase.instance.database;
     final data = <String, Object?>{
       'format': 'qurani-personal-data',
       'formatVersion': formatVersion,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
-      'data': <String, Object?>{
-        for (final table in _tables) table: await db.query(table),
-      },
+      'data': rowsByTable,
     };
     return const JsonEncoder.withIndent('  ').convert(data);
   }
@@ -81,6 +83,7 @@ class QuraniDataTransfer {
       rowsByTable[table] = rows;
       totalRows += rows.length;
     }
+    _validateRelationships(rowsByTable);
 
     final db = await QuraniDatabase.instance.database;
     await db.transaction((txn) async {
