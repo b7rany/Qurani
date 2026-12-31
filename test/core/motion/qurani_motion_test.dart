@@ -67,7 +67,7 @@ void main() {
     tester,
   ) async {
     final controller = AnimationController(vsync: tester);
-    final child = const Text('المحتوى');
+    const child = Text('المحتوى');
     Widget? result;
 
     await tester.pumpWidget(
