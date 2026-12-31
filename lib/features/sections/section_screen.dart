@@ -13,6 +13,8 @@ import '../quran/quran_index_screens.dart';
 import '../settings/section_display_settings.dart';
 import '../settings/appearance_settings.dart';
 import '../library/personal_library_screen.dart';
+import '../settings/data_transfer_screen.dart';
+import '../statistics/qurani_statistics_screen.dart';
 import '../../core/motion/qurani_motion.dart';
 
 class QuraniSection {
@@ -43,6 +45,24 @@ class SectionScreen extends StatelessWidget {
     if (const {'bookmarks', 'favorites', 'collections'}.contains(child.id)) {
       await Navigator.of(context).push<void>(
         QuraniMotion.pageRoute<void>(builder: (_) => const PersonalLibraryScreen()),
+      );
+      return;
+    }
+
+    if (child.id == 'reading-stats' || child.id == 'memorization-stats') {
+      await Navigator.of(context).push<void>(
+        QuraniMotion.pageRoute<void>(
+          builder: (_) => QuraniStatisticsScreen(
+            memorizationOnly: child.id == 'memorization-stats',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (child.id == 'export') {
+      await Navigator.of(context).push<void>(
+        QuraniMotion.pageRoute<void>(builder: (_) => const DataTransferScreen()),
       );
       return;
     }

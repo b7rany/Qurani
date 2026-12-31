@@ -28,6 +28,30 @@ jobs:
           cache: true
       - name: Generate Android platform
         run: flutter create --platforms=android --project-name qurani .
+      - name: Set Android compile SDK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          candidates = [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle"),
+          ]
+          build_file = next((path for path in candidates if path.exists()), None)
+          if build_file is None:
+              raise SystemExit("Android app Gradle build file was not generated")
+
+          source = build_file.read_text()
+          pattern = r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)"
+          updated, count = re.subn(pattern, r"\g<1>36", source, count=1)
+          if count != 1:
+              print("Generated Gradle file content:")
+              print(source)
+              raise SystemExit(f"Could not safely update compileSdk in {build_file}")
+          build_file.write_text(updated)
+          print(f"Updated {build_file} to compileSdk 36")
+          PY
       - name: Install asset tools
         run: |
           sudo apt-get update
@@ -38,6 +62,34 @@ jobs:
           bash tool/prepare_quran.sh
       - name: Install dependencies
         run: flutter pub get
+      - name: Set plugin Android compile SDK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          roots = [
+              Path.home() / ".pub-cache" / "hosted" / "pub.dev",
+              Path.home() / ".pub-cache" / "hosted" / "pub.dartlang.org",
+          ]
+          matches = []
+          for root in roots:
+              if root.exists():
+                  matches.extend(root.glob("file_picker-*/android/build.gradle"))
+                  matches.extend(root.glob("file_picker-*/android/build.gradle.kts"))
+
+          if not matches:
+              raise SystemExit("Could not find file_picker Android Gradle file in pub cache")
+
+          pattern = r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)"
+          for build_file in matches:
+              source = build_file.read_text()
+              updated, count = re.subn(pattern, r"\g<1>36", source, count=1)
+              if count != 1:
+                  raise SystemExit(f"Could not safely update plugin compileSdk in {build_file}")
+              build_file.write_text(updated)
+              print(f"Updated {build_file} to compileSdk 36")
+          PY
       - name: Generate Android launcher icon
         run: dart run flutter_launcher_icons
       - name: Set Arabic app label and network permission
