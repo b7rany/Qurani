@@ -62,4 +62,44 @@ void main() {
     await gesture.up();
     await tester.pump();
   });
+  testWidgets('QuraniEntrance settles to its final visible state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: QuraniEntrance(
+            child: Text('محتوى القسم'),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('محتوى القسم'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final opacity = tester.widget<Opacity>(find.byType(Opacity).first);
+    expect(opacity.opacity, 1);
+  });
+
+  testWidgets('QuraniEntrance skips animation when reduced motion is enabled', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: QuraniEntrance(
+              child: Text('محتوى القسم'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('محتوى القسم'), findsOneWidget);
+    expect(find.byType(TweenAnimationBuilder<double>), findsNothing);
+  });
+
 }
