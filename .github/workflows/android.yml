@@ -43,13 +43,11 @@ jobs:
               raise SystemExit("Android app Gradle build file was not generated")
 
           source = build_file.read_text()
-          updated, count = re.subn(
-              r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)",
-              r"\\g<1>36",
-              source,
-              count=1,
-          )
+          pattern = r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)"
+          updated, count = re.subn(pattern, r"\g<1>36", source, count=1)
           if count != 1:
+              print("Generated Gradle file content:")
+              print(source)
               raise SystemExit(f"Could not safely update compileSdk in {build_file}")
           build_file.write_text(updated)
           print(f"Updated {build_file} to compileSdk 36")
@@ -83,14 +81,10 @@ jobs:
           if not matches:
               raise SystemExit("Could not find file_picker Android Gradle file in pub cache")
 
+          pattern = r"(?m)^(\s*compileSdk(?:Version)?\s*(?:=\s*)?)(?:flutter\.compileSdkVersion|\d+)"
           for build_file in matches:
               source = build_file.read_text()
-              updated, count = re.subn(
-                  r"(?m)^(\\s*compileSdk(?:Version)?\\s*(?:=\\s*)?)(?:flutter\\.compileSdkVersion|\\d+)",
-                  r"\\g<1>36",
-                  source,
-                  count=1,
-              )
+              updated, count = re.subn(pattern, r"\g<1>36", source, count=1)
               if count != 1:
                   raise SystemExit(f"Could not safely update plugin compileSdk in {build_file}")
               build_file.write_text(updated)
@@ -101,7 +95,7 @@ jobs:
       - name: Set Arabic app label and network permission
         run: |
           sed -i 's/android:label="[^"]*"/android:label="قرآني"/' android/app/src/main/AndroidManifest.xml
-          sed -i '/<application/i\\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
       - name: Analyze
         run: flutter analyze
       - name: Test
