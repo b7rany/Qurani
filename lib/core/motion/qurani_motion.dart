@@ -8,6 +8,7 @@ abstract final class QuraniMotion {
   static const pageReverseDuration = Duration(milliseconds: 240);
   static const layoutDuration = Duration(milliseconds: 280);
   static const pressDuration = Duration(milliseconds: 110);
+  static const entranceDuration = Duration(milliseconds: 260);
 
   static const pageCurve = Curves.easeOutCubic;
   static const layoutCurve = Curves.easeInOutCubic;
@@ -97,6 +98,37 @@ class _QuraniPressableState extends State<QuraniPressable> {
         curve: QuraniMotion.pressCurve,
         child: widget.child,
       ),
+    );
+  }
+}
+
+
+/// A one-time, low-amplitude entrance for section rows.
+class QuraniEntrance extends StatelessWidget {
+  const QuraniEntrance({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      return child;
+    }
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: 1),
+      duration: QuraniMotion.entranceDuration,
+      curve: QuraniMotion.pageCurve,
+      child: child,
+      builder: (context, progress, animatedChild) {
+        return Opacity(
+          opacity: progress,
+          child: Transform.translate(
+            offset: Offset(0, 7 * (1 - progress)),
+            child: animatedChild,
+          ),
+        );
+      },
     );
   }
 }
