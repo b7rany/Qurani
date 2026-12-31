@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -71,7 +72,7 @@ class _DataTransferScreenState extends State<DataTransferScreen> {
       final bytes = picked.files.single.bytes;
       if (bytes == null) throw const FormatException('تعذرت قراءة الملف المحدد.');
       final count = await QuraniDataTransfer.importJson(
-        String.fromCharCodes(bytes),
+        utf8.decode(bytes),
       );
       _message('تمت استعادة البيانات بنجاح. عدد السجلات: $count');
     } catch (error) {
