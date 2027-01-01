@@ -10,19 +10,16 @@ import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../tafsir/tafsir_screen.dart';
 
-/// Displays downloaded Madinah Mushaf pages and uses bundled Quran text for
-/// any page that has not been downloaded yet.
+/// Displays the printed Madinah Mushaf page images. Missing pages can be downloaded on demand.
 class MushafPageView extends StatefulWidget {
   const MushafPageView({
     super.key,
     required this.page,
     required this.onPageChanged,
-    required this.fallback,
   });
 
   final int page;
   final ValueChanged<int> onPageChanged;
-  final Widget fallback;
 
   @override
   State<MushafPageView> createState() => _MushafPageViewState();
