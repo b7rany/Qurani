@@ -46,7 +46,7 @@ void main() {
     expect(find.text('المصحف الشريف'), findsOneWidget);
     expect(find.text('حفص عن عاصم').first, findsOneWidget);
     expect(find.text('شكل الطبعة'), findsOneWidget);
-    expect(find.text('مصحف المدينة'), findsNWidgets(2));
+    expect(find.textContaining('مصحف المدينة'), findsNWidgets(2));
     expect(find.text('مصحف التجويد'), findsNothing);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
@@ -57,6 +57,7 @@ void main() {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     final settings = SettingsController();
+    settings.setPageMode(false);
     settings.setFontScale(1.8);
     final reading = ReadingController(source: _FakeSource());
     await tester.pumpWidget(QuraniApp(settings: settings, reading: reading));
@@ -165,8 +166,9 @@ void main() {
   testWidgets('reader shows an honest empty state without a verified source', (tester) async {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
+    final settings = SettingsController()..setPageMode(false);
     await tester.pumpWidget(QuraniApp(
-      settings: SettingsController(),
+      settings: settings,
       reading: ReadingController(source: UnconfiguredQuranSource()),
     ));
     await tester.tap(find.text('القرآن'));
@@ -186,7 +188,8 @@ void main() {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
     final reading = ReadingController(source: _FakeSource());
-    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: reading));
+    final settings = SettingsController()..setPageMode(false);
+    await tester.pumpWidget(QuraniApp(settings: settings, reading: reading));
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
