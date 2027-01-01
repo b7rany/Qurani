@@ -46,7 +46,7 @@ void main() {
     expect(find.text('المصحف الشريف'), findsOneWidget);
     expect(find.text('حفص عن عاصم').first, findsOneWidget);
     expect(find.text('شكل الطبعة'), findsOneWidget);
-    expect(find.textContaining('مصحف المدينة'), findsNWidgets(2));
+    expect(find.text('مصحف المدينة — حفص 1405هـ'), findsNWidgets(2));
     expect(find.text('مصحف التجويد'), findsNothing);
     tester.view.resetPhysicalSize();
     tester.view.resetDevicePixelRatio();
@@ -64,6 +64,8 @@ void main() {
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 260);
+    await tester.ensureVisible(find.text('فتح المصحف'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('فتح المصحف'));
     await tester.pumpAndSettle();
 
