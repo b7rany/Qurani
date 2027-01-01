@@ -20,7 +20,7 @@ class SettingsController extends ChangeNotifier {
     double lineHeight = 1.8,
     String riwayah = 'حفص عن عاصم',
     String edition = 'مصحف المدينة — حفص 1405هـ',
-    bool pageMode = false,
+    bool pageMode = true,
     bool fridayKahfReminderEnabled = false,
   }) : _themeChoice = themeChoice,
        _fontScale = fontScale,
@@ -66,7 +66,7 @@ class SettingsController extends ChangeNotifier {
       lineHeight: p.getDouble('settings.line') ?? 1.8,
       riwayah: p.getString('settings.riwayah') ?? riwayatOptions.first.$1,
       edition: p.getString('settings.edition') ?? editionOptions.first,
-      pageMode: p.getBool('settings.pageMode') ?? false,
+      pageMode: p.getBool('settings.pageMode') ?? true,
       fridayKahfReminderEnabled: p.getBool('settings.fridayKahfReminder') ?? false,
     );
   }
@@ -105,7 +105,7 @@ class SettingsController extends ChangeNotifier {
     _lineHeight = 1.8;
     _riwayah = riwayatOptions.first.$1;
     _edition = editionOptions.first;
-    _pageMode = false;
+    _pageMode = true;
     _fridayKahfReminderEnabled = false;
     notifyListeners();
     _saveAll();
