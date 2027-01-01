@@ -99,7 +99,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     key: ValueKey(MushafStore.current.id),
                     page: _page,
                     onPageChanged: _setPage,
-                    fallback: textPager,
                   )
                 : textPager,
           ),
