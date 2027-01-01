@@ -15,7 +15,7 @@ class MushafEdition {
   bool get isWarsh => id == 4;
 }
 
-// الطبعة الوحيدة المتاحة: مصحف المدينة برواية حفص 1405هـ.
+// أسماء الطبعات حسب ما أفاد به صاحب التطبيق؛ تُراجع قبل النشر.
 const List<MushafEdition> mushafEditions = [
   MushafEdition(3, 'المدينة — حفص 1405هـ', r'QCF_P(\d{3})\.(woff|ttf)
 
