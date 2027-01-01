@@ -69,7 +69,9 @@ class ProgressScreen extends StatelessWidget {
                         Row(children: [
                           Icon(Icons.menu_book_rounded, color: q.accent),
                           const SizedBox(width: 9),
-                          Text('موضع القراءة المحفوظ', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800)),
+                          Expanded(
+                            child: Text('موضع القراءة المحفوظ', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w800)),
+                          ),
                         ]),
                         const SizedBox(height: 18),
                         if (last == null) ...[
