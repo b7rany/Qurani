@@ -12,3 +12,5 @@
 - [قائمة الطبعات وعدد الصفحات](https://github.com/quran-ws/quran-svg)
 - [إشعار المصادر وحقوق الاستخدام](https://github.com/quran-ws/quran-svg/blob/main/NOTICE.md)
 - [شروط النسخة الرقمية لدى مجمع الملك فهد](https://qurancomplex.gov.sa/mushaf-printing)
+
+- لا يبدأ التنزيل تلقائياً؛ يختار المستخدم تنزيل الصفحة الحالية أو جميع الصفحات من داخل التطبيق.
