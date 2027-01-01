@@ -361,28 +361,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0A2023),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFB58A43), width: 1.2),
-                ),
-                child: const Text(
-                  'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Color(0xFFE7C973),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
