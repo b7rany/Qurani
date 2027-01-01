@@ -1,48 +1,168 @@
-name: Android CI
+name: Build Qurani Android APK
 
 on:
   push:
     branches: [main]
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/android.yml'
+      - '.github/scripts/**'
+      - 'test/**'
   pull_request:
     branches: [main]
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - '.github/workflows/android.yml'
+      - '.github/scripts/**'
+      - 'test/**'
   workflow_dispatch:
+  workflow_run:
+    workflows: [Convert official Madinah Mushaf AI pages to SVG]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: qurani-android-${{ github.ref }}-mushaf-svg
+  cancel-in-progress: false
+
 jobs:
-  test-and-build:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Setup Flutter
+      - name: Verify pinned 604-page Madinah SVG source
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$RUNNER_TEMP/quran-svg-source"
+          git clone --quiet https://github.com/yaqiin/quran-svg.git "$source_dir"
+          git -C "$source_dir" checkout --quiet e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab
+          count="$(find "$source_dir/hafs" -maxdepth 1 -type f -name '*.svg' | wc -l)"
+          test "$count" -eq 604
+          for page in $(seq -w 1 604); do
+            test -s "$source_dir/hafs/$page.svg"
+          done
+          echo "Verified all 604 pinned Hafs SVG pages without GitHub API rate-limit dependency."
+      - name: Check Mushaf page mirrors (non-blocking)
+        shell: bash
+        continue-on-error: true
+        run: |
+          set -u
+          commit=e9ab8cb61192d6fcf0260a5eed8c8bc42078e5ab
+          ok=0
+          for base in \
+            "https://cdn.jsdelivr.net/gh/yaqiin/quran-svg@$commit/hafs" \
+            "https://fastly.jsdelivr.net/gh/yaqiin/quran-svg@$commit/hafs" \
+            "https://gcore.jsdelivr.net/gh/yaqiin/quran-svg@$commit/hafs" \
+            "https://raw.githubusercontent.com/yaqiin/quran-svg/$commit/hafs" \
+            "https://github.com/yaqiin/quran-svg/raw/$commit/hafs"; do
+            if curl --fail --location --retry 3 --silent --show-error --max-time 60 "$base/001.svg" -o /tmp/001.svg \
+              && grep -qi '<svg' /tmp/001.svg && grep -qi '</svg>' /tmp/001.svg; then
+              echo "OK   $base"; ok=$((ok+1))
+            else
+              echo "FAIL $base"
+            fi
+          done
+          echo "Working Mushaf mirrors: $ok / 5"
+      - name: Download and validate offline tafsir database for APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/quran
+          target="assets/quran/quran.db"
+          url="https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data/resolve/dbbfa77518a724a10e72d8d7fd48d2d36a50fa9e/quran.db"
+          curl --fail --location --retry 5 --retry-all-errors --silent --show-error "$url" -o "$target"
+          test -s "$target"
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect("file:assets/quran/quran.db?mode=ro", uri=True)
+          integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+          assert integrity == "ok", integrity
+          tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          required = {"tafsir_moyassar", "QuranTafseer", "ayah_content_nozool"}
+          assert required.issubset(tables), f"Missing tables: {required - tables}"
+          for table in ("tafsir_moyassar", "QuranTafseer"):
+              count = db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+              assert count >= 6236, f"{table}: only {count} records"
+          count = db.execute("SELECT COUNT(*) FROM ayah_content_nozool").fetchone()[0]
+          assert count >= 201, f"asbab: only {count} records"
+          print("Offline tafsir database verified:", {t: db.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in required})
+          db.close()
+          PY
+          sha256sum "$target" | tee assets/quran/quran.db.sha256
+      - name: Download and verify Hafs Quran data for APK assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/quran
+          url="https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/hafs/data/hafsData_v18.json"
+          target="assets/quran/hafsData_v18.json"
+          curl --fail --location --retry 3 --silent --show-error "$url" -o "$target"
+          actual="$(git hash-object "$target")"
+          if [[ "$actual" != "d95815b192b33b88cbc37c801dcd811aba740030" ]]; then
+            echo "Hafs Quran data checksum mismatch"
+            exit 1
+          fi
+      - name: Download and verify Hafs Uthmanic Quran font
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/fonts
+          url="https://raw.githubusercontent.com/thetruetruth/quran-data-kfgqpc/281dbbe8eed1370daa5a023b6cd81655cbfd6473/hafs/font/hafs.18.ttf"
+          target="assets/fonts/hafs.18.ttf"
+          curl --fail --location --retry 3 --silent --show-error "$url" -o "$target"
+          actual="$(git hash-object "$target")"
+          if [[ "$actual" != "1584d9248d22af73e336310d1017ffe0e801b38c" ]]; then
+            echo "Hafs Quran font checksum mismatch"
+            exit 1
+          fi
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Generate Android platform
-        run: flutter create --platforms=android --project-name qurani .
+      - name: Generate Android platform files
+        run: flutter create . --platforms=android --org com.bahrani.qurani
+      - name: Enable Android core library desugaring
+        run: python3 .github/scripts/configure_android_desugaring.py
+      - name: Configure scheduled notification receivers and permissions
+        run: python3 .github/scripts/configure_android_notifications.py
+      - name: Generate Qurani launcher icons from the approved logo
+        run: |
+          python3 -m pip install --user --quiet pillow
+          python3 .github/scripts/generate_android_icons.py
+          if [[ -d android_overrides/res ]]; then cp -r android_overrides/res/. android/app/src/main/res/; fi
+      - name: Configure release signing (optional)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: python3 .github/scripts/configure_signing.py
       - name: Install dependencies
         run: flutter pub get
-      - name: Generate Android launcher icon
-        run: dart run flutter_launcher_icons
-      - name: Set Arabic app label
-        run: sed -i 's/android:label="[^"]*"/android:label="قرآني"/' android/app/src/main/AndroidManifest.xml
       - name: Analyze
         run: flutter analyze
       - name: Test
         run: flutter test
-      - name: Build APK
+      - name: Build release APK
         run: flutter build apk --release
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk Qurani.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: qurani-android
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: Qurani-apk
+          path: Qurani.apk
           if-no-files-found: error

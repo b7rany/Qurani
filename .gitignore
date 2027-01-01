@@ -1,29 +1,16 @@
-# Dart / Flutter
 .dart_tool/
-.packages
-.pub/
-build/
 .flutter-plugins
 .flutter-plugins-dependencies
+.packages
 .pub-cache/
-.flutter-version
+.pub/
+build/
 coverage/
-
-# IDE
 .idea/
 .vscode/
 *.iml
-
-# Android
-android/.gradle/
+.DS_Store
 android/local.properties
-android/key.properties
-android/app/debug
-android/app/profile
-android/app/release
-
-# Local secrets and generated files
 *.jks
 *.keystore
-.env
-.env.*
+android/key.properties
