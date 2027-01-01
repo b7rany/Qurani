@@ -208,7 +208,8 @@ void main() {
     tester.view.physicalSize = const Size(430, 900);
     tester.view.devicePixelRatio = 1;
     final reading = ReadingController(source: _FakeSource());
-    await tester.pumpWidget(QuraniApp(settings: SettingsController(), reading: reading));
+    final settings = SettingsController()..setPageMode(false);
+    await tester.pumpWidget(QuraniApp(settings: settings, reading: reading));
     await tester.tap(find.text('القرآن'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('فتح المصحف'), 300);
