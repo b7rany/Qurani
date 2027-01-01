@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/audio/offline_audio_store.dart';
 import '../../core/content/offline_content.dart';
 import '../../core/format/arabic_numbers.dart';
-import '../../core/quran/mushaf_store.dart';
+import '../../core/quran/mushaf_image_store.dart';
 import '../../core/theme/app_colors.dart';
 
 class ContentLibraryScreen extends StatefulWidget {
@@ -33,10 +33,10 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   }
 
   Future<void> _refresh() async {
-    final madinah = await MushafStore.isReady();
+    final madinah = await MushafImageStore.isReady();
     final quran = await OfflineContent.hasQuranDatabase();
     final hafs = await OfflineContent.hasRiwayah('حفص عن عاصم');
-    final mushafBytes = await MushafStore.totalSizeBytes();
+    final mushafBytes = await MushafImageStore.totalSizeBytes();
     final libraryBytes = await OfflineContent.libraryStorageBytes();
     final audioBytes = await OfflineAudioStore.totalSizeBytes();
     final audioCount = await OfflineAudioStore.downloadedFilesCount();
@@ -100,17 +100,17 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
         setState(() => _status = 'التحقق من القرآن والتفاسير المدمجة داخل التطبيق');
         await OfflineContent.ensureQuranDatabaseInstalled();
         setState(() =>
-            _status = 'تنزيل صفحات مصحف المدينة — 604 صفحة');
+            _status = 'تنزيل صور صفحات مصحف المدينة — 604 صفحة');
         void showStatus() {
-          if (mounted) setState(() => _status = MushafStore.status.value);
+          if (mounted) setState(() => _status = MushafImageStore.status.value);
         }
-        MushafStore.status.addListener(showStatus);
+        MushafImageStore.status.addListener(showStatus);
         try {
-          await MushafStore.download(onProgress: (value) {
+          await MushafImageStore.download(onProgress: (value) {
             if (mounted) setState(() => _progress = value);
           });
         } finally {
-          MushafStore.status.removeListener(showStatus);
+          MushafImageStore.status.removeListener(showStatus);
         }
       });
 
@@ -122,7 +122,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
   Future<void> _verifyLibraries() =>
       _run('التحقق من سلامة المكتبات', () async {
         final summary = await OfflineContent.verifyLibrarySummary();
-        final mushafPages = await MushafStore.completedPages();
+        final mushafPages = await MushafImageStore.completedPages();
         if (!mounted) return;
         setState(() {
           _verificationReport =
@@ -130,13 +130,13 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               'الميسر: ${toArabicDigits(summary['moyassar'] as int)} • '
               'المختصر: ${toArabicDigits(summary['mukhtasar'] as int)} • '
               'أسباب النزول: ${toArabicDigits(summary['asbab'] as int)} • '
-              'صفحات المصحف: ${toArabicDigits(mushafPages)} / ٦٠٤';
+              'صور صفحات المصحف: ${toArabicDigits(mushafPages)} / ٦٠٤';
         });
       });
 
   Future<void> _clearMushaf() =>
       _run('حذف صفحات المصحف المنزّلة', () async {
-        await MushafStore.clearEdition();
+        await MushafImageStore.clearAll();
       });
 
   Future<void> _clearAudio() =>
@@ -184,7 +184,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                   ),
                   SizedBox(height: 6),
                   Text(
-                    'القرآن الكريم برواية حفص، والتفسير الميسر والمختصر، وأسباب النزول مدمجة في التطبيق وتعمل دون إنترنت. صفحات مصحف المدينة تُنزّل مرة واحدة ثم تعمل دون إنترنت.',
+                    'القرآن الكريم برواية حفص، والتفسير الميسر والمختصر، وأسباب النزول مدمجة في التطبيق وتعمل دون إنترنت. صور صفحات مصحف المدينة تُنزّل عند الطلب، ثم تعمل دون إنترنت.',
                     style: TextStyle(
                       color: Color(0xFFE8D9B8),
                       height: 1.7,
@@ -201,7 +201,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
               child: FilledButton.icon(
                 onPressed: _busy ? null : _downloadCompleteLibrary,
                 icon: const Icon(Icons.download_for_offline_rounded),
-                label: const Text('تنزيل صفحات مصحف المدينة كاملة'),
+                label: const Text('تنزيل صور صفحات المصحف الـ604'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 15),
                   shape: RoundedRectangleBorder(
@@ -325,7 +325,7 @@ class _ContentLibraryScreenState extends State<ContentLibraryScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'صفحات المصحف المنزّلة: ${_formatBytes(_mushafBytes)}',
+                      'صور صفحات المصحف المنزّلة: ${_formatBytes(_mushafBytes)}',
                       style: TextStyle(color: q.textMuted, fontSize: 12),
                     ),
                     const SizedBox(height: 4),
