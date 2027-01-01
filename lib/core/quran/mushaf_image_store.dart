@@ -24,7 +24,7 @@ class MushafImageStore {
     _validatePage(page);
     return File('${(await _directory()).path}/${_name(page)}');
   }
-  static Future<bool> hasPage(int page) async => (await pageFile(page)).exists();
+  static Future<bool> hasPage(int page) async => _isValidSvg(await pageFile(page), page);
 
   static Future<int> completedPages() async {
     final dir = await _directory();
@@ -55,14 +55,16 @@ class MushafImageStore {
     final dir = await _directory();
     await dir.create(recursive: true);
     final file = File('${dir.path}/${_name(page)}');
-    if (await file.exists() && await _isValidSvg(file)) {
+    if (await file.exists() && await _isValidSvg(file, page)) {
       onProgress?.call(1);
       return;
     }
     if (await file.exists()) await file.delete();
+    status.value = 'جارٍ تنزيل الصفحة $page من $pageCount';
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
     try {
       await _downloadOne(client, page, dir);
+      status.value = 'تم تنزيل الصفحة $page';
       onProgress?.call(1);
     } finally {
       client.close(force: true);
@@ -89,7 +91,7 @@ class MushafImageStore {
         if (page > pageCount) return;
         try {
           final target = File('${dir.path}/${_name(page)}');
-          if (!await target.exists() || !await _isValidSvg(target)) {
+          if (!await target.exists() || !await _isValidSvg(target, page)) {
             if (await target.exists()) await target.delete();
             await _downloadOne(client, page, dir);
           }
@@ -134,7 +136,7 @@ class MushafImageStore {
       } finally {
         await sink.close();
       }
-      if (!await _isValidSvg(part)) throw FormatException('ملف الصفحة $page ليس SVG صالحاً');
+      if (!await _isValidSvg(part, page)) throw FormatException('ملف الصفحة $page ليس SVG صالحاً أو لا يطابق رقمها');
       final target = File('${dir.path}/${_name(page)}');
       if (await target.exists()) await target.delete();
       await part.rename(target.path);
@@ -144,10 +146,14 @@ class MushafImageStore {
     }
   }
 
-  static Future<bool> _isValidSvg(File file) async {
+  static Future<bool> _isValidSvg(File file, int page) async {
     if (!await file.exists() || await file.length() < 500) return false;
     final content = await file.readAsString();
-    return content.contains('<svg') && content.contains('</svg>');
+    final pageId = page.toString().padLeft(3, '0');
+    final expectedId = 'quran.ws:hafs-kfgqpc-1405-svg:$sourceVersion:$pageId';
+    return content.contains('<svg') &&
+        content.contains('</svg>') &&
+        content.contains(expectedId);
   }
 
   static Future<void> clearAll() async {
