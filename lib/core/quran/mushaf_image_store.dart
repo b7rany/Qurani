@@ -50,6 +50,8 @@ class MushafImageStore {
 
   static Future<void> downloadPage(int page, {void Function(double)? onProgress}) async {
     _validatePage(page);
+    final running = _running;
+    if (running != null) { await running; return; }
     final dir = await _directory();
     await dir.create(recursive: true);
     final file = File('\${dir.path}/\${_name(page)}');
@@ -76,7 +78,7 @@ class MushafImageStore {
     final dir = await _directory();
     await dir.create(recursive: true);
     final client = HttpClient()..connectionTimeout = const Duration(seconds: 20);
-    var completed = await completedPages();
+    var completed = 0;
     var nextPage = 1;
     Object? firstError;
     status.value = 'التحقق من صفحات المصحف الموجودة…';
@@ -149,6 +151,8 @@ class MushafImageStore {
   }
 
   static Future<void> clearAll() async {
+    final running = _running;
+    if (running != null) await running;
     final dir = await _directory();
     if (await dir.exists()) await dir.delete(recursive: true);
     status.value = 'تم حذف صفحات المصحف المحفوظة';
