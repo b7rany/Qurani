@@ -8,7 +8,7 @@ class MushafImageStore {
   MushafImageStore._();
   static const int pageCount = 604;
   static const String edition = 'مصحف المدينة — حفص 1405هـ';
-  static const String sourceVersion = 'v3.0.0';
+  static const String sourceVersion = 'v3.0.1';
   static const String _baseUrl = 'https://cdn.quran.ws/svg/pages/$sourceVersion/hafs-kfgqpc-1405';
   static final ValueNotifier<String> status = ValueNotifier<String>('');
   static Future<void>? _running;
@@ -36,7 +36,8 @@ class MushafImageStore {
     }
     return count;
   }
-  static Future<bool> isReady() async => await completedPages() == pageCount;
+  static Future<bool> isReady() async => await completedPages() == pageCount &&
+      await File('${(await _directory()).path}/.complete').exists();
 
   static Future<int> totalSizeBytes() async {
     final dir = await _directory();
