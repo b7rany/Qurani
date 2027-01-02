@@ -4,6 +4,7 @@ import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../content/content_library_screen.dart';
 import '../reciters/reciters_screen.dart';
+import 'data_transfer_screen.dart';
 
 /// شاشة الإعدادات. تُستخدم كتبويب (بدون شريط علوي) أو كصفحة مستقلة ([showAppBar]).
 class SettingsScreen extends StatelessWidget {
@@ -170,6 +171,20 @@ class _SettingsBody extends StatelessWidget {
               subtitle: Text('تنزيل حفص ومصحف المدينة والتفاسير وأسباب النزول', style: TextStyle(color: q.textMuted, fontSize: 12)),
               trailing: Icon(Icons.chevron_left_rounded, color: q.textMuted),
               onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ContentLibraryScreen())),
+            ),
+          ],
+        ),
+        _Section(
+          title: 'البيانات الشخصية',
+          children: [
+            ListTile(
+              leading: Icon(Icons.sync_alt_rounded, color: q.accent),
+              title: Text('نقل البيانات', style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w700)),
+              subtitle: Text('تصدير نسخة احتياطية أو استعادة بياناتك من ملف', style: TextStyle(color: q.textMuted, fontSize: 12)),
+              trailing: Icon(Icons.chevron_left_rounded, color: q.textMuted),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const DataTransferScreen(),
+              )),
             ),
           ],
         ),
