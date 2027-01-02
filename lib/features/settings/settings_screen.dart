@@ -59,6 +59,7 @@ class _SettingsBody extends StatelessWidget {
                       segments: const [
                         ButtonSegment(value: QuraniThemeChoice.green, label: Text('نهاري')),
                         ButtonSegment(value: QuraniThemeChoice.night, label: Text('ليلي')),
+                        ButtonSegment(value: QuraniThemeChoice.system, label: Text('تلقائي')),
                       ],
                       selected: {s.themeChoice},
                       onSelectionChanged: (value) => s.setThemeChoice(value.first),

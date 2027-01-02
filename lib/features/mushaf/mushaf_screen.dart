@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/settings/settings_controller.dart';
-import '../../core/quran/mushaf_store.dart';
+import '../../core/quran/mushaf_image_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../reader/reader_screen.dart';
 import '../content/content_library_screen.dart';
@@ -59,10 +59,10 @@ class MushafScreen extends StatelessWidget {
             ))),
           SliverPadding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
             sliver: SliverToBoxAdapter(child: FutureBuilder<int>(
-              future: MushafStore.completedPages(),
+              future: MushafImageStore.completedPages(),
               builder: (context, snapshot) {
                 final done = snapshot.data ?? 0;
-                final ready = done == MushafStore.pageCount;
+                final ready = done == MushafImageStore.pageCount;
                 return InkWell(
                   borderRadius: BorderRadius.circular(16),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -77,15 +77,15 @@ class MushafScreen extends StatelessWidget {
                           color: ready ? Colors.green : scheme.primary),
                         const SizedBox(width: 10),
                         Expanded(child: Text(
-                          ready ? 'صفحات المصحف جاهزة دون إنترنت' : 'تنزيل صفحات مصحف المدينة',
+                          ready ? 'صور المصحف جاهزة دون إنترنت' : 'تنزيل صور صفحات مصحف المدينة',
                           style: TextStyle(color: q.textStrong, fontWeight: FontWeight.w900))),
-                        Text('$done / ${MushafStore.pageCount}',
+                        Text('$done / ${MushafImageStore.pageCount}',
                           style: TextStyle(color: q.textMuted, fontSize: 12, fontWeight: FontWeight.w700)),
                       ]),
                       const SizedBox(height: 10),
                       ClipRRect(borderRadius: BorderRadius.circular(6),
                         child: LinearProgressIndicator(minHeight: 7,
-                          value: done / MushafStore.pageCount)),
+                          value: done / MushafImageStore.pageCount)),
                       if (!ready) ...[
                         const SizedBox(height: 8),
                         Text('اضغط للتنزيل أو الاستكمال من حيث توقفت',

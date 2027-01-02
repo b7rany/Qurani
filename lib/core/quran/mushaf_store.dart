@@ -17,9 +17,7 @@ class MushafEdition {
 
 // أسماء الطبعات حسب ما أفاد به صاحب التطبيق؛ تُراجع قبل النشر.
 const List<MushafEdition> mushafEditions = [
-  MushafEdition(1, 'المدينة — حفص 1422هـ', r'QCF2(\d{3})\.(woff|ttf)$'),
   MushafEdition(3, 'المدينة — حفص 1405هـ', r'QCF_P(\d{3})\.(woff|ttf)$'),
-  MushafEdition(4, 'المدينة — ورش 1428هـ', r'QCF4_Warsh_(\d{3})\.(woff|ttf)$'),
 ];
 
 /// رمز واحد في سطر من صفحة المصحف.

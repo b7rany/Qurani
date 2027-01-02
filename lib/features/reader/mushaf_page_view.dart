@@ -1,25 +1,25 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:io';
 
-import '../../core/quran/mushaf_store.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../../core/quran/mushaf_image_store.dart';
 import '../../core/quran/quran_source.dart';
 import '../../core/reading/reading_controller.dart';
 import '../../core/settings/settings_controller.dart';
 import '../../core/theme/app_colors.dart';
 import '../tafsir/tafsir_screen.dart';
 
-/// Displays downloaded Madinah Mushaf pages and uses bundled Quran text for
-/// any page that has not been downloaded yet.
+/// Displays the printed Madinah Mushaf page images. Missing pages can be downloaded on demand.
 class MushafPageView extends StatefulWidget {
   const MushafPageView({
     super.key,
     required this.page,
     required this.onPageChanged,
-    required this.fallback,
   });
 
   final int page;
   final ValueChanged<int> onPageChanged;
-  final Widget fallback;
 
   @override
   State<MushafPageView> createState() => _MushafPageViewState();
@@ -51,7 +51,7 @@ class _MushafPageViewState extends State<MushafPageView> {
   }
 
   Future<void> _refresh() async {
-    final count = await MushafStore.completedPages();
+    final count = await MushafImageStore.completedPages();
     if (!mounted) return;
     setState(() => _completed = count);
   }
@@ -63,7 +63,7 @@ class _MushafPageViewState extends State<MushafPageView> {
       _error = null;
     });
     try {
-      await MushafStore.download(onProgress: (value) {
+      await MushafImageStore.download(onProgress: (value) {
         if (mounted) setState(() => _progress = value);
       });
       await _refresh();
@@ -211,34 +211,102 @@ class _MushafPageViewState extends State<MushafPageView> {
     );
   }
 
+  Future<void> _downloadCurrentPage(int page) async {
+    if (_busy) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      await MushafImageStore.downloadPage(page);
+      await _refresh();
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _pageContent(int page) {
+    return FutureBuilder<bool>(
+      future: MushafImageStore.hasPage(page),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.data == true) {
+          return FutureBuilder<File>(
+            future: MushafImageStore.pageFile(page),
+            builder: (context, fileSnapshot) {
+              if (!fileSnapshot.hasData) return const Center(child: CircularProgressIndicator());
+              return InteractiveViewer(
+                minScale: 1,
+                maxScale: 4,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: SvgPicture.file(
+                      fileSnapshot.data!,
+                      fit: BoxFit.contain,
+                      semanticsLabel: 'صفحة المصحف $page',
+                      placeholderBuilder: (_) => const Center(child: CircularProgressIndicator()),
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        }
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.menu_book_rounded, size: 54),
+                const SizedBox(height: 12),
+                Text('صفحة المصحف $page غير منزّلة', style: const TextStyle(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 8),
+                const Text('نزّل هذه الصفحة وحدها أو نزّل صفحات المصحف كاملة للعمل دون إنترنت.', textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: _busy ? null : () => _downloadCurrentPage(page),
+                  icon: const Icon(Icons.download_rounded),
+                  label: const Text('تنزيل هذه الصفحة'),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(_error!, style: const TextStyle(color: Colors.red), textAlign: TextAlign.center),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        if (_completed < MushafStore.pageCount) _downloadBanner(context),
+        if (_completed < MushafImageStore.pageCount) _downloadBanner(context),
         Expanded(
-          child: _completed == 0 && MushafStore.current.isWarsh
-              ? const Center(child: Text('نزّل مصحف ورش أولًا لعرض صفحاته'))
-              : _completed == 0
-              ? Stack(
+          child: PageView.builder(
+            controller: _controller,
+            itemCount: MushafImageStore.pageCount,
+            onPageChanged: (index) {
+              widget.onPageChanged(index + 1);
+              setState(() {});
+            },
+            itemBuilder: (context, index) {
+              final page = index + 1;
+              return ColoredBox(
+                color: const Color(0xFFF4EBD8),
+                child: Stack(
                   fit: StackFit.expand,
-                  children: [widget.fallback, _ayahPickerButton(widget.page)],
-                )
-              : ColoredBox(
-                  color: const Color(0xFFF4EBD8),
-                  child: PageView.builder(
-                    controller: _controller,
-                    itemCount: MushafStore.pageCount,
-                    onPageChanged: widget.onPageChanged,
-                    itemBuilder: (context, index) {
-                      final page = index + 1;
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [_QcfPage(page: page), if (!MushafStore.current.isWarsh) _ayahPickerButton(page)],
-                      );
-                    },
-                  ),
+                  children: [_pageContent(page), _ayahPickerButton(page)],
                 ),
+              );
+            },
+          ),
         ),
       ],
     );
@@ -259,7 +327,7 @@ class _MushafPageViewState extends State<MushafPageView> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${MushafStore.current.name} — 604 صفحة. يُنزّل مرة واحدة ثم يعمل دون إنترنت.',
+                    '${MushafImageStore.edition} — 604 صفحة. نزّل الصفحة الحالية أو المصحف كاملاً للعمل دون إنترنت.',
                     style: TextStyle(
                       color: q.textMuted,
                       fontSize: 11,
@@ -276,7 +344,7 @@ class _MushafPageViewState extends State<MushafPageView> {
               ),
               const SizedBox(height: 5),
               ValueListenableBuilder<String>(
-                valueListenable: MushafStore.status,
+                valueListenable: MushafImageStore.status,
                 builder: (_, text, __) =>
                     Text(text, style: TextStyle(color: q.textMuted, fontSize: 11)),
               ),
@@ -286,7 +354,7 @@ class _MushafPageViewState extends State<MushafPageView> {
                 child: TextButton.icon(
                   onPressed: _download,
                   icon: const Icon(Icons.download_rounded),
-                  label: const Text('تنزيل المصحف كاملاً'),
+                  label: const Text('تنزيل صفحات المصحف الـ604'),
                 ),
               ),
             if (_error != null)
@@ -301,223 +369,3 @@ class _MushafPageViewState extends State<MushafPageView> {
   }
 }
 
-const List<String> _suraNames = [
-  'الفاتحة',
-  'البقرة',
-  'آل عمران',
-  'النساء',
-  'المائدة',
-  'الأنعام',
-  'الأعراف',
-  'الأنفال',
-  'التوبة',
-  'يونس',
-  'هود',
-  'يوسف',
-  'الرعد',
-  'إبراهيم',
-  'الحجر',
-  'النحل',
-  'الإسراء',
-  'الكهف',
-  'مريم',
-  'طه',
-  'الأنبياء',
-  'الحج',
-  'المؤمنون',
-  'النور',
-  'الفرقان',
-  'الشعراء',
-  'النمل',
-  'القصص',
-  'العنكبوت',
-  'الروم',
-  'لقمان',
-  'السجدة',
-  'الأحزاب',
-  'سبأ',
-  'فاطر',
-  'يس',
-  'الصافات',
-  'ص',
-  'الزمر',
-  'غافر',
-  'فصلت',
-  'الشورى',
-  'الزخرف',
-  'الدخان',
-  'الجاثية',
-  'الأحقاف',
-  'محمد',
-  'الفتح',
-  'الحجرات',
-  'ق',
-  'الذاريات',
-  'الطور',
-  'النجم',
-  'القمر',
-  'الرحمن',
-  'الواقعة',
-  'الحديد',
-  'المجادلة',
-  'الحشر',
-  'الممتحنة',
-  'الصف',
-  'الجمعة',
-  'المنافقون',
-  'التغابن',
-  'الطلاق',
-  'التحريم',
-  'الملك',
-  'القلم',
-  'الحاقة',
-  'المعارج',
-  'نوح',
-  'الجن',
-  'المزمل',
-  'المدثر',
-  'القيامة',
-  'الإنسان',
-  'المرسلات',
-  'النبأ',
-  'النازعات',
-  'عبس',
-  'التكوير',
-  'الانفطار',
-  'المطففين',
-  'الانشقاق',
-  'البروج',
-  'الطارق',
-  'الأعلى',
-  'الغاشية',
-  'الفجر',
-  'البلد',
-  'الشمس',
-  'الليل',
-  'الضحى',
-  'الشرح',
-  'التين',
-  'العلق',
-  'القدر',
-  'البينة',
-  'الزلزلة',
-  'العاديات',
-  'القارعة',
-  'التكاثر',
-  'العصر',
-  'الهمزة',
-  'الفيل',
-  'قريش',
-  'الماعون',
-  'الكوثر',
-  'الكافرون',
-  'النصر',
-  'المسد',
-  'الإخلاص',
-  'الفلق',
-  'الناس',
-];
-
-class _QcfPage extends StatefulWidget {
-  const _QcfPage({required this.page});
-  final int page;
-
-  @override
-  State<_QcfPage> createState() => _QcfPageState();
-}
-
-class _QcfPageState extends State<_QcfPage> {
-  final int _id = MushafStore.current.id;
-  late final Future<(List<MushafGlyph>, List<String>, bool)> _data = _load();
-
-  Future<(List<MushafGlyph>, List<String>, bool)> _load() async => (
-        await MushafStore.loadPage(_id, widget.page),
-        await MushafStore.basmala(_id),
-        await MushafStore.hasBsml(_id),
-      );
-
-  Widget _glyph(String code, String font, [double size = 60]) => Text(
-        code,
-        textDirection: TextDirection.rtl,
-        textScaler: TextScaler.noScaling,
-        style: TextStyle(
-          fontFamily: MushafStore.fontFamily(_id, font),
-          fontSize: size,
-          height: 1.8,
-          color: Colors.black,
-        ),
-      );
-
-  Widget _row(List<Widget> children) => Row(
-        mainAxisSize: MainAxisSize.min,
-        textDirection: TextDirection.rtl,
-        children: children,
-      );
-
-  Future<void> _openTafsir(MushafGlyph g) async {
-    final aya = await MushafStore.hafsAya(_id, g.sura, g.aya);
-    if (!mounted || aya == null) return;
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => TafsirScreen(initialSurah: g.sura, initialAyah: aya),
-    ));
-  }
-
-  Widget _line(List<MushafGlyph> glyphs, List<String> basmala, bool hasBsml) {
-    final first = glyphs.first;
-    if (first.type == 6) {
-      if (!hasBsml) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Text('سورة ${_suraNames[first.sura - 1]}',
-              style: const TextStyle(fontFamily: 'QuranHafs', fontSize: 54, color: Colors.black)),
-        );
-      }
-      return _row([for (final c in first.code.split('')) _glyph(c, 'bsml')]);
-    }
-    if (first.type == 8) {
-      if (_id == 4) {
-        // U+F8DD رمز فارغ (لا بسملة).
-        if (first.code.isEmpty || first.code == '\uF8DD') return const SizedBox.shrink();
-        return _glyph(first.code, 'bsml', 46);
-      }
-      return _row([for (final c in basmala) _glyph(c, '1')]);
-    }
-    return _row([
-      for (final g in glyphs)
-        if (g.code.isNotEmpty)
-          GestureDetector(
-            onLongPress: g.aya == 0 ? null : () => _openTafsir(g),
-            child: _glyph(g.code, '${widget.page}'),
-          ),
-    ]);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<(List<MushafGlyph>, List<String>, bool)>(
-      future: _data,
-      builder: (context, snapshot) {
-        if (snapshot.hasError) return Center(child: Text('تعذر عرض الصفحة: ${snapshot.error}'));
-        final data = snapshot.data;
-        if (data == null) return const Center(child: CircularProgressIndicator());
-        final (glyphs, basmala, hasBsml) = data;
-        final lines = <int, List<MushafGlyph>>{};
-        for (final g in glyphs) {
-          (lines[g.line] ??= []).add(g);
-        }
-        return InteractiveViewer(
-          maxScale: 5,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: FittedBox(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [for (final line in lines.values) _line(line, basmala, hasBsml)],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}

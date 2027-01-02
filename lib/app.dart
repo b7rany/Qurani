@@ -29,7 +29,11 @@ class QuraniApp extends StatelessWidget {
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
               theme: AppTheme.green(),
               darkTheme: AppTheme.night(),
-              themeMode: choice == QuraniThemeChoice.night ? ThemeMode.dark : ThemeMode.light,
+              themeMode: switch (choice) {
+                QuraniThemeChoice.green => ThemeMode.light,
+                QuraniThemeChoice.night => ThemeMode.dark,
+                QuraniThemeChoice.system => ThemeMode.system,
+              },
               builder: (context, child) {
                 final media = MediaQuery.of(context);
                 final systemScale = media.textScaler.scale(1.0);
