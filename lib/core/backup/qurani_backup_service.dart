@@ -83,7 +83,7 @@ class QuraniBackupService {
               (value is List && value.every((item) => item is String)))) {
         throw const FormatException('تحتوي النسخة على بيانات غير صالحة.');
       }
-      payload[entry.key] = value is List ? List<String>.from(value as List) : value;
+      payload[entry.key] = value is List ? List<String>.from(value) : value;
     }
     if (_digest(payload) != decoded['checksum']) {
       throw const FormatException('فشل التحقق من سلامة النسخة الاحتياطية.');
